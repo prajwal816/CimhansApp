@@ -1,0 +1,201 @@
+# 08 · Milestones, acceptance criteria and checkpoints
+
+Scope summary: PRD §4. Detailed implementation briefs are in `milestone-briefs/`. A milestone is
+**done** only when every acceptance criterion is verified by running the listed commands, the
+documents are updated, and the work is committed. Screens that look right are not enough.
+
+| Milestone | Status |
+|---|---|
+| M01-A Backend and database foundation | ✅ Done: verified locally on PGlite; first CI run on PostgreSQL 17 pending (no remote yet) |
+| M01-B Flutter shell and design system | ⏳ Next (needs the Flutter SDK; logo files D1 for release builds) |
+| M02 Authentication and accounts | ⏳ (decision D3) |
+| M03 Dashboards | ⏳ |
+| M04 Clinic management | ⏳ (D8, D11, D15) |
+| M05 Appointments | ⏳ (D4, D5, D6) |
+| M06 Therapy tasks and clinical records | ⏳ (D13) |
+| M07 Communication, reports, privacy | ⏳ (D7, D10, D12) |
+| M08 Billing and analytics | ⏳ (D14), not required for the first release |
+| M09 Testing and security review | ⏳ independent reviewers needed |
+| M10 Production deployment | ⏳ (D2, D9 final texts, professional sign-offs) |
+
+## Definition of done (every milestone)
+
+1. All acceptance criteria below verified by commands whose output was read, not assumed.
+2. `npm run format:check && npm run lint && npm run typecheck && npm test` pass in `backend/`;
+   `npm run openapi:check` passes; Flutter: `flutter analyze` and `flutter test` pass (from M01-B).
+3. Every new endpoint has positive and negative authorisation tests (wrong account type, missing
+   permission, no relationship → 404, unauthenticated → 401).
+4. Every new database rule has a test for the allowed and the refused case.
+5. Documents updated: PRD (if behaviour changed), `03`–`06` as affected, this file's status.
+6. The report lists what is implemented, what is a placeholder or stub, and what was not verified.
+7. Nothing is described as production-ready before M10's sign-offs.
+
+## Git workflow
+
+- `main` contains only verified work. Each milestone is built on a branch `mNN-<slug>`
+  (M01-A: `m01-foundations`) and merged after its acceptance criteria pass and a person reviews it.
+- Small commits, one logical step each, with a message saying what changed and why.
+- After merging, tag the verified state: `mNN-verified` (e.g. `m01a-verified`).
+- Never commit `.env` files, credentials, keys, database dumps or real data. CI must be green
+  before merging once a remote exists.
+
+---
+
+## M01-A · Backend and database foundation ✅
+
+Delivered: repository hygiene; planning documents; 9 SQL migrations (55 tables, rule triggers,
+state machines, exclusion constraints, access catalogue); reference and synthetic seeds; NestJS
+API skeleton (configuration validation, deny-by-default guard, problem+json errors, request ids,
+security headers, no-store, redacted logs, health endpoints); OpenAPI export; Vitest test suite;
+CI workflow; local PostgreSQL 17 compose file.
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| A1 | Migrations apply on an empty database; re-running applies nothing; edited applied files are refused | `sql-file-runner.spec.ts`, `schema.spec.ts`, `npm run db:setup:dev` twice | ✅ |
+| A2 | Every rule in `03-database-schema.md` has an allowed and a refused test | `test/database/*.spec.ts` (80 tests) | ✅ |
+| A3 | No overlapping active appointments for a therapist or a patient | `scheduling.spec.ts` | ✅ |
+| A4 | Admin and parent roles can never hold clinical permissions; catalogue matches the API keys and `05-permissions.md` | `access-catalog.spec.ts`, `identity.spec.ts` | ✅ |
+| A5 | Seeds: no invented durations or fees, nothing bookable; synthetic data refused in production | `seeds.spec.ts` | ✅ |
+| A6 | Routes without an access policy are refused; non-public routes answer 401 until M02 | `test/e2e/http.spec.ts` | ✅ |
+| A7 | Errors are problem+json without internal details; `no-store` and security headers everywhere | `test/e2e/http.spec.ts` | ✅ |
+| A8 | Configuration refuses unsafe production settings and never prints values | `env.spec.ts` | ✅ |
+| A9 | Contract committed and current | `npm run openapi:check` | ✅ |
+| A10 | Lint, format, typecheck, build clean; coverage ≥ 80 % lines | `npm run lint`, `format:check`, `typecheck`, `build`, `test:cov` (86.8 % lines) | ✅ |
+| A11 | The same tests pass on PostgreSQL 17 | CI job `backend-postgres` | ⏳ first push |
+
+## M01-B · Flutter shell and design system ⏳
+
+Brief: [`milestone-briefs/m01b-flutter-shell.md`](milestone-briefs/m01b-flutter-shell.md).
+
+| # | Acceptance criterion |
+|---|---|
+| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. |
+| B2 | Design tokens and light/dark themes exactly as `06-ui-spec.md` §3–4; no colour or font-size literals outside `lib/core/design_system/`. |
+| B3 | Three role shells with the navigation of `06-ui-spec.md` §5 and responsive layouts at 360, 768, 1024 and 1440 dp (golden tests, light and dark, text scale 1.0 and 2.0). |
+| B4 | Router: `/parent`, `/therapist`, `/admin` trees; a guard sends any route of another account type to the user's own home (unit-tested); no role switcher exists anywhere. Until M02 the session is "signed out" and the shells are reachable only in widget tests and a `dev`-only design gallery that is excluded from `staging` and `prod` builds. |
+| B5 | `packages/cimhans_api` generated from `contracts/openapi.json`; the `dev` configuration calls `GET /health/live` and shows the result on a diagnostics screen. |
+| B6 | Logo: text placeholder in dev; a release (`prod`) build fails with a clear message if the official logo files are missing. No other logo artwork exists in the app. |
+| B7 | All strings in ARB files (en); `flutter gen-l10n` runs in CI. |
+| B8 | CI job: `flutter analyze`, `flutter test`, `flutter build web --dart-define-from-file=config/dev.json`. |
+
+## M02 · Authentication and accounts ⏳
+
+Brief: [`milestone-briefs/m02-authentication.md`](milestone-briefs/m02-authentication.md). Requirements AUTH-01…14, ADM-13.
+
+| # | Acceptance criterion |
+|---|---|
+| C1 | Firebase ID tokens verified (signature, audience, issuer, expiry); user loaded from PostgreSQL each request (cached ≤ 60 s, invalidated on change); claims never used for roles. |
+| C2 | Inactive users and tokens issued before `tokens_valid_after` get 401 on their next request. |
+| C3 | Parent registration and staff invitation acceptance use the `@IdentityTokenOnly()` policy and nothing else does (test enumerates routes). |
+| C4 | Staff without MFA can reach only enrolment endpoints. |
+| C5 | Step-up (sign-in ≤ 5 min) enforced on role changes, audit export, staff deactivation. |
+| C6 | Consent gate: pending consents block every endpoint except `/me*` and `/auth/*`. |
+| C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. |
+| C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. |
+| C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. |
+| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. |
+| C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. |
+
+## M03 · Dashboards ⏳
+
+Requirements: PAR-01, PAR-02, PAR-14, THR-01, ADM-01, AUTH-11.
+
+| # | Acceptance criterion |
+|---|---|
+| D1 | `GET /clinic` (public) returns branch, hours, public services, urgent-help numbers and the messaging notice from settings. |
+| D2 | Parent, therapist and admin dashboard endpoints return only data the caller may see (tests with two families and two therapists). |
+| D3 | Dashboard counts are activity counts; no percentages, scores or comparisons appear anywhere (test on response shapes). |
+| D4 | Admin overview has the weekly appointment chart with a table alternative; no patient names. |
+| D5 | Support screen and the emergency notice exactly as `06-ui-spec.md` §6.5. |
+| D6 | Staff web sessions lock after the configured idle time. |
+
+## M04 · Clinic management ⏳
+
+Requirements: PAR-03/04/07/08, THR-02/03/12, ADM-02…05, 07, 13…15, COM-08.
+
+| # | Acceptance criterion |
+|---|---|
+| E1 | Parents register children as prospective patients; details appear only after verification. |
+| E2 | Guardian verification records method and note; flags restrict capabilities (tests per flag). |
+| E3 | Therapists see only assigned patients with approved clinical access; others → 404. |
+| E4 | Directory shows approved profiles only and never personal contact details. |
+| E5 | Allocation history kept; ending an assignment removes access immediately. |
+| E6 | Services: durations, fees and booking flags edited only by `services.manage`; seeded values stay empty until CIMHANS sets them. |
+| E7 | Audit log viewer with search; each search audited; export requires step-up. |
+| E8 | Admin screens never show clinical content (response-shape tests). |
+
+## M05 · Appointments ⏳
+
+Requirements: APT-01…12, PAR-06, THR-07, THR-11, ADM-06, ADM-09.
+
+| # | Acceptance criterion |
+|---|---|
+| F1 | Slots respect availability, exceptions, holidays, branch hours and existing appointments in Asia/Kolkata (table-driven tests incl. day boundaries). |
+| F2 | Concurrent bookings of one slot: exactly one succeeds, others get 409 `time_unavailable` (run on PostgreSQL in CI). |
+| F3 | Holds expire via the worker job; the requester is notified (in-app until M07 delivery). |
+| F4 | Cancellation and reschedule rules of D4 enforced on the server; reschedule is one transaction. |
+| F5 | Services without a configured duration cannot be booked. |
+| F6 | Idempotent booking: a retried request with the same key creates one appointment. |
+| F7 | Worker runs as a separate process from the same codebase; jobs are idempotent. |
+
+## M06 · Therapy tasks and clinical records ⏳
+
+Requirements: TASK-01…10, PAR-05, THR-04…06, 09, 14, ADM-08.
+
+| # | Acceptance criterion |
+|---|---|
+| G1 | Plans with goals, approval per supervision rule, revision history visible to therapists. |
+| G2 | Tasks generate occurrences; parents submit (append-only); therapists give feedback (append-only). |
+| G3 | Overdue job marks occurrences and sends one gentle reminder; late submissions accepted. |
+| G4 | Clinical notes: draft, sign, amend; author-only by default; never visible to parents or admins. |
+| G5 | Break-glass: director only, reason, time-boxed, every read audited, visible in the audit log. |
+| G6 | File uploads through signed URLs, scanned before use, downloads only after authorisation. |
+| G7 | Admin task view shows aggregates only, groups < 5 suppressed. |
+
+## M07 · Communication, reports, privacy ⏳
+
+Requirements: COM-01…08, PAR-09…11, THR-08, 10, 13, ADM-12, 16, AUTH-13.
+
+| # | Acceptance criterion |
+|---|---|
+| H1 | Conversations follow the participant rules; a revoked guardian or ended assignment stops sending immediately. |
+| H2 | Messages never edited or deleted; moderation hides with a reason (new `messages.moderate` permission). |
+| H3 | Push text is always generic (database allow-list) and contains no ids of people; email contains no clinical content. |
+| H4 | Reports: draft → approve → release → withdraw; parents see released reports only with `can_view_clinical_reports`. |
+| H5 | Privacy requests processed with due dates; legal holds stop erasure; retention per D10. |
+| H6 | Every conversation and the support screen show the emergency notice. |
+
+## M08 · Billing and analytics ⏳
+
+Requirements: BIL-01…06, PAR-12, ADM-10, ADM-11.
+
+| # | Acceptance criterion |
+|---|---|
+| I1 | Billing migrations with integer paise, invoice statuses, payments and refunds; append-only payment records. |
+| I2 | Online payment code path disabled by configuration until D14; no gateway keys in the repository. |
+| I3 | Sample billing data is synthetic and small; no figures from public company research. |
+| I4 | Analytics suppress groups < 5 and never show clinical content. |
+
+## M09 · Testing and security review ⏳
+
+| # | Acceptance criterion |
+|---|---|
+| J1 | Permission test matrix: every endpoint × every role × relationship case. |
+| J2 | OWASP ASVS Level 2 self-assessment documented; findings fixed or accepted by CIMHANS. |
+| J3 | Independent penetration test of staging; findings fixed and retested. |
+| J4 | Accessibility audit (WCAG 2.2 AA) of the key flows on Android, iOS and web. |
+| J5 | Load test meets the NFR targets on staging. |
+| J6 | Upgrade review (NestJS 12, TypeScript 7, dependencies) per ADR-009. |
+| J7 | Professional review of privacy obligations, clinical workflows and security controls requested and its findings tracked. |
+
+## M10 · Production deployment ⏳
+
+| # | Acceptance criterion |
+|---|---|
+| K1 | Infrastructure as code for staging and production in the approved region (D2); no manual console changes. |
+| K2 | Least-privilege database roles (no TRUNCATE/ALTER/DROP for the app); secrets only in Secret Manager. |
+| K3 | Backups with point-in-time recovery; a restore drill meets RPO ≤ 15 min and RTO ≤ 4 h. |
+| K4 | Monitoring and alerts for errors, latency, job failures and denied-access spikes. |
+| K5 | Final legal texts (D9) published; placeholder consent documents cannot be published in production. |
+| K6 | Store listings and privacy labels reviewed by CIMHANS. |
+| K7 | Go-live checklist signed by CIMHANS, including the professional reviews of M09. Only then may anyone call the system production-ready. |
