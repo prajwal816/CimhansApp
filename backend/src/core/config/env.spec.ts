@@ -1,0 +1,79 @@
+import { ConfigError, loadConfig } from './env';
+
+const base = { APP_ENV: 'local', DATABASE_URL: 'pglite:memory' };
+const deployed = { APP_ENV: 'production', DATABASE_URL: 'postgres://app@10.0.0.5:5432/cimhans' };
+
+function configErrorOf(source: Record<string, string>): string {
+  try {
+    loadConfig(source);
+  } catch (error) {
+    expect(error).toBeInstanceOf(ConfigError);
+    return (error as Error).message;
+  }
+  throw new Error('expected the configuration to be refused');
+}
+
+describe('loadConfig', () => {
+  it('applies safe defaults and freezes the result', () => {
+    const config = loadConfig(base);
+    expect(config).toMatchObject({
+      APP_ENV: 'local',
+      PORT: 3000,
+      DATABASE_POOL_MAX: 10,
+      LOG_LEVEL: 'info',
+      CORS_ORIGINS: [],
+      TRUST_PROXY: false,
+      API_DOCS_ENABLED: false,
+    });
+    expect(Object.isFrozen(config)).toBe(true);
+  });
+
+  it('requires the environment name and the database URL', () => {
+    const message = configErrorOf({});
+    expect(message).toContain('APP_ENV');
+    expect(message).toContain('DATABASE_URL');
+  });
+
+  it('names the invalid variable but never prints its value', () => {
+    const message = configErrorOf({
+      ...base,
+      DATABASE_URL: 'mysql://admin:hunter2-secret@db.internal/clinic',
+    });
+    expect(message).toContain('DATABASE_URL');
+    expect(message).not.toContain('hunter2-secret');
+    expect(message).not.toContain('db.internal');
+  });
+
+  it('parses the CORS origin list and refuses anything that is not an origin', () => {
+    const config = loadConfig({
+      ...base,
+      CORS_ORIGINS: ' https://app.example.org , http://localhost:5173 ,',
+    });
+    expect(config.CORS_ORIGINS).toEqual(['https://app.example.org', 'http://localhost:5173']);
+    expect(configErrorOf({ ...base, CORS_ORIGINS: 'https://app.example.org/path' })).toContain(
+      'CORS_ORIGINS',
+    );
+    expect(configErrorOf({ ...base, CORS_ORIGINS: '*' })).toContain('CORS_ORIGINS');
+  });
+
+  it('reads boolean switches strictly', () => {
+    expect(loadConfig({ ...base, TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true);
+    expect(loadConfig({ ...base, TRUST_PROXY: 'false' }).TRUST_PROXY).toBe(false);
+    expect(configErrorOf({ ...base, TRUST_PROXY: 'maybe' })).toContain('TRUST_PROXY');
+  });
+
+  it('requires PostgreSQL and https origins in staging and production', () => {
+    expect(configErrorOf({ ...deployed, DATABASE_URL: 'pglite:./.local/pgdata' })).toContain(
+      'require PostgreSQL',
+    );
+    expect(
+      configErrorOf({ ...deployed, APP_ENV: 'staging', CORS_ORIGINS: 'http://app.example.org' }),
+    ).toContain('https origins only');
+    expect(loadConfig({ ...deployed, CORS_ORIGINS: 'https://app.example.org' }).APP_ENV).toBe('production');
+  });
+
+  it('never serves API documentation in production', () => {
+    expect(configErrorOf({ ...deployed, API_DOCS_ENABLED: 'true' })).toContain('API_DOCS_ENABLED');
+    expect(loadConfig({ ...base, API_DOCS_ENABLED: 'true' }).API_DOCS_ENABLED).toBe(true);
+  });
+});
