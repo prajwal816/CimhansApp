@@ -1,0 +1,19 @@
+# Normalise line endings so checksums (e.g. of SQL migrations) are identical on Windows and Linux.
+* text=auto eol=lf
+*.sql text eol=lf
+*.ts text eol=lf
+*.dart text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.wasm binary

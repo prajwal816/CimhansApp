@@ -1,0 +1,13 @@
+{
+  "name": "CIMHANS – Child Development & Psychology Clinic",
+  "short_name": "CIMHANS",
+  "description": "Book sessions, explore services and track your wellbeing with CIMHANS, Nizampet.",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f0",
+  "theme_color": "#1f6f6b",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,65 @@
+# ─── Secrets: never commit ───────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+service-account*.json
+*-service-account.json
+google-services.json
+GoogleService-Info.plist
+firebase-debug.log
+key.properties
+
+# ─── Real data must never enter the repository ──────────────────────────
+# Exports, dumps and backups can contain patient information.
+*.dump
+*.backup
+*.sql.gz
+/exports/
+/dumps/
+/backups/
+
+# ─── Node / backend ──────────────────────────────────────────────────────
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+# Local PGlite database folders (backend/.local/pgdata)
+.local/
+
+# ─── Flutter / Dart ──────────────────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
+
+# ─── Editors / OS ────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# ─── Local agent/tool state ─────────────────────────────────────────────
+.claude/settings.local.json
