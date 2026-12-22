@@ -152,8 +152,12 @@ against the emulator and the local API.
   (`docs/decisions/ADR-020-web-second-factor-and-app-check.md`).
 - Rate limits are counted per API instance (ADR-019): a shared store is needed before more than
   one instance runs.
-- AUTH-13 (privacy requests "in Settings"): the endpoints exist and are tested; the app has no
-  screen for them yet (M02.5 report, issue list).
+- AUTH-13 (privacy requests "in Settings"): the endpoints exist and are tested. The app's
+  screens came in the pre-M03 integration (M02.5 issue F-09): Settings → Privacy and data →
+  Privacy requests, with the person's requests and a form for a new one
+  (`lib/features/settings/privacy_requests.dart`, `test/features/settings/privacy_requests_test.dart`,
+  web check `privacy`). No response time is promised and nothing is deleted automatically (D10);
+  the clinic handles the requests from M07.
 
 ## M02.5 · Engineering verification ✅ (checkpoint, no new milestone scope)
 

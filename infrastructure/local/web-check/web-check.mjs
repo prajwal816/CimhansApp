@@ -80,12 +80,18 @@ const INACTIVE_PARENT = {
   password: 'synthetic-password-7',
   name: 'Sample Web Check Inactive Parent',
 };
+const PRIVACY_PARENT = {
+  email: `sample.web.check.privacy.${RUN}@example.com`,
+  password: 'synthetic-password-8',
+  name: 'Sample Web Check Privacy Parent',
+};
 const WRONG_PASSWORD = 'synthetic-wrong-password';
 // The 555-01xx range is reserved for fiction.
 const PHONE_TYPED = '+1 555 555 0100';
 const PHONE = '+15555550100';
 const ADMIN_PHONE = '+15555550101';
 const INACTIVE_PARENT_PHONE = '+15555550102';
+const PRIVACY_PARENT_PHONE = '+15555550103';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const log = (...parts) => console.log(new Date().toISOString().slice(11, 19), ...parts);
@@ -817,6 +823,46 @@ const FLOWS = {
   },
 
   /** An account the clinic deactivated: the account screen says so, and signing out works. */
+  /** Privacy requests in Settings (AUTH-13): the empty list, the form's checks, sending one. */
+  async privacy(page) {
+    await registeredParent(PRIVACY_PARENT, PRIVACY_PARENT_PHONE);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, PRIVACY_PARENT);
+    await page.at('/parent');
+    await page.evaluate(`location.hash = '#/parent/more/settings'`);
+    await page.at('/parent/more/settings');
+    await page.tap('Privacy requests');
+    await page.at('/parent/more/settings/privacy-requests');
+    await page.waitFor('the empty list', page.shows('You have not sent any privacy requests'));
+    await page.waitFor('the placeholder notice', page.shows('NOT LEGAL TEXT. The clinic has not yet confirmed'));
+    await page.tap('New request');
+    await page.at('/parent/more/settings/privacy-requests/new');
+    await page.tap('Send request');
+    await page.waitFor('the missing-kind notice', page.shows('Choose what you would like to ask for'));
+    // Asking to delete the account is confirmed first; cancelling sends nothing.
+    await page.tap('Delete my account', 'radio');
+    await page.tap('Send request');
+    await page.waitFor('the deletion dialog', page.shows('Ask to delete your account?'));
+    await page.screenshot('privacy-delete-dialog');
+    await page.tap('Cancel');
+    await page.tap('Correct my information', 'radio');
+    await page.type('Details (optional)', 'Synthetic web check: my name is spelt wrongly.');
+    await page.tap('Send request');
+    await page.waitFor('the confirmation', page.shows('Request sent'));
+    await page.screenshot('privacy-request-sent');
+    const { idToken } = await passwordSignIn(PRIVACY_PARENT);
+    const recorded = await callApi('GET', '/me/privacy-requests', idToken);
+    if (recorded.items.length !== 1 || recorded.items[0].kind !== 'correction') {
+      throw new Error(`the API holds ${recorded.items.length} requests, not one correction`);
+    }
+    await page.tap('Back to privacy requests');
+    await page.at('/parent/more/settings/privacy-requests');
+    await page.waitFor('the request in the list', page.shows('Correct my information'));
+    await page.waitFor('its reference', page.shows(`Reference: ${recorded.items[0].id}`));
+    await page.screenshot('privacy-requests');
+  },
+
   async account(page) {
     const db = await database();
     if (!db) return page.skip(`a deactivated account ${NEEDS_DATABASE}`);

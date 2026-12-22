@@ -183,6 +183,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Gradle's downloads (its distribution, the Android Gradle plugin, Kotlin) are cached:
+          # Maven Central answered parallel jobs with 429 Too Many Requests (first CI run).
+          cache: gradle
+          cache-dependency-path: |
+            apps/cimhans_care/android/*.gradle.kts
+            apps/cimhans_care/android/app/build.gradle.kts
+            apps/cimhans_care/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.3

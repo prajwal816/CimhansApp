@@ -172,6 +172,17 @@ codes. Staff see that they always need it. Parents may **Add a second step** (th
 code form as staff) and **Remove the second step** (with a confirmation dialog; they may have to
 sign in again).
 
+**Privacy and data** (AUTH-13; every account with `privacy.submit_own`) opens **Privacy
+requests**: the person's own requests, newest first (kind, status chip, sent and closed date and
+time in Asia/Kolkata, their own text, the reference), **Show earlier requests**, and **New
+request**. The form offers the five kinds of AUTH-13 (a copy of my information, correct my
+information, delete my account, withdraw a consent, a complaint) and optional details of at most
+4,000 characters, with the advice to leave out health and therapy details because administrators
+read the requests. Asking to delete the account is confirmed in a dialog; nothing is deleted
+then. After sending, the form gives way to the recorded request and its reference, so it cannot be
+sent twice. A notice marked NOT LEGAL TEXT says that the clinic has not yet confirmed how it
+handles requests or how long they take (D10): the app promises no response time.
+
 ## 7. States and messages
 
 | State | Behaviour |

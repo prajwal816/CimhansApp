@@ -232,3 +232,49 @@ final List<Map<String, Object?>> requiredDocuments = <Map<String, Object?>>[
 
 Map<String, Object?> documentList(List<Map<String, Object?>> documents) =>
     <String, Object?>{'items': documents};
+
+/// A privacy request as `GET /me/privacy-requests` lists it (AUTH-13).
+Map<String, Object?> privacyRequestBody(
+  String id, {
+  String kind = 'access',
+  String status = 'submitted',
+  String? details,
+  String createdAt = '2026-12-22T11:00:00.000Z',
+  String? closedAt,
+}) => <String, Object?>{
+  'id': id,
+  'kind': kind,
+  'status': status,
+  'details': details,
+  'patientId': null,
+  'createdAt': createdAt,
+  'closedAt': closedAt,
+};
+
+Map<String, Object?> privacyRequestPage(
+  List<Map<String, Object?>> items, {
+  String? nextCursor,
+}) => <String, Object?>{'items': items, 'nextCursor': nextCursor};
+
+/// Three requests in different states, newest first, with synthetic text only.
+final List<Map<String, Object?>> samplePrivacyRequests = <Map<String, Object?>>[
+  privacyRequestBody(
+    '00000000-0000-4000-8000-0000000000e3',
+    kind: 'correction',
+    details: 'Synthetic: the spelling of my name is wrong.',
+    createdAt: '2026-12-22T11:00:00.000Z',
+  ),
+  privacyRequestBody(
+    '00000000-0000-4000-8000-0000000000e2',
+    status: 'in_review',
+    createdAt: '2026-12-15T04:15:00.000Z',
+  ),
+  privacyRequestBody(
+    '00000000-0000-4000-8000-0000000000e1',
+    kind: 'grievance',
+    status: 'completed',
+    details: 'Synthetic complaint text.',
+    createdAt: '2026-11-30T09:45:00.000Z',
+    closedAt: '2026-12-02T06:30:00.000Z',
+  ),
+];

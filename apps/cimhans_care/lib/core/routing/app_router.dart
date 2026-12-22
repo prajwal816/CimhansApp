@@ -2,6 +2,7 @@ import 'package:cimhans_care/core/config/app_config.dart';
 import 'package:cimhans_care/core/routing/app_paths.dart';
 import 'package:cimhans_care/core/routing/navigation.dart';
 import 'package:cimhans_care/core/routing/redirect.dart';
+import 'package:cimhans_care/core/session/permissions.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/features/auth/account_creation.dart';
 import 'package:cimhans_care/features/auth/consent_review_page.dart';
@@ -14,6 +15,7 @@ import 'package:cimhans_care/features/auth/sign_up_page.dart';
 import 'package:cimhans_care/features/auth/verify_email_page.dart';
 import 'package:cimhans_care/features/auth/welcome_page.dart';
 import 'package:cimhans_care/features/dev/dev_routes.dart';
+import 'package:cimhans_care/features/settings/privacy_requests.dart';
 import 'package:cimhans_care/features/settings/second_factor_settings.dart';
 import 'package:cimhans_care/features/settings/settings_page.dart';
 import 'package:cimhans_care/features/shared/not_found_page.dart';
@@ -152,14 +154,8 @@ StatefulShellRoute _shellRoute(
                     ? const SettingsPage()
                     : PlaceholderPage(item: destination.item),
                 routes: <RouteBase>[
-                  // Parents choose a second factor themselves (AUTH-04); staff have one
-                  // before they reach their shell.
-                  if (destination.item == NavItem.settings &&
-                      spec.accountType == AccountType.parent)
-                    GoRoute(
-                      path: 'second-factor',
-                      builder: (context, state) => const AddSecondFactorPage(),
-                    ),
+                  if (destination.item == NavItem.settings)
+                    ..._settingsRoutes(spec, session),
                 ],
               ),
           ],
@@ -168,6 +164,38 @@ StatefulShellRoute _shellRoute(
     ),
   ],
 );
+
+/// Pages inside Settings.
+List<RouteBase> _settingsRoutes(
+  RoleShellSpec spec,
+  Session Function() session,
+) => <RouteBase>[
+  // Parents choose a second factor themselves (AUTH-04); staff have one before they reach
+  // their shell.
+  if (spec.accountType == AccountType.parent)
+    GoRoute(
+      path: 'second-factor',
+      builder: (context, state) => const AddSecondFactorPage(),
+    ),
+  // Privacy requests (AUTH-13), for accounts with the permission; the API checks it again.
+  GoRoute(
+    path: 'privacy-requests',
+    redirect: (context, state) => switch (session()) {
+      SignedIn(:final permissions)
+          when permissions.contains(Permissions.privacySubmitOwn) =>
+        null,
+      _ => AppPaths.settingsOf(spec.accountType),
+    },
+    builder: (context, state) => PrivacyRequestsPage(area: spec.accountType),
+    routes: <RouteBase>[
+      GoRoute(
+        path: 'new',
+        builder: (context, state) =>
+            NewPrivacyRequestPage(area: spec.accountType),
+      ),
+    ],
+  ),
+];
 
 class _RoutedMorePage extends ConsumerWidget {
   const _RoutedMorePage({required this.spec});

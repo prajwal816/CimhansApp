@@ -1368,6 +1368,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get settingsSecondFactorRemoveConfirm;
+
+  /// Settings: heading of the section about privacy requests (AUTH-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get settingsPrivacyHeading;
+
+  /// Settings: what privacy requests are for.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the clinic for a copy of your information or a correction, to delete your account or to withdraw a consent, or make a complaint.'**
+  String get settingsPrivacyBody;
+
+  /// Settings: button that opens the privacy requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy requests'**
+  String get settingsPrivacyRequests;
+
+  /// Privacy requests: link back to Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Settings'**
+  String get privacyRequestsBackToSettings;
+
+  /// Heading of the privacy requests screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy requests'**
+  String get privacyRequestsTitle;
+
+  /// Privacy requests: what the screen is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests to the clinic about the personal information CIMHANS Care holds about you. Each one is recorded with a reference, and its status is shown here.'**
+  String get privacyRequestsIntro;
+
+  /// Placeholder until CIMHANS confirms how privacy requests are handled (decision D10). Keep the NOT LEGAL TEXT marker until the clinic supplies its wording.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT LEGAL TEXT. The clinic has not yet confirmed how it handles these requests or how long they take. Until it has, the app promises no response time.'**
+  String get privacyRequestsHandlingPlaceholder;
+
+  /// Privacy requests: button that opens the form for a new request.
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get privacyRequestsNew;
+
+  /// Privacy requests: heading of the list of the person's requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get privacyRequestsHistoryHeading;
+
+  /// Privacy requests: the list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not sent any privacy requests.'**
+  String get privacyRequestsEmpty;
+
+  /// Privacy requests: loads the next page of older requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Show earlier requests'**
+  String get privacyRequestsLoadMore;
+
+  /// Privacy request: when it was sent. The placeholder is a date and time in Asia/Kolkata.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String privacyRequestSentAt({required String date});
+
+  /// Privacy request: when the clinic closed it. The placeholder is a date and time in Asia/Kolkata.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed {date}'**
+  String privacyRequestClosedAt({required String date});
+
+  /// Privacy request: its id, to quote to the clinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {reference}'**
+  String privacyRequestReference({required String reference});
+
+  /// Kind of privacy request: access to one's data.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of my information'**
+  String get privacyKindAccess;
+
+  /// Kind of privacy request: correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct my information'**
+  String get privacyKindCorrection;
+
+  /// Kind of privacy request: erasure (not offered in the form, but may be listed).
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my information'**
+  String get privacyKindErasure;
+
+  /// Kind of privacy request: account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get privacyKindAccountDeletion;
+
+  /// Kind of privacy request: withdrawing a consent.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw a consent'**
+  String get privacyKindConsentWithdrawal;
+
+  /// Kind of privacy request: a grievance about how personal data is handled.
+  ///
+  /// In en, this message translates to:
+  /// **'A complaint'**
+  String get privacyKindGrievance;
+
+  /// Kind of privacy request: nominating a person to act for the user (not offered in the form, but may be listed).
+  ///
+  /// In en, this message translates to:
+  /// **'Nominate someone'**
+  String get privacyKindNomination;
+
+  /// Privacy request form: what the access kind asks for.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the personal information the app holds about you.'**
+  String get privacyKindAccessHelp;
+
+  /// Privacy request form: what the correction kind asks for.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what is wrong and what it should be.'**
+  String get privacyKindCorrectionHelp;
+
+  /// Privacy request form: what the account deletion kind asks for. Nothing is deleted automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the clinic to close your account. It stays open until the clinic has handled the request.'**
+  String get privacyKindAccountDeletionHelp;
+
+  /// Privacy request form: what the consent withdrawal kind asks for.
+  ///
+  /// In en, this message translates to:
+  /// **'Say which consent you withdraw.'**
+  String get privacyKindConsentWithdrawalHelp;
+
+  /// Privacy request form: what the complaint kind is about.
+  ///
+  /// In en, this message translates to:
+  /// **'About how your personal information is handled.'**
+  String get privacyKindGrievanceHelp;
+
+  /// Status of a privacy request: sent, not yet reviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get privacyStatusSubmitted;
+
+  /// Status of a privacy request: the clinic is reviewing it.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get privacyStatusInReview;
+
+  /// Status of a privacy request: done.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get privacyStatusCompleted;
+
+  /// Status of a privacy request: the clinic declined it.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get privacyStatusRejected;
+
+  /// Status of a privacy request: withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get privacyStatusWithdrawn;
+
+  /// Heading of the form for a new privacy request.
+  ///
+  /// In en, this message translates to:
+  /// **'New privacy request'**
+  String get privacyRequestNewTitle;
+
+  /// Privacy request form: heading of the choice of kind.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to ask for?'**
+  String get privacyRequestKindLabel;
+
+  /// Privacy request form: label of the details field.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get privacyRequestDetailsLabel;
+
+  /// Privacy request form: helper text of the details field. Administrators must not receive clinical content.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} characters. Please leave out health and therapy details: clinic administrators read these requests.'**
+  String privacyRequestDetailsHelp({required int max});
+
+  /// Privacy request form: submit button (also the confirm button of the deletion dialog).
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get privacyRequestSubmit;
+
+  /// Privacy request form: no kind was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you would like to ask for.'**
+  String get validationPrivacyRequestKind;
+
+  /// Privacy request form: the details are too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String validationPrivacyRequestDetailsTooLong({required int max});
+
+  /// Title of the dialog that confirms an account deletion request.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to delete your account?'**
+  String get privacyRequestDeleteTitle;
+
+  /// Message of the dialog that confirms an account deletion request.
+  ///
+  /// In en, this message translates to:
+  /// **'This sends a request to the clinic. Nothing is deleted now, and your account stays open until the clinic has handled the request.'**
+  String get privacyRequestDeleteMessage;
+
+  /// Heading after a privacy request was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get privacyRequestSentTitle;
+
+  /// Shown after a privacy request was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is recorded. Its status is shown under Privacy requests.'**
+  String get privacyRequestSentBody;
+
+  /// After sending: button back to the list of requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to privacy requests'**
+  String get privacyRequestBackToList;
 }
 
 class _AppLocalizationsDelegate
