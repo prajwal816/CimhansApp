@@ -44,6 +44,18 @@
 
   <title>CIMHANS Care</title>
   <link rel="manifest" href="manifest.json">
+
+  <!--
+    The Firebase JS SDK is served from this origin (web/firebase/README.md, ADR-016).
+    firebase-auth.js imports firebase-app.js by its CDN address; this sends it to the local copy.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js": "./firebase/13.4.0/firebase-app.js"
+      }
+    }
+  </script>
 </head>
 <body>
   <!--

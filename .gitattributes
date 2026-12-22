@@ -17,3 +17,5 @@
 *.ttf binary
 *.otf binary
 *.wasm binary
+# Vendored third-party code: kept byte for byte (its hashes are checked by a test).
+apps/cimhans_care/web/firebase/*/*.js binary

@@ -1,11 +1,12 @@
 import 'package:cimhans_api/cimhans_api.dart';
+import 'package:cimhans_care/core/auth/auth_gateway.dart';
 import 'package:cimhans_care/core/config/app_config.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// HTTP transport for the generated client. Nothing is logged: requests and responses can
-/// contain personal or clinical information. Authentication is added in M02 (Firebase ID token
-/// interceptor).
+/// contain personal or clinical information. Every request carries the signed-in user's
+/// Firebase ID token; this client talks only to the API at [AppConfig.apiBaseUrl].
 final dioProvider = Provider<Dio>((ref) {
   final config = ref.watch(appConfigProvider);
   final dio = Dio(
@@ -15,9 +16,58 @@ final dioProvider = Provider<Dio>((ref) {
       receiveTimeout: const Duration(seconds: 20),
     ),
   );
+  dio.interceptors.add(
+    BearerTokenInterceptor(
+      ref.watch(authGatewayProvider),
+      apiOrigin: config.apiBaseUrl,
+    ),
+  );
   ref.onDispose(dio.close);
   return dio;
 });
+
+/// Adds `Authorization: Bearer <ID token>` while someone is signed in. The token comes from the
+/// Firebase SDK, which refreshes it; it is never stored or logged here.
+///
+/// Requests to any origin other than the API's are refused, so the token cannot reach another
+/// server. When no current token can be had (offline, or the sign-in was revoked), the request
+/// fails with the [AuthFailure] as its error instead of going out without one.
+final class BearerTokenInterceptor extends Interceptor {
+  BearerTokenInterceptor(this._auth, {required this._apiOrigin});
+
+  final AuthGateway _auth;
+  final Uri _apiOrigin;
+
+  bool _isApi(Uri uri) =>
+      uri.scheme == _apiOrigin.scheme &&
+      uri.host == _apiOrigin.host &&
+      uri.port == _apiOrigin.port;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    if (!_isApi(options.uri)) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          message: 'This client sends requests to the API only.',
+        ),
+      );
+      return;
+    }
+    try {
+      final token = await _auth.idToken();
+      if (token != null) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
+      handler.next(options);
+    } on AuthFailure catch (failure) {
+      handler.reject(DioException(requestOptions: options, error: failure));
+    }
+  }
+}
 
 /// The generated API client (`packages/cimhans_api`).
 final cimhansApiProvider = Provider<CimhansApi>(

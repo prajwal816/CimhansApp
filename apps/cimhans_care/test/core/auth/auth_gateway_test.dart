@@ -1,0 +1,97 @@
+import 'package:cimhans_care/core/auth/auth_gateway.dart';
+import 'package:cimhans_care/core/auth/firebase_auth_gateway.dart';
+import 'package:cimhans_care/core/config/app_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/test_app.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('createAuthGateway', () {
+    test('a build without Firebase settings cannot sign in', () async {
+      final gateway = await createAuthGateway(devConfig);
+      expect(gateway, isA<UnavailableAuthGateway>());
+      expect(gateway.available, isFalse);
+    });
+
+    test('falls back to "unavailable" when Firebase cannot start', () async {
+      // Under `flutter test` no Firebase platform code exists, as on a web page whose
+      // web/firebase/ scripts failed to load.
+      final config = AppConfig.parse(
+        environment: 'dev',
+        apiBaseUrl: 'http://localhost:3000',
+        firebaseProjectId: 'demo-cimhans-care',
+        firebaseApiKey: 'demo-api-key',
+        firebaseAppId: '1:000000000000:web:0000000000000000000000',
+        firebaseMessagingSenderId: '000000000000',
+        authEmulatorHost: '127.0.0.1:9099',
+      );
+      final gateway = await createAuthGateway(config);
+      expect(gateway, isA<UnavailableAuthGateway>());
+    });
+  });
+
+  group('UnavailableAuthGateway', () {
+    const gateway = UnavailableAuthGateway();
+    final unavailable = isA<AuthFailure>().having(
+      (failure) => failure.reason,
+      'reason',
+      AuthFailureReason.unavailable,
+    );
+
+    test('nobody is ever signed in and there is no token', () async {
+      expect(gateway.currentAccount, isNull);
+      expect(await gateway.accountChanges().toList(), <AuthAccount?>[null]);
+      expect(await gateway.idToken(), isNull);
+      expect(await gateway.reload(), isNull);
+      await gateway.signOut();
+    });
+
+    test('every attempt to sign in or create a sign-in fails', () async {
+      for (final attempt in <Future<Object?> Function()>[
+        () => gateway.signIn(email: 'a@example.com', password: 'x'),
+        () => gateway.createAccount(email: 'a@example.com', password: 'x'),
+        gateway.sendEmailVerification,
+        () => gateway.sendPasswordReset('a@example.com'),
+        () => gateway.sendEnrolmentCode('+15555550100'),
+      ]) {
+        await expectLater(attempt(), throwsA(unavailable));
+      }
+    });
+  });
+
+  test('Firebase error codes map to coarse reasons', () {
+    const expected = <String, AuthFailureReason>{
+      // A wrong password and an unknown address look the same: nobody can probe for accounts.
+      'wrong-password': AuthFailureReason.invalidCredentials,
+      'user-not-found': AuthFailureReason.invalidCredentials,
+      'invalid-credential': AuthFailureReason.invalidCredentials,
+      'invalid-login-credentials': AuthFailureReason.invalidCredentials,
+      'email-already-in-use': AuthFailureReason.emailInUse,
+      'weak-password': AuthFailureReason.weakPassword,
+      'password-does-not-meet-requirements': AuthFailureReason.weakPassword,
+      'invalid-email': AuthFailureReason.invalidEmail,
+      'missing-email': AuthFailureReason.invalidEmail,
+      'invalid-verification-code': AuthFailureReason.invalidCode,
+      'invalid-verification-id': AuthFailureReason.invalidCode,
+      'missing-verification-code': AuthFailureReason.invalidCode,
+      'code-expired': AuthFailureReason.invalidCode,
+      'session-expired': AuthFailureReason.invalidCode,
+      'invalid-phone-number': AuthFailureReason.invalidPhoneNumber,
+      'missing-phone-number': AuthFailureReason.invalidPhoneNumber,
+      'too-many-requests': AuthFailureReason.tooManyRequests,
+      'quota-exceeded': AuthFailureReason.tooManyRequests,
+      'network-request-failed': AuthFailureReason.network,
+      'user-disabled': AuthFailureReason.accountDisabled,
+      'requires-recent-login': AuthFailureReason.signInAgain,
+      'user-token-expired': AuthFailureReason.signInAgain,
+      'user-mismatch': AuthFailureReason.signInAgain,
+      'operation-not-allowed': AuthFailureReason.unavailable,
+      'some-future-code': AuthFailureReason.unavailable,
+    };
+    expected.forEach((code, reason) {
+      expect(FirebaseAuthGateway.reasonFor(code), reason, reason: code);
+    });
+  });
+}

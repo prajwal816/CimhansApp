@@ -1,4 +1,8 @@
 {
   "CIMHANS_ENV": "staging",
-  "CIMHANS_API_BASE_URL": "https://api.staging.cimhans-care.invalid"
+  "CIMHANS_API_BASE_URL": "https://api.staging.cimhans-care.invalid",
+  "CIMHANS_FIREBASE_PROJECT_ID": "",
+  "CIMHANS_FIREBASE_API_KEY": "",
+  "CIMHANS_FIREBASE_APP_ID": "",
+  "CIMHANS_FIREBASE_MESSAGING_SENDER_ID": ""
 }
