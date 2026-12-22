@@ -25,6 +25,7 @@ labelled.
 | `password` | Sample Parent One asks for a password reset, chooses a new password through the emulator, the old password is refused (message), the new one works |
 | `offline` | Sample Parent One signs in; with the API unreachable the reopened app says so; "Try again" works once the API is back |
 | `account` | * A parent account the clinic deactivated signs in: the account screen says the account is not active; signing out works |
+| `privacy` | A new parent opens Settings → Privacy requests (AUTH-13): the empty list and the NOT LEGAL TEXT notice; sending without a kind (message); asking to delete the account opens a confirmation, cancelled; a correction with details is sent and confirmed; the API holds exactly that one request; the list shows it with its reference |
 
 \* Needs `WEB_CHECK_DATABASE_URL` (below); without it these parts are skipped and reported as
 skipped, never as passed. `consent` runs without it only while Sample Parent Two has not yet
