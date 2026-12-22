@@ -27,7 +27,8 @@ function policyTable(routes: readonly RouteInfo[]): string {
   const rows = routes.map(
     (route) =>
       `| ${route.method} | \`${route.path}\` | ${describePolicy(route.policy)} | ${route.mfaNotRequired ? 'yes' : ''} | ` +
-      `${route.consentNotRequired ? 'yes' : ''} | ${route.recentSignIn ? 'yes' : ''} |`,
+      `${route.consentNotRequired ? 'yes' : ''} | ${route.recentSignIn ? 'yes' : ''} | ` +
+      `${route.strictRateLimit ? 'strict' : ''} |`,
   );
   return [
     '# Access policies by route',
@@ -40,9 +41,11 @@ function policyTable(routes: readonly RouteInfo[]): string {
     '- **Before MFA**: staff accounts may call it before they have a second factor.',
     '- **Consents pending**: reachable while required consent documents are not accepted.',
     '- **Step-up**: needs a sign-in within the last 5 minutes (`401 reauthentication_required`).',
+    '- **Rate limit**: every route is limited per client address and per user (`429 rate_limited`',
+    '  with `Retry-After`); strict routes have a much lower limit per client address.',
     '',
-    '| Method | Path | Policy | Before MFA | Consents pending | Step-up |',
-    '|---|---|---|---|---|---|',
+    '| Method | Path | Policy | Before MFA | Consents pending | Step-up | Rate limit |',
+    '|---|---|---|---|---|---|---|',
     ...rows,
     '',
   ].join('\n');
@@ -124,6 +127,13 @@ describe('Routes and their access policies', () => {
     const exempt = routes.filter((route) => route.consentNotRequired);
     expect(exempt.length).toBeGreaterThan(0);
     expect(exempt.filter((route) => !/^\/me(\/|$)/.test(route.path)).map(key)).toEqual([]);
+  });
+
+  it('applies the strict rate limit to every /auth route', () => {
+    expect(routes.filter((route) => route.strictRateLimit).map(key)).toEqual(
+      routes.filter((route) => route.path.startsWith('/auth/')).map(key),
+    );
+    expect(routes.filter((route) => route.strictRateLimit)).toHaveLength(2);
   });
 
   it('requires a recent sign-in for invitations and role changes', () => {

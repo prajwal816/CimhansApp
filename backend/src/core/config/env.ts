@@ -36,6 +36,12 @@ const envSchema = z
     TRUST_PROXY: z.stringbool().default(false),
     /** Serves interactive API documentation at /api/docs. Never in production. */
     API_DOCS_ENABLED: z.stringbool().default(false),
+    /** Requests per minute from one client address, on every route (counted before sign-in). */
+    RATE_LIMIT_PER_IP: z.coerce.number().int().min(1).max(100_000).default(600),
+    /** Requests per minute from one client address to /auth/* (registration, invitations). */
+    RATE_LIMIT_AUTH_PER_IP: z.coerce.number().int().min(1).max(10_000).default(10),
+    /** Requests per minute by one signed-in user. */
+    RATE_LIMIT_PER_USER: z.coerce.number().int().min(1).max(100_000).default(300),
     /**
      * The Firebase project whose ID tokens are accepted (audience and issuer). demo-… ids work
      * only with the Auth emulator: they never belong to a real project.

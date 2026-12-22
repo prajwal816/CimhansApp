@@ -8,6 +8,7 @@ import {
   MFA_NOT_REQUIRED,
   RECENT_SIGN_IN,
 } from '../../src/core/auth/access.decorators';
+import { STRICT_RATE_LIMIT } from '../../src/core/http/rate-limit';
 
 export interface RouteInfo {
   readonly method: string;
@@ -18,6 +19,7 @@ export interface RouteInfo {
   readonly mfaNotRequired: boolean;
   readonly consentNotRequired: boolean;
   readonly recentSignIn: boolean;
+  readonly strictRateLimit: boolean;
 }
 
 const normalise = (...parts: string[]) =>
@@ -53,6 +55,7 @@ export function listRoutes(app: INestApplication): RouteInfo[] {
           mfaNotRequired: marked(MFA_NOT_REQUIRED),
           consentNotRequired: marked(CONSENT_NOT_REQUIRED),
           recentSignIn: marked(RECENT_SIGN_IN),
+          strictRateLimit: marked(STRICT_RATE_LIMIT),
         });
       }
     }

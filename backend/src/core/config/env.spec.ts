@@ -32,6 +32,19 @@ describe('loadConfig', () => {
     expect(Object.isFrozen(config)).toBe(true);
   });
 
+  it('has rate limits per minute that can be tuned but not switched off', () => {
+    expect(loadConfig(base)).toMatchObject({
+      RATE_LIMIT_PER_IP: 600,
+      RATE_LIMIT_AUTH_PER_IP: 10,
+      RATE_LIMIT_PER_USER: 300,
+    });
+    expect(loadConfig({ ...base, RATE_LIMIT_PER_USER: '120' }).RATE_LIMIT_PER_USER).toBe(120);
+    for (const value of ['0', '-5', '2.5', 'unlimited']) {
+      expect(configErrorOf({ ...base, RATE_LIMIT_PER_IP: value })).toContain('RATE_LIMIT_PER_IP');
+    }
+    expect(configErrorOf({ ...base, RATE_LIMIT_AUTH_PER_IP: '20000' })).toContain('RATE_LIMIT_AUTH_PER_IP');
+  });
+
   it('requires the environment name and the database URL', () => {
     const message = configErrorOf({});
     expect(message).toContain('APP_ENV');

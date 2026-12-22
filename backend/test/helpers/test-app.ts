@@ -24,7 +24,15 @@ export async function createTestApp(
   db: Database,
   options: { controllers?: Type[]; env?: Record<string, string> } = {},
 ): Promise<TestApp> {
-  const config = loadConfig({ APP_ENV: 'test', DATABASE_URL: 'pglite:memory', ...options.env });
+  const config = loadConfig({
+    APP_ENV: 'test',
+    DATABASE_URL: 'pglite:memory',
+    // Tests make many requests from one address; rate-limit.spec.ts sets low limits itself.
+    RATE_LIMIT_PER_IP: '100000',
+    RATE_LIMIT_AUTH_PER_IP: '10000',
+    RATE_LIMIT_PER_USER: '100000',
+    ...options.env,
+  });
   const identities = new FakeIdentityProvider();
   const shared: Database = {
     driver: db.driver,

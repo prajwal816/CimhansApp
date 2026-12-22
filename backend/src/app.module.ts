@@ -8,6 +8,7 @@ import { type AppConfig } from './core/config/env';
 import { DatabaseModule } from './core/database/database.module';
 import { ProblemDetailsFilter } from './core/errors/problem-details.filter';
 import { createValidationPipe } from './core/errors/validation';
+import { ClientRateLimitGuard, RateLimitModule, UserRateLimitGuard } from './core/http/rate-limit';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { ConsentsModule } from './modules/consents/consents.module';
 import { HealthModule } from './modules/health/health.module';
@@ -29,6 +30,7 @@ export class AppModule {
         DatabaseModule.forRoot(),
         AuditModule,
         AuthModule,
+        RateLimitModule,
         HealthModule,
         ConsentsModule,
         UsersModule,
@@ -37,7 +39,10 @@ export class AppModule {
         PrivacyRequestsModule,
       ],
       providers: [
+        // Global guards run in this order: client rate limit, access, user rate limit.
+        { provide: APP_GUARD, useClass: ClientRateLimitGuard },
         { provide: APP_GUARD, useClass: AccessGuard },
+        { provide: APP_GUARD, useClass: UserRateLimitGuard },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         { provide: APP_PIPE, useFactory: createValidationPipe },
       ],

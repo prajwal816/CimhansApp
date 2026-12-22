@@ -5,6 +5,7 @@ import { type VerifiedIdentity } from '../../core/auth/identity';
 import { CurrentIdentity, RequestOrigin } from '../../core/auth/request.decorators';
 import { type AuditOrigin } from '../../core/audit/audit.service';
 import { ApiProblemResponses } from '../../core/errors/api-problem-responses';
+import { StrictRateLimit } from '../../core/http/rate-limit';
 import { MeDto } from '../users/users.dto';
 import { AcceptInvitationDto, RegisterParentDto } from './accounts.dto';
 import { InvitationsService } from './invitations.service';
@@ -17,6 +18,7 @@ import { RegistrationService } from './registration.service';
 @ApiTags('auth')
 @ApiBearerAuth('firebase')
 @IdentityTokenOnly()
+@StrictRateLimit()
 @Controller('auth')
 export class AuthController {
   constructor(
