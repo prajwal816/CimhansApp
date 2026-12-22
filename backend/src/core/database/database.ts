@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import { Logger } from '@nestjs/common';
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient, types } from 'pg';
 
 export interface QueryResult<Row> {
   rows: Row[];
@@ -32,6 +32,28 @@ export interface OpenDatabaseOptions {
 const POSTGRES_URL = /^postgres(ql)?:\/\//;
 const PGLITE_PREFIX = 'pglite:';
 
+const asText = (value: string) => value;
+
+/**
+ * Result parsing that differs between the drivers, made identical (schema-types.ts relies on it):
+ * bigint as a number (counts and identity ids stay far below 2^53), date and interval as text.
+ * Calendar dates must never become a Date, which would shift them by the server's time zone.
+ */
+const PARSERS: Readonly<Record<number, (value: string) => unknown>> = {
+  20: (value) => Number(value), // int8
+  1082: asText, // date
+  1186: asText, // interval
+};
+
+type TextParser = (value: string) => unknown;
+
+const pgTypes = {
+  getTypeParser: ((oid: number, format?: 'text' | 'binary'): TextParser => {
+    const custom = format === 'binary' ? undefined : PARSERS[oid];
+    return custom ?? (types.getTypeParser(oid, format) as TextParser);
+  }) as typeof types.getTypeParser,
+};
+
 /**
  * Opens the database named by url:
  *   postgres://… or postgresql://…   PostgreSQL connection pool
@@ -47,8 +69,8 @@ export async function openDatabase(url: string, options: OpenDatabaseOptions = {
       await mkdir(location, { recursive: true });
     }
     const pglite = inMemory
-      ? new PGlite({ extensions: { btree_gist } })
-      : new PGlite(location, { extensions: { btree_gist } });
+      ? new PGlite({ extensions: { btree_gist }, parsers: PARSERS })
+      : new PGlite(location, { extensions: { btree_gist }, parsers: PARSERS });
     await pglite.waitReady;
     await pglite.exec("set time zone 'UTC'");
     return new PgliteDatabase(pglite);
@@ -59,6 +81,7 @@ export async function openDatabase(url: string, options: OpenDatabaseOptions = {
       max: options.poolMax ?? 10,
       application_name: options.applicationName ?? 'cimhans-care-api',
       options: '-c TimeZone=UTC',
+      types: pgTypes,
     });
     // An idle client can lose its connection; without a listener the process would crash.
     pool.on('error', (error) => new Logger('Database').error(`Idle database client error: ${error.message}`));
