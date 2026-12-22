@@ -1,0 +1,32 @@
+# Access policies by route
+
+Generated from the controllers by `npm run docs:routes` (in `backend/`); `test/e2e/routes.spec.ts`
+fails when this file is out of date. Do not edit it by hand. Paths are below `/api/v1`.
+
+- **Policy**: who may call the route (`docs/05-permissions.md`). Relationship checks (which
+  patient) follow in the services and answer `404`.
+- **Before MFA**: staff accounts may call it before they have a second factor.
+- **Consents pending**: reachable while required consent documents are not accepted.
+- **Step-up**: needs a sign-in within the last 5 minutes (`401 reauthentication_required`).
+
+| Method | Path | Policy | Before MFA | Consents pending | Step-up |
+|---|---|---|---|---|---|
+| GET | `/admin/invitations` | `invitations.manage` |  |  |  |
+| POST | `/admin/invitations` | `invitations.manage` |  |  | yes |
+| POST | `/admin/invitations/:invitationId/revoke` | `invitations.manage` |  |  | yes |
+| GET | `/admin/roles` | `roles.view` |  |  |  |
+| POST | `/admin/users/:userId/roles` | `roles.manage` |  |  | yes |
+| DELETE | `/admin/users/:userId/roles/:roleKey` | `roles.manage` |  |  | yes |
+| POST | `/auth/accept-invitation` | Identity token only |  |  |  |
+| POST | `/auth/register-parent` | Identity token only |  |  |  |
+| GET | `/consent-documents/current` | Public |  |  |  |
+| GET | `/health/live` | Public |  |  |  |
+| GET | `/health/ready` | Public |  |  |  |
+| GET | `/me` | Authenticated | yes | yes |  |
+| PATCH | `/me` | `profile.manage_own` |  | yes |  |
+| POST | `/me/consents` | `profile.manage_own` |  | yes |  |
+| GET | `/me/privacy-requests` | `privacy.submit_own` |  | yes |  |
+| POST | `/me/privacy-requests` | `privacy.submit_own` |  | yes |  |
+| POST | `/me/sign-out-everywhere` | Authenticated | yes | yes |  |
+| POST | `/therapist/staff/:userId/clinical-roles` | `roles.grant_clinical` |  |  | yes |
+| DELETE | `/therapist/staff/:userId/clinical-roles/:roleKey` | `roles.grant_clinical` |  |  | yes |

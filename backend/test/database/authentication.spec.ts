@@ -1,4 +1,5 @@
 import { type SqlExecutor } from '../../src/core/database/database';
+import { ACCOUNT_CONSENT_KINDS } from '../../src/modules/consents/consents.service';
 import { consentDocuments, users } from '../helpers/fixtures';
 import { createTestDatabase, inRollback, type TestDatabase } from '../helpers/test-database';
 
@@ -56,6 +57,19 @@ describe('Required consent documents (consent gate)', () => {
         { id: consentDocuments.privacyNotice, language: 'en' },
         { id: consentDocuments.terms, language: 'en' },
       ]);
+    });
+  });
+
+  it('lists the kinds the API requires before it creates an account (ACCOUNT_CONSENT_KINDS)', async () => {
+    await inRollback(t.db, async (tx) => {
+      // Publish every kind, so the function shows all the kinds it requires.
+      for (const kind of ['telehealth_consent', 'media_consent', 'data_sharing_consent']) {
+        await publishNewVersion(tx, kind, 1);
+      }
+      const { rows } = await tx.query<{ kind: string }>(
+        "select kind from current_required_consent_documents('en') order by kind",
+      );
+      expect(rows.map((row) => row.kind)).toEqual([...ACCOUNT_CONSENT_KINDS].sort());
     });
   });
 

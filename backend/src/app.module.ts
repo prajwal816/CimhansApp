@@ -8,7 +8,12 @@ import { type AppConfig } from './core/config/env';
 import { DatabaseModule } from './core/database/database.module';
 import { ProblemDetailsFilter } from './core/errors/problem-details.filter';
 import { createValidationPipe } from './core/errors/validation';
+import { AccountsModule } from './modules/accounts/accounts.module';
+import { ConsentsModule } from './modules/consents/consents.module';
 import { HealthModule } from './modules/health/health.module';
+import { PermissionsModule } from './modules/permissions/permissions.module';
+import { PrivacyRequestsModule } from './modules/privacy-requests/privacy-requests.module';
+import { UsersModule } from './modules/users/users.module';
 
 /**
  * Root module. Feature modules (patients, appointments, tasks, …) are added milestone by
@@ -25,6 +30,11 @@ export class AppModule {
         AuditModule,
         AuthModule,
         HealthModule,
+        ConsentsModule,
+        UsersModule,
+        AccountsModule,
+        PermissionsModule,
+        PrivacyRequestsModule,
       ],
       providers: [
         { provide: APP_GUARD, useClass: AccessGuard },

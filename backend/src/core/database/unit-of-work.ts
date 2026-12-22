@@ -40,3 +40,11 @@ export class UnitOfWork {
     return runUnitOfWork(this.db, actorUserId, work, options);
   }
 }
+
+/**
+ * Records who acts for the rest of the transaction, once the actor exists (registration and
+ * invitation acceptance create the user inside the transaction).
+ */
+export async function setActor(tx: SqlExecutor, userId: string): Promise<void> {
+  await tx.query("select set_config('app.actor_user_id', $1, true)", [userId]);
+}

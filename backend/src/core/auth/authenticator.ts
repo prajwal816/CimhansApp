@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { sql } from 'kysely';
 import { DATABASE, type Database } from '../database/database';
-import { first, qb } from '../database/query';
+import { loadAccount } from './account-query';
 import { type AccountType, type AuthenticatedUser, type RequestContext } from './authenticated-user';
 import { IDENTITY_PROVIDER, type IdentityProvider, type VerifiedIdentity } from './identity';
 import { PERMISSIONS, type PermissionKey } from './permissions';
@@ -37,34 +36,6 @@ export function bearerToken(request: Pick<RequestContext, 'headers'>): string | 
   return BEARER.exec(header)?.[1] ?? null;
 }
 
-/**
- * Loads the account for a token's subject in one query: status, account type, roles,
- * permissions and whether consents are pending. Nothing is cached: every request sees the
- * current state, so suspension, deactivation, "sign out everywhere" and role changes apply on
- * the next request (C1, C2, AUTH-07, AUTH-09).
- */
-function accountQuery(subject: string) {
-  return qb
-    .selectFrom('users as u')
-    .select([
-      'u.id',
-      'u.account_type',
-      'u.status',
-      'u.tokens_valid_after',
-      sql<string[]>`array(
-        select distinct r.key from user_roles ur join roles r on r.id = ur.role_id
-        where ur.user_id = u.id order by r.key)`.as('roles'),
-      sql<string[]>`array(
-        select distinct p.key from user_roles ur
-        join role_permissions rp on rp.role_id = ur.role_id
-        join permissions p on p.id = rp.permission_id
-        where ur.user_id = u.id order by p.key)`.as('permissions'),
-      sql<boolean>`exists (select 1 from pending_consent_documents(u.id))`.as('has_pending_consents'),
-    ])
-    .where('u.auth_provider', '=', 'firebase')
-    .where('u.auth_subject', '=', subject);
-}
-
 @Injectable()
 export class TokenAuthenticator implements Authenticator {
   constructor(
@@ -78,7 +49,7 @@ export class TokenAuthenticator implements Authenticator {
     if (!identity) {
       return { kind: 'anonymous' };
     }
-    const account = await first(this.db, accountQuery(identity.subject));
+    const account = await loadAccount(this.db, { subject: identity.subject });
     if (!account) {
       return { kind: 'unregistered', identity };
     }
