@@ -1,7 +1,11 @@
 import { ConfigError, loadConfig } from './env';
 
 const base = { APP_ENV: 'local', DATABASE_URL: 'pglite:memory' };
-const deployed = { APP_ENV: 'production', DATABASE_URL: 'postgres://app@10.0.0.5:5432/cimhans' };
+const deployed = {
+  APP_ENV: 'production',
+  DATABASE_URL: 'postgres://app@10.0.0.5:5432/cimhans',
+  FIREBASE_PROJECT_ID: 'sample-clinic-prod',
+};
 
 function configErrorOf(source: Record<string, string>): string {
   try {
@@ -70,6 +74,38 @@ describe('loadConfig', () => {
       configErrorOf({ ...deployed, APP_ENV: 'staging', CORS_ORIGINS: 'http://app.example.org' }),
     ).toContain('https origins only');
     expect(loadConfig({ ...deployed, CORS_ORIGINS: 'https://app.example.org' }).APP_ENV).toBe('production');
+  });
+
+  it('accepts emulator tokens only in local development and tests, with a demo project', () => {
+    expect(loadConfig(base).FIREBASE_PROJECT_ID).toBe('demo-cimhans-care');
+    expect(loadConfig(base).FIREBASE_AUTH_EMULATOR_HOST).toBeUndefined();
+    expect(
+      loadConfig({ ...base, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' }).FIREBASE_AUTH_EMULATOR_HOST,
+    ).toBe('127.0.0.1:9099');
+    expect(configErrorOf({ ...deployed, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' })).toContain(
+      'local development and tests only',
+    );
+    expect(
+      configErrorOf({
+        ...base,
+        FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099',
+        FIREBASE_PROJECT_ID: 'sample-clinic-prod',
+      }),
+    ).toContain('demo-');
+    expect(configErrorOf({ ...base, FIREBASE_AUTH_EMULATOR_HOST: 'http://127.0.0.1:9099' })).toContain(
+      'host:port',
+    );
+  });
+
+  it('needs a real Firebase project in staging and production', () => {
+    const { FIREBASE_PROJECT_ID: _ignored, ...withoutProject } = deployed;
+    expect(configErrorOf(withoutProject)).toContain('real Firebase project');
+    expect(
+      configErrorOf({ ...deployed, APP_ENV: 'staging', FIREBASE_PROJECT_ID: 'demo-anything' }),
+    ).toContain('real Firebase project');
+    expect(configErrorOf({ ...deployed, FIREBASE_PROJECT_ID: 'Not A Project' })).toContain(
+      'FIREBASE_PROJECT_ID',
+    );
   });
 
   it('never serves API documentation in production', () => {
