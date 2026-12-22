@@ -11,19 +11,22 @@ progress reports and secure messages, with clinic administration in the same sys
   database.
 
 > **Status: in development, not production-ready.** Milestone M01-A (database and backend
-> foundation) is done and verified locally; the Flutter app starts in M01-B. Before any real
-> use, CIMHANS must take the open decisions in `docs/00-plan-review.md` §5 and obtain
-> professional review of privacy, clinical workflows and security (`docs/08-milestones.md`).
+> foundation) is done and verified locally. M01-B (Flutter app shell and design system) is
+> implemented and verified locally for web; its Android and iOS builds are not verified yet.
+> Before any real use, CIMHANS must take the open decisions in `docs/00-plan-review.md` §5 and
+> obtain professional review of privacy, clinical workflows and security
+> (`docs/08-milestones.md`).
 
 ## What exists today
 
 | Part | State |
 |---|---|
-| Planning documents (`docs/`) | Plan review, PRD, architecture, schema, API, permissions, UI, structure, milestones, prompts |
+| Planning documents (`docs/`) | Plan review, PRD, architecture, schema, API, permissions, UI, structure, milestones, milestone briefs |
 | Database (`database/`) | 9 migrations, 55 tables, rules enforced by triggers and constraints; reference and synthetic seeds |
 | Backend (`backend/`) | API foundation: configuration checks, deny-by-default access guard, error format, security headers, health endpoints; 129 automated tests |
 | Contract (`contracts/openapi.json`) | Generated from the backend |
-| Flutter app | Not started (M01-B) |
+| Flutter app (`apps/cimhans_care/`) | Shell and design system: themes and components, the three role shells (navigation with placeholder pages), router guard, `dev`-only design gallery and API diagnostics; no sign-in yet |
+| API client (`packages/cimhans_api/`) | Generated from the contract |
 | Sign-in, patients, appointments, tasks, messaging, billing | Not started (M02–M08) |
 
 ## Run the backend locally
@@ -42,6 +45,18 @@ npm test
 
 All data loaded locally is fictional. Never load real patient information into development or
 staging environments.
+
+## Run the app locally
+
+Requires Flutter 3.50.3. Details, tests and release builds:
+[`apps/cimhans_care/README.md`](apps/cimhans_care/README.md).
+
+```bash
+cd apps/cimhans_care
+flutter pub get
+flutter run -d chrome --dart-define-from-file=config/dev.json   # http://localhost:8080
+flutter test
+```
 
 ## Documents
 

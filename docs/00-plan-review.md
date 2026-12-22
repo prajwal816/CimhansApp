@@ -150,7 +150,7 @@ Defaults let work continue; each must be confirmed before the milestone shown.
 
 | # | Decision | Default used in these documents | Needed by |
 |---|---|---|---|
-| D1 | Provide official logo files (SVG + 1024 px PNG; symbol-only version for app icons). | Text-only "CIMHANS" placeholder in development builds; **nothing ships without the real logo**. | M01-B |
+| D1 | Provide official logo files (SVG + 1024 px PNG; symbol-only version for app icons). | Text-only "CIMHANS Care" placeholder and plain black app icons until then; release builds stop without the files, so **nothing ships without the real logo**. | M01-B |
 | D2 | Approve hosting provider and region. | Google Cloud `asia-south1` (Mumbai). | M10 (staging by M05) |
 | D3 | Approve authentication provider. | Firebase Authentication → Identity Platform. | M02 |
 | D4 | Booking policy: do pending requests hold slots, hold length, lead time, how far ahead, parent cancellation cut-off, who confirms. | Hold 24 h; book ≥ 2 h ahead; ≤ 60 days ahead; parents cancel ≥ 24 h before; front desk confirms. | M05 |
