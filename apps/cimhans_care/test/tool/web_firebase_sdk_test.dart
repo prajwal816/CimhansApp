@@ -75,36 +75,37 @@ void main() {
     );
   });
 
-  test('the pop-up and redirect resolver does not prepare itself at start-up', () {
-    // On phones and in Safari the SDK's resolver loads https://apis.google.com/js/api.js when
-    // the app starts (`_shouldInitProactively`). flutter_bootstrap.js hands FlutterFire a
-    // subclass that turns this off; an SDK that renames the property needs another look.
-    final sdk = File('web/firebase/$version/firebase-auth.js')
-        .readAsStringSync();
-    expect(sdk, contains('get _shouldInitProactively(){'));
+  test('Firebase Auth starts without the pop-up and redirect resolver', () {
+    // FlutterFire starts Auth with initializeAuth(…, popupRedirectResolver:
+    // browserPopupRedirectResolver). On phones and in Safari that resolver loads
+    // https://apis.google.com/js/api.js when the app starts. flutter_bootstrap.js wraps the
+    // public initializeAuth so that Auth starts without one, the function's documented default.
+    // If FlutterFire stops calling initializeAuth this way, the wrapper needs another look.
+    final interop = _packageSource(
+      'firebase_auth_web',
+      'lib/src/interop/auth.dart',
+    );
+    expect(interop, contains('auth_interop.initializeAuth('));
     expect(
-      sdk,
-      contains('this._popupRedirectResolver?._shouldInitProactively'),
+      interop,
+      contains(
+        'popupRedirectResolver: auth_interop.browserPopupRedirectResolver',
+      ),
     );
     final bootstrap = File('web/flutter_bootstrap.js').readAsStringSync();
     expect(
       bootstrap,
       matches(
         RegExp(
-          r'class (\w+) extends auth\.browserPopupRedirectResolver \{\s*'
-          r'get _shouldInitProactively\(\) \{\s*return false;\s*\}\s*\}',
-        ),
-      ),
-    );
-    expect(
-      bootstrap,
-      matches(
-        RegExp(
           r'window\.firebase_auth = \{\s*\.\.\.auth,\s*'
-          r'browserPopupRedirectResolver: OnDemandPopupRedirectResolver,\s*\}',
+          r'initializeAuth: \(app, options\) =>\s*'
+          r'auth\.initializeAuth\(app, \{ \.\.\.options, '
+          r'popupRedirectResolver: undefined \}\),\s*\}',
         ),
       ),
     );
+    // Only the public API: nothing of the SDK's internals is touched.
+    expect(bootstrap, isNot(contains('_shouldInitProactively')));
   });
 
   test('the import map sends every module import to the local copy', () {
@@ -140,25 +141,30 @@ void main() {
   });
 }
 
-/// `supportedFirebaseJsSdkVersion` of the resolved firebase_core_web package.
-String _supportedFirebaseJsSdkVersion() {
+/// A file of a resolved package (`.dart_tool/package_config.json`).
+String _packageSource(String name, String path) {
   final configFile = File('.dart_tool/package_config.json');
   final packages =
       (json.decode(configFile.readAsStringSync())
               as Map<String, Object?>)['packages']!
           as List<Object?>;
   final package = packages.cast<Map<String, Object?>>().singleWhere(
-    (entry) => entry['name'] == 'firebase_core_web',
+    (entry) => entry['name'] == name,
   );
   var root = package['rootUri']! as String;
   if (!root.endsWith('/')) {
     root = '$root/';
   }
-  final source = File.fromUri(
-    configFile.absolute.uri
-        .resolve(root)
-        .resolve('lib/src/firebase_sdk_version.dart'),
-  ).readAsStringSync();
+  return File.fromUri(configFile.absolute.uri.resolve(root).resolve(path))
+      .readAsStringSync();
+}
+
+/// `supportedFirebaseJsSdkVersion` of the resolved firebase_core_web package.
+String _supportedFirebaseJsSdkVersion() {
+  final source = _packageSource(
+    'firebase_core_web',
+    'lib/src/firebase_sdk_version.dart',
+  );
   final version = RegExp(
     r'''supportedFirebaseJsSdkVersion\s*=\s*['"]([0-9.]+)['"]''',
   ).firstMatch(source);

@@ -12,11 +12,13 @@ app starts. That request would tell a third party who opens a mental-health clin
   keeps it from falling back to the CDN if loading fails (sign-in then reports an error).
 - `firebase-auth.js` imports `firebase-app.js` by its CDN address; the import map in
   `web/index.html` sends that import to the local copy.
-- FlutterFire gives Firebase Auth the SDK's pop-up and redirect resolver. On phones, on iOS and in
-  Safari that resolver prepares itself when the app starts (`_shouldInitProactively`), and doing
-  so loads `https://apis.google.com/js/api.js`. The app has no pop-up or redirect sign-in, so
-  `flutter_bootstrap.js` hands FlutterFire a subclass that prepares itself only when such a
-  sign-in starts.
+- FlutterFire starts Firebase Auth with `initializeAuth(app, {…, popupRedirectResolver:
+  browserPopupRedirectResolver})`. On phones, on iOS and in Safari that resolver prepares itself
+  when the app starts, and doing so loads `https://apis.google.com/js/api.js`. The app has no
+  pop-up or redirect sign-in, so `flutter_bootstrap.js` wraps the SDK's public `initializeAuth`
+  and starts Firebase Auth without a resolver, which is that function's documented default. A
+  pop-up or redirect sign-in would then fail with `auth/argument-error`. (Until M02.5 a subclass
+  overrode the SDK's private `_shouldInitProactively` instead.)
 
 | File | SHA-256 |
 |---|---|
@@ -28,7 +30,8 @@ Source: `https://registry.npmjs.org/firebase/-/firebase-13.4.0.tgz`, integrity
 (checked against the registry when the files were copied). `test/tool/web_firebase_sdk_test.dart`
 fails when a file changes, when the version here differs from the one FlutterFire expects, when
 `index.html` and `flutter_bootstrap.js` name another version or the modules import anything
-else, or when the resolver property above is gone.
+else, or when FlutterFire no longer starts Auth through `initializeAuth` with the resolver (the
+wrapper above would then need another look).
 
 What still talks to Google: signing in itself (Firebase Authentication at
 `identitytoolkit.googleapis.com` and `securetoken.googleapis.com`; in `dev` the local emulator

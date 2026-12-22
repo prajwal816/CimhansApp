@@ -22,17 +22,15 @@ window.flutterfire_ignore_scripts = ['core', 'auth'];
     // resolves that address to this same file, so both share one instance of the SDK.
     window.firebase_core = await import('./firebase/13.4.0/firebase-app.js');
     const auth = await import('./firebase/13.4.0/firebase-auth.js');
-    // FlutterFire gives Firebase Auth its pop-up and redirect resolver, which on phones and in
-    // Safari prepares itself at start-up by loading https://apis.google.com/js/api.js. The app
-    // has no pop-up or redirect sign-in, so this resolver prepares itself only when one starts.
-    class OnDemandPopupRedirectResolver extends auth.browserPopupRedirectResolver {
-      get _shouldInitProactively() {
-        return false;
-      }
-    }
+    // FlutterFire starts Firebase Auth with initializeAuth(app, { ..., popupRedirectResolver:
+    // browserPopupRedirectResolver }). On phones and in Safari that resolver prepares itself at
+    // start-up by loading https://apis.google.com/js/api.js. The app has no pop-up or redirect
+    // sign-in, so Firebase Auth starts without a resolver, the documented default of the public
+    // initializeAuth; a pop-up or redirect sign-in would fail (auth/argument-error).
     window.firebase_auth = {
       ...auth,
-      browserPopupRedirectResolver: OnDemandPopupRedirectResolver,
+      initializeAuth: (app, options) =>
+        auth.initializeAuth(app, { ...options, popupRedirectResolver: undefined }),
     };
   } catch (error) {
     // The app still starts; sign-in reports that it is unavailable.
