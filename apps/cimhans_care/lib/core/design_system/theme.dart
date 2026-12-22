@@ -213,8 +213,10 @@ abstract final class CimhansTheme {
         floatingLabelStyle: text.bodyLarge!.copyWith(color: p.textPrimary),
         helperStyle: text.bodyMedium!.copyWith(color: p.textSecondary),
         errorStyle: text.bodyMedium!.copyWith(color: p.error),
-        helperMaxLines: 3,
-        errorMaxLines: 3,
+        // Never cut: at 200 % text on a phone, a field's instructions take several lines
+        // (docs/06-ui-spec.md §8). Flutter needs a number; null would mean one line.
+        helperMaxLines: 12,
+        errorMaxLines: 12,
         border: OutlineInputBorder(
           borderRadius: inputRadius,
           borderSide: BorderSide(color: p.outline),

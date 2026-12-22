@@ -1,3 +1,4 @@
+import 'package:cimhans_care/core/auth/auth_gateway.dart';
 import 'package:cimhans_care/core/config/app_config.dart';
 import 'package:cimhans_care/core/design_system/design_system.dart';
 import 'package:cimhans_care/core/routing/app_paths.dart';
@@ -6,8 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// First screen when nobody is signed in. Sign-in arrives in milestone M02; until then there is
-/// deliberately no sign-in form, sample login or account-type choice here.
+/// First screen when nobody is signed in: sign in, or create a parent account. Staff accounts
+/// exist only through an invitation (AUTH-03), so there is no account-type choice here. Builds
+/// without sign-in (staging and prod until decision D3) say that sign-in is not available.
 class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
 
@@ -16,8 +18,10 @@ class WelcomePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final palette = CimhansPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final signInAvailable = ref.watch(authGatewayProvider).available;
     final showDevTools =
         kDevToolsCompiledIn && ref.watch(appConfigProvider).isDev;
+    final onBrandText = textTheme.bodyLarge?.copyWith(color: palette.onBrand);
     final onBrandButton = OutlinedButton.styleFrom(
       foregroundColor: palette.onBrand,
       side: BorderSide(color: palette.onBrand),
@@ -47,12 +51,39 @@ class WelcomePage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: CimhansSpacing.sm),
-                  Text(
-                    l10n.welcomeBody,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: palette.onBrand,
+                  if (!signInAvailable)
+                    Text(l10n.welcomeBody, style: onBrandText)
+                  else ...<Widget>[
+                    Text(l10n.welcomeSignInBody, style: onBrandText),
+                    const SizedBox(height: CimhansSpacing.lg),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: palette.onBrand,
+                          foregroundColor: palette.brand,
+                        ),
+                        onPressed: () => context.go(AppPaths.signIn),
+                        child: Text(l10n.welcomeSignIn),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: CimhansSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        style: onBrandButton,
+                        onPressed: () => context.go(AppPaths.signUp),
+                        child: Text(l10n.welcomeCreateAccount),
+                      ),
+                    ),
+                    const SizedBox(height: CimhansSpacing.md),
+                    Text(
+                      l10n.welcomeStaffNote,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: palette.onBrand,
+                      ),
+                    ),
+                  ],
                   if (showDevTools) ...<Widget>[
                     const SizedBox(height: CimhansSpacing.xl),
                     Text(

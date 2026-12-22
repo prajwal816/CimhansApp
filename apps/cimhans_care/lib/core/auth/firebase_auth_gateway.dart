@@ -134,9 +134,10 @@ final class FirebaseAuthGateway implements AuthGateway {
     if (user == null) {
       return null;
     }
-    await user.reload();
-    // The API reads email_verified from the token, so the token must be new too.
+    // The API reads email_verified from the token: get a new one first, so that when reload()
+    // announces the verified address, the next request already carries it.
     await user.getIdToken(true);
+    await user.reload();
     return _accountOf(_auth.currentUser);
   });
 

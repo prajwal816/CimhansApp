@@ -195,6 +195,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryLogo => 'Logo';
 
   @override
+  String get galleryNotices => 'Notices';
+
+  @override
   String get galleryShells => 'Shells (synthetic preview)';
 
   @override
@@ -268,6 +271,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gallerySampleDialogConfirm => 'Sign';
 
   @override
+  String get gallerySampleNoticeInfo =>
+      'We sent the email again. It can take a few minutes to arrive.';
+
+  @override
+  String get gallerySampleNoticeSuccess => 'Your changes were saved.';
+
+  @override
+  String get gallerySampleNoticeWarningTitle => 'Sample title';
+
+  @override
+  String get gallerySampleNoticeWarning =>
+      'Something here needs your attention before you continue.';
+
+  @override
+  String get gallerySampleNoticeError =>
+      'The code is not correct. Check it and try again.';
+
+  @override
   String get diagnosticsTitle => 'Diagnostics';
 
   @override
@@ -289,4 +310,380 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticsUnreachable => 'The API could not be reached.';
+
+  @override
+  String get actionBack => 'Back';
+
+  @override
+  String get actionContinue => 'Continue';
+
+  @override
+  String get actionSignOut => 'Sign out';
+
+  @override
+  String get busyLabel => 'Please wait';
+
+  @override
+  String get welcomeSignInBody =>
+      'Parents, therapists and clinic staff sign in here.';
+
+  @override
+  String get welcomeSignIn => 'Sign in';
+
+  @override
+  String get welcomeCreateAccount => 'Create a parent account';
+
+  @override
+  String get welcomeStaffNote =>
+      'Clinic staff join through the invitation link the clinic sends them.';
+
+  @override
+  String get emailLabel => 'Email address';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get mobileNumberLabel => 'Mobile number';
+
+  @override
+  String get mobileNumberHelper =>
+      'With the country code: for India, +91 and the 10-digit number.';
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get validationEmail =>
+      'Enter an email address, for example name@example.com.';
+
+  @override
+  String get validationPasswordRequired => 'Enter your password.';
+
+  @override
+  String get validationPasswordLength => 'Use at least 8 characters.';
+
+  @override
+  String get validationCode => 'Enter the 6-digit code.';
+
+  @override
+  String get validationFullName => 'Enter your full name.';
+
+  @override
+  String get validationMobileNumber =>
+      'Enter the number with the country code, for example +91 and then 10 digits.';
+
+  @override
+  String get validationAcceptDocuments =>
+      'Please read and accept the documents to continue.';
+
+  @override
+  String get authFailureInvalidCredentials =>
+      'The email address or password is not correct.';
+
+  @override
+  String get authFailureEmailInUse =>
+      'This email address already has a sign-in. Sign in instead.';
+
+  @override
+  String get authFailureWeakPassword =>
+      'Choose a longer password that is harder to guess.';
+
+  @override
+  String get authFailureInvalidEmail => 'This email address is not valid.';
+
+  @override
+  String get authFailureInvalidCode =>
+      'The code is not correct or has expired. Try again, or ask for a new code.';
+
+  @override
+  String get authFailureInvalidPhoneNumber =>
+      'This mobile number is not valid. Include the country code, for example +91.';
+
+  @override
+  String get authFailureTooManyRequests =>
+      'Too many attempts. Please wait a few minutes and try again.';
+
+  @override
+  String get authFailureNetwork =>
+      'No connection. Check your internet connection and try again.';
+
+  @override
+  String get authFailureAccountDisabled =>
+      'This sign-in has been disabled. Please contact the clinic.';
+
+  @override
+  String get authFailureSignInAgain =>
+      'For your security, please sign in again.';
+
+  @override
+  String get authFailureUnavailable =>
+      'Sign-in is not available right now. Please try again later.';
+
+  @override
+  String get problemNetwork =>
+      'We couldn\'t reach CIMHANS Care. Check your internet connection and try again.';
+
+  @override
+  String get problemUnavailable =>
+      'CIMHANS Care is not available right now. Please try again later.';
+
+  @override
+  String get problemRateLimited =>
+      'Too many attempts. Please wait a minute and try again.';
+
+  @override
+  String get problemGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInSubmit => 'Sign in';
+
+  @override
+  String get signInForgotPassword => 'Forgot your password?';
+
+  @override
+  String get signInCreateAccount => 'New here? Create a parent account';
+
+  @override
+  String get signInEnded => 'You were signed out. Please sign in again.';
+
+  @override
+  String get signInCodeTitle => 'Enter your code';
+
+  @override
+  String signInCodeSentTo({required String phone}) {
+    return 'We sent a 6-digit code by text message to $phone.';
+  }
+
+  @override
+  String get signInCodeSent =>
+      'We sent a 6-digit code by text message to your phone.';
+
+  @override
+  String get signInCodeSubmit => 'Confirm';
+
+  @override
+  String get signInCodeResend => 'Send a new code';
+
+  @override
+  String get signUpTitle => 'Create a parent account';
+
+  @override
+  String get signUpBody =>
+      'First create your sign-in. We will send a link to your email address to confirm it.';
+
+  @override
+  String get signUpInvitedBody =>
+      'Create your sign-in with the email address your invitation was sent to. We will send a link to that address to confirm it.';
+
+  @override
+  String get signUpInvitedTitle => 'Create your sign-in';
+
+  @override
+  String get signUpPasswordHelper => 'At least 8 characters.';
+
+  @override
+  String get signUpSubmit => 'Create sign-in';
+
+  @override
+  String get signUpHaveSignIn => 'Already have a sign-in? Sign in';
+
+  @override
+  String get verifyEmailTitle => 'Confirm your email address';
+
+  @override
+  String verifyEmailSentTo({required String email}) {
+    return 'We sent a link to $email. Open it, then come back here and continue.';
+  }
+
+  @override
+  String get verifyEmailSent =>
+      'We sent a link to your email address. Open it, then come back here and continue.';
+
+  @override
+  String get verifyEmailContinue => 'I\'ve opened the link';
+
+  @override
+  String get verifyEmailResend => 'Send the email again';
+
+  @override
+  String get verifyEmailResent =>
+      'We sent the email again. It can take a few minutes to arrive.';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Your email address is not confirmed yet. Open the link in the email first.';
+
+  @override
+  String get resetPasswordTitle => 'Reset your password';
+
+  @override
+  String get resetPasswordBody =>
+      'Enter the email address you sign in with. If it has a sign-in, we will send it a link to choose a new password.';
+
+  @override
+  String get resetPasswordSubmit => 'Send the link';
+
+  @override
+  String get resetPasswordSent =>
+      'If this address has a sign-in, we have sent a link to it. Check your email.';
+
+  @override
+  String get resetPasswordBackToSignIn => 'Back to sign in';
+
+  @override
+  String get documentsHeading => 'Documents to accept';
+
+  @override
+  String documentsVersion({required String version}) {
+    return 'Version $version';
+  }
+
+  @override
+  String get documentsPlaceholderTitle => 'NOT LEGAL TEXT';
+
+  @override
+  String get documentsPlaceholderBody =>
+      'This is a placeholder for development and testing. The clinic\'s real document will replace it.';
+
+  @override
+  String get documentsAccept => 'I have read and accept these documents.';
+
+  @override
+  String get documentsChanged =>
+      'The documents have just been updated. Please read them again.';
+
+  @override
+  String get registerTitle => 'Your details';
+
+  @override
+  String get registerBody =>
+      'The clinic uses these details to contact you about your child\'s care.';
+
+  @override
+  String get registerFullNameLabel => 'Full name';
+
+  @override
+  String get registerPhoneHelper =>
+      'With the country code: for India, +91 and the 10-digit number. You will confirm it with a code before your first booking.';
+
+  @override
+  String get registerSubmit => 'Create account';
+
+  @override
+  String get registerStaffNote =>
+      'Invited as clinic staff? Open the link in your invitation instead.';
+
+  @override
+  String get registerUnavailable =>
+      'Registration is not open yet: the clinic has not published its documents.';
+
+  @override
+  String get registerEmailInUse =>
+      'This email address already belongs to an account. Sign out, then sign in with that account.';
+
+  @override
+  String get invitationTitle => 'Join CIMHANS Care';
+
+  @override
+  String get invitationBody =>
+      'You have been invited to join CIMHANS Care as clinic staff. Create your sign-in with the email address the invitation was sent to, or sign in if you already have one.';
+
+  @override
+  String get invitationCreateSignIn => 'Create sign-in';
+
+  @override
+  String get invitationSignIn => 'I already have a sign-in';
+
+  @override
+  String get invitationAcceptBody =>
+      'Accept the documents below to finish setting up your staff account.';
+
+  @override
+  String get invitationAccept => 'Accept invitation';
+
+  @override
+  String get invitationInvalid =>
+      'This invitation link is no longer valid. It may have expired or already been used. Ask the clinic for a new invitation.';
+
+  @override
+  String get invitationEmailMismatch =>
+      'This invitation was sent to a different email address. Sign out, then sign in with that address.';
+
+  @override
+  String get invitationMissingToken =>
+      'This link is incomplete. Open the link in your invitation email again.';
+
+  @override
+  String get secondFactorTitle => 'Add a second step to signing in';
+
+  @override
+  String get secondFactorBody =>
+      'Staff accounts need a code sent by text message each time they sign in. Enter the mobile number that should receive it.';
+
+  @override
+  String get secondFactorSendCode => 'Send code';
+
+  @override
+  String secondFactorCodeSentTo({required String phone}) {
+    return 'Enter the 6-digit code we sent to $phone.';
+  }
+
+  @override
+  String get secondFactorConfirm => 'Confirm';
+
+  @override
+  String get secondFactorOtherNumber => 'Use another number';
+
+  @override
+  String get consentsTitle => 'Updated documents';
+
+  @override
+  String get consentsBody =>
+      'The clinic has published new versions of these documents. Read and accept them to continue.';
+
+  @override
+  String get consentsSubmit => 'Accept and continue';
+
+  @override
+  String get loadingSignIn => 'Signing you in…';
+
+  @override
+  String get sessionErrorTitle => 'We couldn\'t open your account';
+
+  @override
+  String get sessionErrorInactive =>
+      'This account is not active. Please contact the clinic.';
+
+  @override
+  String settingsSignedInAs({required String name}) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get settingsSignOutEverywhere => 'Sign out of all devices';
+
+  @override
+  String get settingsSignOutEverywhereHelp =>
+      'Ends your sign-in on every phone and computer, including this one.';
+
+  @override
+  String get settingsSignOutEverywhereTitle => 'Sign out of all devices?';
+
+  @override
+  String get settingsSignOutEverywhereMessage =>
+      'You will need to sign in again on every device, including this one.';
+
+  @override
+  String get settingsSignOutEverywhereConfirm => 'Sign out everywhere';
+
+  @override
+  String get settingsLater =>
+      'Other settings will be added in a later version of the app.';
 }

@@ -92,6 +92,10 @@ Future<void> pumpThemed(
 }
 
 /// Pumps the real router at [location] for [session] and returns it.
+///
+/// [overrides] come after the base ones (configuration, fixed session, no logo). Without
+/// [settle], only the first frames are pumped: for screens with a progress indicator that never
+/// stops.
 Future<GoRouter> pumpRouterApp(
   WidgetTester tester, {
   required Session session,
@@ -99,6 +103,8 @@ Future<GoRouter> pumpRouterApp(
   AppConfig? config,
   Brightness brightness = Brightness.light,
   double textScale = 1,
+  List<Override> overrides = const <Override>[],
+  bool settle = true,
 }) async {
   final router = createRouter(
     config: config ?? devConfig,
@@ -108,7 +114,10 @@ Future<GoRouter> pumpRouterApp(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: _baseOverrides(config ?? devConfig, session),
+      overrides: <Override>[
+        ..._baseOverrides(config ?? devConfig, session),
+        ...overrides,
+      ],
       child: MaterialApp.router(
         theme: CimhansTheme.light,
         darkTheme: CimhansTheme.dark,
@@ -123,7 +132,12 @@ Future<GoRouter> pumpRouterApp(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   return router;
 }
 

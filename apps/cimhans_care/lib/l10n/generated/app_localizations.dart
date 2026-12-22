@@ -451,6 +451,12 @@ abstract class AppLocalizations {
   /// **'Logo'**
   String get galleryLogo;
 
+  /// Design gallery section heading for the notices inside a page (form errors, confirmations, warnings).
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get galleryNotices;
+
   /// Design gallery section heading for previews of the parent, therapist and admin layouts.
   ///
   /// In en, this message translates to:
@@ -589,6 +595,36 @@ abstract class AppLocalizations {
   /// **'Sign'**
   String get gallerySampleDialogConfirm;
 
+  /// Design gallery: sample information notice.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent the email again. It can take a few minutes to arrive.'**
+  String get gallerySampleNoticeInfo;
+
+  /// Design gallery: sample confirmation notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes were saved.'**
+  String get gallerySampleNoticeSuccess;
+
+  /// Design gallery: title of the sample warning notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample title'**
+  String get gallerySampleNoticeWarningTitle;
+
+  /// Design gallery: sample warning notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Something here needs your attention before you continue.'**
+  String get gallerySampleNoticeWarning;
+
+  /// Design gallery: sample error notice in a form.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is not correct. Check it and try again.'**
+  String get gallerySampleNoticeError;
+
   /// Development builds only: title of the screen that checks the API connection.
   ///
   /// In en, this message translates to:
@@ -630,6 +666,648 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The API could not be reached.'**
   String get diagnosticsUnreachable;
+
+  /// Tooltip and accessible name of the button that returns to the previous screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get actionBack;
+
+  /// Button that goes on to the next step.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get actionContinue;
+
+  /// Button that signs the person out on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get actionSignOut;
+
+  /// Accessible name of the progress indicator inside a button while its action runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get busyLabel;
+
+  /// First screen, when sign-in is available.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents, therapists and clinic staff sign in here.'**
+  String get welcomeSignInBody;
+
+  /// First screen: button that opens the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get welcomeSignIn;
+
+  /// First screen: button that starts a parent's registration.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a parent account'**
+  String get welcomeCreateAccount;
+
+  /// First screen: explains that staff cannot register themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic staff join through the invitation link the clinic sends them.'**
+  String get welcomeStaffNote;
+
+  /// Label of an email address field.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailLabel;
+
+  /// Label of a password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// Checkbox that shows the typed password as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Label of a mobile phone number field.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get mobileNumberLabel;
+
+  /// Helper text under a mobile number field. Does not contain a real number.
+  ///
+  /// In en, this message translates to:
+  /// **'With the country code: for India, +91 and the 10-digit number.'**
+  String get mobileNumberHelper;
+
+  /// Label of the field for a code sent by text message.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get codeLabel;
+
+  /// Error under the email field when the value is not an email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address, for example name@example.com.'**
+  String get validationEmail;
+
+  /// Error under the password field when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get validationPasswordRequired;
+
+  /// Error under the new-password field when the password is too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get validationPasswordLength;
+
+  /// Error under the code field when it does not hold 6 digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get validationCode;
+
+  /// Error under the full-name field when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name.'**
+  String get validationFullName;
+
+  /// Error under a mobile number field when the value is not a full international number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number with the country code, for example +91 and then 10 digits.'**
+  String get validationMobileNumber;
+
+  /// Error when the person did not tick the box that accepts the documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read and accept the documents to continue.'**
+  String get validationAcceptDocuments;
+
+  /// Sign-in failed. Deliberately does not say which of the two is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The email address or password is not correct.'**
+  String get authFailureInvalidCredentials;
+
+  /// Creating a sign-in failed because the address already has one.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address already has a sign-in. Sign in instead.'**
+  String get authFailureEmailInUse;
+
+  /// Creating a sign-in failed because the password is too weak.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a longer password that is harder to guess.'**
+  String get authFailureWeakPassword;
+
+  /// The identity provider refused the email address.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is not valid.'**
+  String get authFailureInvalidEmail;
+
+  /// A code sent by text message was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is not correct or has expired. Try again, or ask for a new code.'**
+  String get authFailureInvalidCode;
+
+  /// The identity provider refused the mobile number.
+  ///
+  /// In en, this message translates to:
+  /// **'This mobile number is not valid. Include the country code, for example +91.'**
+  String get authFailureInvalidPhoneNumber;
+
+  /// The identity provider is limiting attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a few minutes and try again.'**
+  String get authFailureTooManyRequests;
+
+  /// The identity provider could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet connection and try again.'**
+  String get authFailureNetwork;
+
+  /// Sign-in refused because the identity provider disabled it.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in has been disabled. Please contact the clinic.'**
+  String get authFailureAccountDisabled;
+
+  /// The action needs a fresh sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, please sign in again.'**
+  String get authFailureSignInAgain;
+
+  /// Sign-in failed for a reason the app cannot explain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is not available right now. Please try again later.'**
+  String get authFailureUnavailable;
+
+  /// An API request got no answer.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t reach CIMHANS Care. Check your internet connection and try again.'**
+  String get problemNetwork;
+
+  /// The API answered with a server error or an unexpected answer.
+  ///
+  /// In en, this message translates to:
+  /// **'CIMHANS Care is not available right now. Please try again later.'**
+  String get problemUnavailable;
+
+  /// The API answered 429 Too Many Requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a minute and try again.'**
+  String get problemRateLimited;
+
+  /// An API request failed and the server gave no description.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get problemGeneric;
+
+  /// Heading of the sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// Button that signs in with the email address and password.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInSubmit;
+
+  /// Link from the sign-in screen to the password reset screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get signInForgotPassword;
+
+  /// Link from the sign-in screen to parent registration.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create a parent account'**
+  String get signInCreateAccount;
+
+  /// Shown on the sign-in screen when the sign-in ended by itself, for example after signing out of all devices elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Please sign in again.'**
+  String get signInEnded;
+
+  /// Heading of the second sign-in step (code by text message).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your code'**
+  String get signInCodeTitle;
+
+  /// Second sign-in step. The placeholder is the masked phone number the identity provider shows.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by text message to {phone}.'**
+  String signInCodeSentTo({required String phone});
+
+  /// Second sign-in step, when the provider shows no number.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by text message to your phone.'**
+  String get signInCodeSent;
+
+  /// Button that checks the code from the text message.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get signInCodeSubmit;
+
+  /// Button that sends another code by text message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get signInCodeResend;
+
+  /// Heading of the first registration step (email and password).
+  ///
+  /// In en, this message translates to:
+  /// **'Create a parent account'**
+  String get signUpTitle;
+
+  /// Explains the first registration step.
+  ///
+  /// In en, this message translates to:
+  /// **'First create your sign-in. We will send a link to your email address to confirm it.'**
+  String get signUpBody;
+
+  /// Explains the first step for clinic staff who opened an invitation link.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your sign-in with the email address your invitation was sent to. We will send a link to that address to confirm it.'**
+  String get signUpInvitedBody;
+
+  /// Heading of the first step for invited clinic staff.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your sign-in'**
+  String get signUpInvitedTitle;
+
+  /// Helper text under the new-password field.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters.'**
+  String get signUpPasswordHelper;
+
+  /// Button that creates the sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Create sign-in'**
+  String get signUpSubmit;
+
+  /// Link from registration to the sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have a sign-in? Sign in'**
+  String get signUpHaveSignIn;
+
+  /// Heading of the email verification screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email address'**
+  String get verifyEmailTitle;
+
+  /// Email verification screen. The placeholder is the person's own email address.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it, then come back here and continue.'**
+  String verifyEmailSentTo({required String email});
+
+  /// Email verification screen, when the address is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to your email address. Open it, then come back here and continue.'**
+  String get verifyEmailSent;
+
+  /// Button that checks whether the email address is now verified.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve opened the link'**
+  String get verifyEmailContinue;
+
+  /// Button that sends the verification email again.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the email again'**
+  String get verifyEmailResend;
+
+  /// Confirmation after sending the verification email again.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent the email again. It can take a few minutes to arrive.'**
+  String get verifyEmailResent;
+
+  /// Shown when the person continues before opening the link.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address is not confirmed yet. Open the link in the email first.'**
+  String get verifyEmailNotYet;
+
+  /// Heading of the password reset screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get resetPasswordTitle;
+
+  /// Explains the password reset screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address you sign in with. If it has a sign-in, we will send it a link to choose a new password.'**
+  String get resetPasswordBody;
+
+  /// Button that requests the password reset email.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get resetPasswordSubmit;
+
+  /// Shown after a reset request. Deliberately does not say whether the address has a sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'If this address has a sign-in, we have sent a link to it. Check your email.'**
+  String get resetPasswordSent;
+
+  /// Link from the password reset screen to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get resetPasswordBackToSignIn;
+
+  /// Heading above the privacy notice and terms of use before an account is created.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents to accept'**
+  String get documentsHeading;
+
+  /// Version number of a document such as the privacy notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String documentsVersion({required String version});
+
+  /// Marks a document text that is a placeholder, not the clinic's real legal text. Keep in capitals in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT LEGAL TEXT'**
+  String get documentsPlaceholderTitle;
+
+  /// Explains the NOT LEGAL TEXT marker.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a placeholder for development and testing. The clinic\'s real document will replace it.'**
+  String get documentsPlaceholderBody;
+
+  /// Checkbox that accepts all documents shown above it.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and accept these documents.'**
+  String get documentsAccept;
+
+  /// Shown when the documents changed while the person was reading them.
+  ///
+  /// In en, this message translates to:
+  /// **'The documents have just been updated. Please read them again.'**
+  String get documentsChanged;
+
+  /// Heading of the parent registration form, after the email address is verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get registerTitle;
+
+  /// Explains the parent registration form.
+  ///
+  /// In en, this message translates to:
+  /// **'The clinic uses these details to contact you about your child\'s care.'**
+  String get registerBody;
+
+  /// Label of the parent's full name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get registerFullNameLabel;
+
+  /// Helper text under the parent's mobile number field.
+  ///
+  /// In en, this message translates to:
+  /// **'With the country code: for India, +91 and the 10-digit number. You will confirm it with a code before your first booking.'**
+  String get registerPhoneHelper;
+
+  /// Button that creates the parent account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get registerSubmit;
+
+  /// Note on the parent registration form for staff who reached it without their invitation link.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited as clinic staff? Open the link in your invitation instead.'**
+  String get registerStaffNote;
+
+  /// The API answered registration_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration is not open yet: the clinic has not published its documents.'**
+  String get registerUnavailable;
+
+  /// The API answered email_in_use.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address already belongs to an account. Sign out, then sign in with that account.'**
+  String get registerEmailInUse;
+
+  /// Heading of the screen a staff invitation link opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Join CIMHANS Care'**
+  String get invitationTitle;
+
+  /// Explains a staff invitation to someone who is not signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been invited to join CIMHANS Care as clinic staff. Create your sign-in with the email address the invitation was sent to, or sign in if you already have one.'**
+  String get invitationBody;
+
+  /// Invitation screen: button to create a sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Create sign-in'**
+  String get invitationCreateSignIn;
+
+  /// Invitation screen: button to sign in with an existing sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have a sign-in'**
+  String get invitationSignIn;
+
+  /// Invitation screen, signed in with a verified email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the documents below to finish setting up your staff account.'**
+  String get invitationAcceptBody;
+
+  /// Button that accepts the staff invitation and creates the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept invitation'**
+  String get invitationAccept;
+
+  /// The API answered invitation_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation link is no longer valid. It may have expired or already been used. Ask the clinic for a new invitation.'**
+  String get invitationInvalid;
+
+  /// The API answered invitation_email_mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was sent to a different email address. Sign out, then sign in with that address.'**
+  String get invitationEmailMismatch;
+
+  /// The invitation screen was opened without the token from the link.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is incomplete. Open the link in your invitation email again.'**
+  String get invitationMissingToken;
+
+  /// Heading of the second factor set-up screen for staff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second step to signing in'**
+  String get secondFactorTitle;
+
+  /// Explains why staff set up a second factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff accounts need a code sent by text message each time they sign in. Enter the mobile number that should receive it.'**
+  String get secondFactorBody;
+
+  /// Button that sends a code by text message to the entered number.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get secondFactorSendCode;
+
+  /// Second factor set-up, after the code was sent. The placeholder is the number the person entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent to {phone}.'**
+  String secondFactorCodeSentTo({required String phone});
+
+  /// Button that checks the code and finishes the second factor set-up.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get secondFactorConfirm;
+
+  /// Button that goes back to entering the mobile number.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another number'**
+  String get secondFactorOtherNumber;
+
+  /// Heading of the screen that shows new versions of documents to accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated documents'**
+  String get consentsTitle;
+
+  /// Explains the consent review screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The clinic has published new versions of these documents. Read and accept them to continue.'**
+  String get consentsBody;
+
+  /// Button that accepts the updated documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and continue'**
+  String get consentsSubmit;
+
+  /// Shown while the app finds out who is signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing you in…'**
+  String get loadingSignIn;
+
+  /// Heading when the account could not be loaded after signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open your account'**
+  String get sessionErrorTitle;
+
+  /// The API answered account_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not active. Please contact the clinic.'**
+  String get sessionErrorInactive;
+
+  /// Settings: who is signed in. The placeholder is the account's full name.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String settingsSignedInAs({required String name});
+
+  /// Settings: button that ends every sign-in of this account (AUTH-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all devices'**
+  String get settingsSignOutEverywhere;
+
+  /// Settings: explains signing out of all devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends your sign-in on every phone and computer, including this one.'**
+  String get settingsSignOutEverywhereHelp;
+
+  /// Title of the confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all devices?'**
+  String get settingsSignOutEverywhereTitle;
+
+  /// Confirmation dialog: names the consequence.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again on every device, including this one.'**
+  String get settingsSignOutEverywhereMessage;
+
+  /// Confirm button of the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get settingsSignOutEverywhereConfirm;
+
+  /// Settings: note that more settings come later.
+  ///
+  /// In en, this message translates to:
+  /// **'Other settings will be added in a later version of the app.'**
+  String get settingsLater;
 }
 
 class _AppLocalizationsDelegate
