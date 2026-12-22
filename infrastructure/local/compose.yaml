@@ -1,0 +1,33 @@
+# Local PostgreSQL 17 (the version production will use) for running the API and the tests
+# against real PostgreSQL instead of PGlite. Synthetic data only.
+#
+#   1. Copy infrastructure/local/.env.example to infrastructure/local/.env and choose a password.
+#   2. docker compose -f infrastructure/local/compose.yaml up -d
+#   3. In backend/.env:  DATABASE_URL=postgres://cimhans:<password>@127.0.0.1:5432/cimhans_care
+#      To run the tests on it: TEST_DATABASE_URL=postgres://cimhans:<password>@127.0.0.1:5432/postgres
+#      (each test file creates and drops its own database).
+#
+# The port is published on 127.0.0.1 only, never on the network.
+name: cimhans-care-local
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cimhans
+      POSTGRES_DB: cimhans_care
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infrastructure/local/.env}
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cimhans -d cimhans_care']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
