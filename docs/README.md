@@ -15,5 +15,7 @@ authoritative where a document describes something already implemented.
 | 07 | [Repository structure](07-directory-structure.md) | Developers | Where everything lives |
 | 08 | [Milestones](08-milestones.md) | Everyone | Status, acceptance criteria, definition of done, Git workflow |
 | — | [Milestone briefs](milestone-briefs/README.md) | Developers | Step-by-step implementation checklists, written when each milestone starts |
+| — | [Decisions](decisions/) | CIMHANS, developers | Decision records too long for the log in `02-architecture.md` §12 (ADR-020: second factor and App Check) |
+| — | [Reports](reports/) | Everyone | Verification reports, e.g. the M02.5 engineering verification with the M03 recommendation |
 
 Rules for changing the code: [`../AGENTS.md`](../AGENTS.md).
