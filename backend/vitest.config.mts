@@ -35,6 +35,13 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: ['src/main.ts', 'src/cli/**', 'src/**/*.spec.ts'],
       reporter: ['text-summary', 'lcov'],
+      // AGENTS.md §6, enforced: npm run test:cov fails below these. Access-policy code is
+      // src/core/auth, domain code src/modules. Never lower them to make a run pass.
+      thresholds: {
+        lines: 80,
+        'src/core/auth/**': { lines: 90 },
+        'src/modules/**': { lines: 90 },
+      },
     },
   },
 });
