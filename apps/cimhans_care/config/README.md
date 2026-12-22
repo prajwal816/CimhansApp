@@ -26,6 +26,16 @@ flutter build web --release --dart-define-from-file=config/staging.json   # or u
   (no account or credentials; sign-in data disappears when it stops). Nothing is sent: email
   verification links appear in the emulator's terminal output, and SMS codes are listed at
   `http://127.0.0.1:9099/emulator/v1/projects/demo-cimhans-care/verificationCodes`.
+- On the web, Firebase restores a kept sign-in before the app can point it at the emulator. A
+  `dev` build therefore keeps the emulator's address in the browser's local storage
+  (`[DEFAULT]-firebaseEmulatorOrigin`: an address, not a token) and reconnects to it at the next
+  start; without it the kept sign-in would be checked with Firebase's real servers. A browser
+  that kept a sign-in from a build before this setting shows once that sign-in is not available
+  (`emulator-config-failed` in the console): reload the page. Builds without the emulator never
+  use a kept address. `infrastructure/local/web-check` checks this in a real browser.
+- The Firebase SDK puts a "Running in emulator mode" notice at the bottom of every `dev` web
+  page. It can cover the labels of the bottom navigation; it is not part of the app's design and
+  appears only with the emulator.
 - `dev` expects the backend on `http://localhost:3000` (`npm run start:dev` in `backend/`). Its
   CORS allow-list contains `http://localhost:8080`, the port that `web_dev_config.yaml` gives
   `flutter run -d chrome --dart-define-from-file=config/dev.json`.

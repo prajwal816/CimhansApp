@@ -14,6 +14,13 @@ Future<AuthGateway> createAuthGateway(AppConfig config) async {
   if (firebase == null) {
     return const UnavailableAuthGateway();
   }
+  final emulator = firebase.authEmulatorHost;
+  // On web, Firebase restores a kept sign-in while Firebase.initializeApp runs, before
+  // useAuthEmulator below can apply. Only an emulator address kept from the previous start (in
+  // the browser's local storage; an address, not a token) is in time; without it the restored
+  // sign-in would be checked with Firebase's real servers. Off without the emulator, so that a
+  // kept address never applies to such a build (FlutterFire's default is on in debug builds).
+  FirebaseAuth.persistWebEmulatorOrigin = emulator != null;
   try {
     final app = await Firebase.initializeApp(
       options: FirebaseOptions(
@@ -24,7 +31,6 @@ Future<AuthGateway> createAuthGateway(AppConfig config) async {
       ),
     );
     final auth = FirebaseAuth.instanceFor(app: app);
-    final emulator = firebase.authEmulatorHost;
     if (emulator != null) {
       final separator = emulator.lastIndexOf(':');
       await auth.useAuthEmulator(
@@ -36,9 +42,12 @@ Future<AuthGateway> createAuthGateway(AppConfig config) async {
     }
     return FirebaseAuthGateway(auth);
   } on Object catch (error) {
-    // The type only: messages can contain addresses or configuration values.
+    // The code or type only: messages can contain addresses or configuration values. With
+    // `emulator-config-failed` this browser kept a sign-in from before the emulator address was
+    // kept: one reload connects it to the emulator.
     debugPrint(
-      'Sign-in is unavailable: Firebase did not start (${error.runtimeType}).',
+      'Sign-in is unavailable: Firebase did not start '
+      '(${error is FirebaseException ? error.code : error.runtimeType}).',
     );
     return const UnavailableAuthGateway();
   }
@@ -169,12 +178,18 @@ final class FirebaseAuthGateway implements AuthGateway {
         );
       });
 
+  /// The name the identity provider stores with the second factor. Not shown in the app (it
+  /// shows the masked number); without a name the web SDK sends `"displayName": null`, which the
+  /// Identity Toolkit API refuses as invalid JSON.
+  static const String _phoneFactorName = 'Text message';
+
   @override
   Future<void> enrolPhone(SmsVerification verification, String code) => _guard(
     () async {
       final user = _signedInUser();
       await user.multiFactor.enroll(
         PhoneMultiFactorGenerator.getAssertion(_credential(verification, code)),
+        displayName: _phoneFactorName,
       );
       // The new token states that this sign-in used the second factor.
       await user.getIdToken(true);

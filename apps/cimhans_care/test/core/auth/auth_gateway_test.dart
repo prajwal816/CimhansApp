@@ -1,6 +1,7 @@
 import 'package:cimhans_care/core/auth/auth_gateway.dart';
 import 'package:cimhans_care/core/auth/firebase_auth_gateway.dart';
 import 'package:cimhans_care/core/config/app_config.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/test_app.dart';
@@ -9,6 +10,26 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('createAuthGateway', () {
+    // Synthetic values. Under `flutter test` no Firebase platform code exists, as on a web page
+    // whose web/firebase/ scripts failed to load, so Firebase never starts here.
+    final withEmulator = AppConfig.parse(
+      environment: 'dev',
+      apiBaseUrl: 'http://localhost:3000',
+      firebaseProjectId: 'demo-cimhans-care',
+      firebaseApiKey: 'demo-api-key',
+      firebaseAppId: '1:000000000000:web:0000000000000000000000',
+      firebaseMessagingSenderId: '000000000000',
+      authEmulatorHost: '127.0.0.1:9099',
+    );
+    final withoutEmulator = AppConfig.parse(
+      environment: 'staging',
+      apiBaseUrl: 'https://api.example.invalid',
+      firebaseProjectId: 'sample-staging-project',
+      firebaseApiKey: 'sample-api-key',
+      firebaseAppId: '1:000000000000:web:0000000000000000000000',
+      firebaseMessagingSenderId: '000000000000',
+    );
+
     test('a build without Firebase settings cannot sign in', () async {
       final gateway = await createAuthGateway(devConfig);
       expect(gateway, isA<UnavailableAuthGateway>());
@@ -16,20 +37,27 @@ void main() {
     });
 
     test('falls back to "unavailable" when Firebase cannot start', () async {
-      // Under `flutter test` no Firebase platform code exists, as on a web page whose
-      // web/firebase/ scripts failed to load.
-      final config = AppConfig.parse(
-        environment: 'dev',
-        apiBaseUrl: 'http://localhost:3000',
-        firebaseProjectId: 'demo-cimhans-care',
-        firebaseApiKey: 'demo-api-key',
-        firebaseAppId: '1:000000000000:web:0000000000000000000000',
-        firebaseMessagingSenderId: '000000000000',
-        authEmulatorHost: '127.0.0.1:9099',
-      );
-      final gateway = await createAuthGateway(config);
+      final gateway = await createAuthGateway(withEmulator);
       expect(gateway, isA<UnavailableAuthGateway>());
     });
+
+    test('with the emulator, web keeps its address for the next start, before Firebase starts', () async {
+      // Without it, a browser that kept a sign-in would check it with Firebase's real servers.
+      FirebaseAuth.persistWebEmulatorOrigin = false;
+      await createAuthGateway(withEmulator);
+      expect(FirebaseAuth.persistWebEmulatorOrigin, isTrue);
+    });
+
+    test(
+      'without the emulator, no kept emulator address ever applies',
+      () async {
+        FirebaseAuth.persistWebEmulatorOrigin =
+            true; // FlutterFire's default in debug builds
+        final gateway = await createAuthGateway(withoutEmulator);
+        expect(gateway, isA<UnavailableAuthGateway>());
+        expect(FirebaseAuth.persistWebEmulatorOrigin, isFalse);
+      },
+    );
   });
 
   group('UnavailableAuthGateway', () {
