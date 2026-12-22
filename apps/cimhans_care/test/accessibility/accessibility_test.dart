@@ -149,9 +149,18 @@ void main() {
         authScreen('settings'),
         brightness: brightness,
       );
-      await tester.tap(
-        find.widgetWithText(FilledButton, l10n.settingsSignOutEverywhere),
+      // Settings is a lazily built list: scroll the button into view first.
+      final signOutEverywhere = find.widgetWithText(
+        FilledButton,
+        l10n.settingsSignOutEverywhere,
       );
+      await tester.scrollUntilVisible(
+        signOutEverywhere,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(signOutEverywhere);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       await _expectGuidelines(tester);

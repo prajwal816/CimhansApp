@@ -29,6 +29,15 @@ abstract final class AppPaths {
   static const String parentSettings = '/parent/more/settings';
   static const String parentSecondFactor = '$parentSettings/second-factor';
 
+  /// Settings in each account type's shell, and the privacy requests in it (AUTH-13).
+  static String settingsOf(AccountType type) => '${homeOf(type)}/more/settings';
+
+  static String privacyRequestsOf(AccountType type) =>
+      '${settingsOf(type)}/privacy-requests';
+
+  static String newPrivacyRequestOf(AccountType type) =>
+      '${privacyRequestsOf(type)}/new';
+
   static const Set<String> signedOutScreens = <String>{
     welcome,
     signIn,

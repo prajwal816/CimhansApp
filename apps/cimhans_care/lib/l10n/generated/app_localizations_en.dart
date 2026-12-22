@@ -722,4 +722,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSecondFactorRemoveConfirm => 'Remove';
+
+  @override
+  String get settingsPrivacyHeading => 'Privacy and data';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Ask the clinic for a copy of your information or a correction, to delete your account or to withdraw a consent, or make a complaint.';
+
+  @override
+  String get settingsPrivacyRequests => 'Privacy requests';
+
+  @override
+  String get privacyRequestsBackToSettings => 'Back to Settings';
+
+  @override
+  String get privacyRequestsTitle => 'Privacy requests';
+
+  @override
+  String get privacyRequestsIntro =>
+      'Requests to the clinic about the personal information CIMHANS Care holds about you. Each one is recorded with a reference, and its status is shown here.';
+
+  @override
+  String get privacyRequestsHandlingPlaceholder =>
+      'NOT LEGAL TEXT. The clinic has not yet confirmed how it handles these requests or how long they take. Until it has, the app promises no response time.';
+
+  @override
+  String get privacyRequestsNew => 'New request';
+
+  @override
+  String get privacyRequestsHistoryHeading => 'Your requests';
+
+  @override
+  String get privacyRequestsEmpty => 'You have not sent any privacy requests.';
+
+  @override
+  String get privacyRequestsLoadMore => 'Show earlier requests';
+
+  @override
+  String privacyRequestSentAt({required String date}) {
+    return 'Sent $date';
+  }
+
+  @override
+  String privacyRequestClosedAt({required String date}) {
+    return 'Closed $date';
+  }
+
+  @override
+  String privacyRequestReference({required String reference}) {
+    return 'Reference: $reference';
+  }
+
+  @override
+  String get privacyKindAccess => 'A copy of my information';
+
+  @override
+  String get privacyKindCorrection => 'Correct my information';
+
+  @override
+  String get privacyKindErasure => 'Erase my information';
+
+  @override
+  String get privacyKindAccountDeletion => 'Delete my account';
+
+  @override
+  String get privacyKindConsentWithdrawal => 'Withdraw a consent';
+
+  @override
+  String get privacyKindGrievance => 'A complaint';
+
+  @override
+  String get privacyKindNomination => 'Nominate someone';
+
+  @override
+  String get privacyKindAccessHelp =>
+      'Ask for the personal information the app holds about you.';
+
+  @override
+  String get privacyKindCorrectionHelp =>
+      'Say what is wrong and what it should be.';
+
+  @override
+  String get privacyKindAccountDeletionHelp =>
+      'Ask the clinic to close your account. It stays open until the clinic has handled the request.';
+
+  @override
+  String get privacyKindConsentWithdrawalHelp =>
+      'Say which consent you withdraw.';
+
+  @override
+  String get privacyKindGrievanceHelp =>
+      'About how your personal information is handled.';
+
+  @override
+  String get privacyStatusSubmitted => 'Submitted';
+
+  @override
+  String get privacyStatusInReview => 'In review';
+
+  @override
+  String get privacyStatusCompleted => 'Completed';
+
+  @override
+  String get privacyStatusRejected => 'Declined';
+
+  @override
+  String get privacyStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get privacyRequestNewTitle => 'New privacy request';
+
+  @override
+  String get privacyRequestKindLabel => 'What would you like to ask for?';
+
+  @override
+  String get privacyRequestDetailsLabel => 'Details (optional)';
+
+  @override
+  String privacyRequestDetailsHelp({required int max}) {
+    return 'Up to $max characters. Please leave out health and therapy details: clinic administrators read these requests.';
+  }
+
+  @override
+  String get privacyRequestSubmit => 'Send request';
+
+  @override
+  String get validationPrivacyRequestKind =>
+      'Choose what you would like to ask for.';
+
+  @override
+  String validationPrivacyRequestDetailsTooLong({required int max}) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get privacyRequestDeleteTitle => 'Ask to delete your account?';
+
+  @override
+  String get privacyRequestDeleteMessage =>
+      'This sends a request to the clinic. Nothing is deleted now, and your account stays open until the clinic has handled the request.';
+
+  @override
+  String get privacyRequestSentTitle => 'Request sent';
+
+  @override
+  String get privacyRequestSentBody =>
+      'Your request is recorded. Its status is shown under Privacy requests.';
+
+  @override
+  String get privacyRequestBackToList => 'Back to privacy requests';
 }

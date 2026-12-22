@@ -7,21 +7,38 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/auth_screens.dart';
 import '../helpers/test_app.dart';
 
-/// The screens before the shell, and Settings, with the fake identity provider and the
-/// placeholder documents: every screen on a phone, the main ones also with large text, on a
+/// The screens before the shell, and Settings with its privacy requests, with the fake identity
+/// provider and the placeholder documents: every screen on a phone, the main ones also with large text, on a
 /// wide window and in the dark theme. The welcome and loading screens are brand black in both
 /// themes.
 void main() {
   for (final screen in authScreens) {
     _golden(screen);
   }
-  for (final name in <String>['sign_in', 'register', 'second_factor']) {
+  for (final name in <String>[
+    'sign_in',
+    'register',
+    'second_factor',
+    'privacy_requests',
+    'privacy_request_new',
+  ]) {
     _golden(authScreen(name), textScale: 2);
   }
-  for (final name in <String>['welcome_sign_in', 'sign_in', 'register']) {
+  for (final name in <String>[
+    'welcome_sign_in',
+    'sign_in',
+    'register',
+    'privacy_requests',
+  ]) {
     _golden(authScreen(name), width: 1024, height: 768);
   }
-  for (final name in <String>['sign_in', 'consents', 'settings']) {
+  for (final name in <String>[
+    'sign_in',
+    'consents',
+    'settings',
+    'privacy_requests',
+    'privacy_request_new',
+  ]) {
     _golden(authScreen(name), brightness: Brightness.dark);
   }
 }

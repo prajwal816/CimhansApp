@@ -101,6 +101,19 @@ final class SignedIn extends Session {
   bool can(String permission) => permissions.contains(permission);
 }
 
+/// Problem codes that mean the session itself changed on the server: the sign-in ended or was
+/// revoked, the account was deactivated, or a step (second factor, new documents) is now due.
+/// A screen whose API call fails with one of them asks for the session again
+/// ([SessionController.recheckAfter]); the router then opens the screen for the new state.
+const Set<String> sessionProblemCodes = <String>{
+  'authentication_required',
+  'account_inactive',
+  'employee_inactive',
+  'registration_required',
+  'mfa_required',
+  'consent_required',
+};
+
 /// The session state for an account as `GET /me` (and the account-creating calls) report it.
 Session sessionFor(api.MeDto me) {
   if (me.mfaRequired && !me.mfaSatisfied) {
@@ -169,6 +182,18 @@ class SessionController extends Notifier<Session> {
   Future<void> refresh() {
     _account = _auth.currentAccount;
     return _resolve();
+  }
+
+  /// For a screen whose API call failed with [problem]. When the problem means the session
+  /// changed ([sessionProblemCodes]), looks the account up again and returns true: the router
+  /// then leaves the screen (for example to sign-in, saying the sign-in ended). Returns false
+  /// for every other problem, which the screen shows itself.
+  Future<bool> recheckAfter(ApiProblem problem) async {
+    if (!sessionProblemCodes.contains(problem.code)) {
+      return false;
+    }
+    await refresh();
+    return true;
   }
 
   /// Takes the account as an account-creating call (registration, invitation, documents)

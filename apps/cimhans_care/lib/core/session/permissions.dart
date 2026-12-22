@@ -12,6 +12,10 @@ abstract final class Permissions {
   static const String analyticsView = 'analytics.view';
   static const String auditView = 'audit.view';
 
+  /// Privacy requests about one's own data, in Settings (AUTH-13): parents, therapists and
+  /// every admin role.
+  static const String privacySubmitOwn = 'privacy.submit_own';
+
   /// Every permission that unlocks a section of the admin shell. Used for previews and tests;
   /// a real user's permissions always come from the server.
   static const Set<String> adminSections = <String>{
