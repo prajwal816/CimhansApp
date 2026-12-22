@@ -4,7 +4,7 @@ import { type App, applicationDefault, deleteApp, initializeApp } from 'firebase
 import { type Auth, type DecodedIdToken, FirebaseAuthError, getAuth } from 'firebase-admin/auth';
 import { APP_CONFIG } from '../config/config.module';
 import { type AppConfig } from '../config/env';
-import { type IdentityProvider, type VerifiedIdentity } from './identity';
+import { type IdentityProvider, type ProviderAccount, type VerifiedIdentity } from './identity';
 
 /** Tolerated clock difference between the identity provider and this server. */
 const CLOCK_SKEW_SECONDS = 60;
@@ -77,6 +77,26 @@ export class FirebaseIdentityProvider implements IdentityProvider, OnApplication
 
   async revokeSessions(subject: string): Promise<void> {
     await this.auth.revokeRefreshTokens(subject);
+  }
+
+  async findAccount(subject: string): Promise<ProviderAccount | null> {
+    try {
+      const user = await this.auth.getUser(subject);
+      return {
+        subject: user.uid,
+        email: user.email ?? null,
+        emailVerified: user.emailVerified,
+        disabled: user.disabled,
+      };
+    } catch (error) {
+      if (
+        error instanceof FirebaseAuthError &&
+        (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-uid')
+      ) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   async onApplicationShutdown(): Promise<void> {

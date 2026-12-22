@@ -72,7 +72,7 @@ describe('FirebaseIdentityProvider', () => {
     let server: Server;
     let provider: FirebaseIdentityProvider;
     const requests: { path: string; body: Record<string, unknown> }[] = [];
-    let account: Record<string, unknown> = {};
+    let account: Record<string, unknown> | null = {};
 
     beforeAll(async () => {
       server = createServer((req, res) => {
@@ -83,7 +83,13 @@ describe('FirebaseIdentityProvider', () => {
           requests.push({ path: req.url ?? '', body: parsed });
           res.setHeader('content-type', 'application/json');
           res.end(
-            JSON.stringify(req.url?.endsWith(':lookup') ? { users: [account] } : { localId: parsed.localId }),
+            JSON.stringify(
+              req.url?.endsWith(':lookup')
+                ? account
+                  ? { users: [account] }
+                  : {}
+                : { localId: parsed.localId },
+            ),
           );
         });
       });
@@ -134,6 +140,26 @@ describe('FirebaseIdentityProvider', () => {
 
     it('refuses text that is not a token', async () => {
       await expect(provider.verifyIdToken('not-a-token')).resolves.toBeNull();
+    });
+
+    it('looks an account up by its id, and answers null for an unknown one', async () => {
+      account = { ...account, emailVerified: true };
+      await expect(provider.findAccount('sample-user-1')).resolves.toEqual({
+        subject: 'sample-user-1',
+        email: 'sample.parent@example.com',
+        emailVerified: true,
+        disabled: false,
+      });
+      expect(requests).toEqual([
+        {
+          path: `/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:lookup`,
+          body: { localId: ['sample-user-1'] },
+        },
+      ]);
+      account = null;
+      await expect(provider.findAccount('sample-unknown')).resolves.toBeNull();
+      // Ids the provider could never have issued are refused before any request.
+      await expect(provider.findAccount('x'.repeat(200))).resolves.toBeNull();
     });
 
     it('revokes sessions at the provider', async () => {

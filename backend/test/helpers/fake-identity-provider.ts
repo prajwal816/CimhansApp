@@ -1,5 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { type IdentityProvider, type VerifiedIdentity } from '../../src/core/auth/identity';
+import {
+  type IdentityProvider,
+  type ProviderAccount,
+  type VerifiedIdentity,
+} from '../../src/core/auth/identity';
 
 /**
  * Test-only identity provider: issue() returns an opaque token that verifyIdToken() maps back to
@@ -31,6 +35,13 @@ export class FakeIdentityProvider implements IdentityProvider {
   revokeSessions(subject: string): Promise<void> {
     this.revokedSubjects.push(subject);
     return Promise.resolve();
+  }
+
+  /** Sign-in accounts that findAccount() knows (the bootstrap command looks them up). */
+  readonly accounts = new Map<string, ProviderAccount>();
+
+  findAccount(subject: string): Promise<ProviderAccount | null> {
+    return Promise.resolve(this.accounts.get(subject) ?? null);
   }
 }
 

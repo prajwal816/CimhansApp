@@ -16,6 +16,14 @@ export interface VerifiedIdentity {
   readonly secondFactor: string | null;
 }
 
+/** A sign-in account as the identity provider keeps it (used by the bootstrap command). */
+export interface ProviderAccount {
+  readonly subject: string;
+  readonly email: string | null;
+  readonly emailVerified: boolean;
+  readonly disabled: boolean;
+}
+
 export const IDENTITY_PROVIDER = Symbol('IDENTITY_PROVIDER');
 
 export interface IdentityProvider {
@@ -23,4 +31,6 @@ export interface IdentityProvider {
   verifyIdToken(token: string): Promise<VerifiedIdentity | null>;
   /** Revokes the user's refresh tokens at the provider (sign out everywhere, deactivation). */
   revokeSessions(subject: string): Promise<void>;
+  /** The provider's account with this id, or null when there is none. */
+  findAccount(subject: string): Promise<ProviderAccount | null>;
 }
