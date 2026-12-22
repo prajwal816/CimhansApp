@@ -5,7 +5,8 @@ Institute of Mental Health and Neurosciences, Hyderabad): parents, therapists an
 around each child's care. It will hold children's health information. Work accordingly.
 
 **Status: not production-ready.** Milestone M01-A (database and backend foundation) is done;
-M01-B (Flutter shell and design system) is implemented and verified for web only; see
+M01-B (Flutter shell and design system) is implemented and verified for web only; M02
+(authentication) is implemented in the backend, its Flutter part is not; see
 `docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
 unless the milestone's acceptance criteria were verified and, for production, the M10 sign-offs
 exist.
@@ -103,11 +104,16 @@ Backend (NestJS 11, TypeScript 5.9, CommonJS; see ADR-009 before upgrading)
 - Errors are `AppError`s rendered as RFC 9457 problem+json; never return database messages,
   stack traces or submitted values.
 - Logs contain ids, never names, contact details, clinical text, tokens or request bodies.
-- After changing endpoints or DTOs: `npm run openapi:export` and commit `contracts/openapi.json`.
+- After changing endpoints or DTOs: `npm run openapi:export` and commit `contracts/openapi.json`;
+  after changing routes or their policies also `npm run docs:routes` (`contracts/access-policies.md`;
+  `npm test` fails while it is stale).
+- After a migration: `npm run db:types` regenerates `src/core/database/schema.generated.ts`.
+- Code that needs the person's identity provider goes through the `IdentityProvider` interface;
+  tests use the fake one, and `backend/test/emulator` the Firebase Auth emulator.
 
 Database
 - New behaviour = a new migration `database/migrations/NNNN_name.sql`. Never edit an applied
-  migration (the runner refuses changed checksums). Before the first deployment, 0001–0009 may
+  migration (the runner refuses changed checksums). Before the first deployment, 0001–0010 may
   still be corrected; record such edits in the commit message.
 - Write PostgreSQL 17 SQL only (PGlite in tests is PostgreSQL 19; CI on PostgreSQL 17 decides).
 - Times in `timestamptz` (UTC); clinic dates with `clinic_today()`; money in integer paise.
@@ -141,6 +147,16 @@ npm run start:dev                 # http://localhost:3000/api/v1/health/live, do
 npm run format:check && npm run lint && npm run typecheck
 npm test                          # all tests (PGlite); npm run test:cov for coverage
 npm run openapi:check             # contract is current (npm run openapi:export to regenerate)
+npm run bootstrap -- --help       # one-time creation of the first super admin and clinical director
+```
+
+Firebase Auth emulator (run in `infrastructure/local/firebase-emulator/`; demo project, no
+credentials; Java not needed):
+
+```bash
+npm ci --ignore-scripts           # once: the Firebase CLI pinned by the lockfile
+npm start                         # emulator on 127.0.0.1:9099 for local sign-in
+npm run test:backend              # starts the emulator, runs backend/test/emulator, stops it
 ```
 
 - Stop `start:dev` before running `db:*` scripts: one PGlite folder can be opened by one process.

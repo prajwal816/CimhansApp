@@ -13,6 +13,8 @@ progress reports and secure messages, with clinic administration in the same sys
 > **Status: in development, not production-ready.** Milestone M01-A (database and backend
 > foundation) is done and verified locally. M01-B (Flutter app shell and design system) is
 > implemented and verified locally for web; its Android and iOS builds are not verified yet.
+> M02 (sign-in and accounts) is implemented in the backend and verified locally, including
+> against the Firebase Auth emulator; the app's sign-in screens are not built yet.
 > Before any real use, CIMHANS must take the open decisions in `docs/00-plan-review.md` §5 and
 > obtain professional review of privacy, clinical workflows and security
 > (`docs/08-milestones.md`).
@@ -22,12 +24,13 @@ progress reports and secure messages, with clinic administration in the same sys
 | Part | State |
 |---|---|
 | Planning documents (`docs/`) | Plan review, PRD, architecture, schema, API, permissions, UI, structure, milestones, milestone briefs |
-| Database (`database/`) | 9 migrations, 55 tables, rules enforced by triggers and constraints; reference and synthetic seeds |
-| Backend (`backend/`) | API foundation: configuration checks, deny-by-default access guard, error format, security headers, health endpoints; 129 automated tests |
-| Contract (`contracts/openapi.json`) | Generated from the backend |
+| Database (`database/`) | 10 migrations, 55 tables, rules enforced by triggers and constraints; reference and synthetic seeds |
+| Backend (`backend/`) | API foundation (configuration checks, deny-by-default access guard, error format, security headers, health endpoints) and M02: Firebase sign-in with roles from the database, staff second factor, consent gate, step-up, rate limits, parent registration, staff invitations, role management, privacy requests, audit log writes, one-time bootstrap command; 239 automated tests (8 of them need the Auth emulator) |
+| Contract (`contracts/`) | `openapi.json` generated from the backend; `access-policies.md` lists every route's access policy |
 | Flutter app (`apps/cimhans_care/`) | Shell and design system: themes and components, the three role shells (navigation with placeholder pages), router guard, `dev`-only design gallery and API diagnostics; no sign-in yet |
 | API client (`packages/cimhans_api/`) | Generated from the contract |
-| Sign-in, patients, appointments, tasks, messaging, billing | Not started (M02–M08) |
+| Sign-in screens in the app | Not built yet (M02, Flutter part) |
+| Patients, appointments, tasks, messaging, billing | Not started (M03–M08) |
 
 ## Run the backend locally
 
@@ -42,6 +45,9 @@ npm run db:setup:dev   # creates the schema and loads synthetic demonstration da
 npm run start:dev      # then open http://localhost:3000/api/v1/health/ready
 npm test
 ```
+
+Sign-in locally uses the Firebase Auth emulator (no Firebase account or credentials needed):
+see [`infrastructure/local/firebase-emulator/README.md`](infrastructure/local/firebase-emulator/README.md).
 
 All data loaded locally is fictional. Never load real patient information into development or
 staging environments.

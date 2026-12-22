@@ -43,6 +43,25 @@ Hiding a button in the app is never the control; the app hides what the server w
 Nobody can grant a role to themselves. Elevated clinical roles add to `therapist`; a supervisor or
 director also holds `therapist`.
 
+**Granting and revoking (implemented in M02).** Every change needs a sign-in within the last 5
+minutes and is audited (`role.grant`, `role.revoke`).
+
+| Roles | Endpoint | Who |
+|---|---|---|
+| `therapist`, `front_desk`, `clinic_admin`, `billing_officer`, `super_admin` | `POST /admin/users/{userId}/roles`, `DELETE …/{roleKey}` | `roles.manage` (`super_admin`) |
+| `clinical_supervisor`, `clinical_director` (`grant_requires_clinical_director`) | `POST /therapist/staff/{userId}/clinical-roles`, `DELETE …/{roleKey}` | `roles.grant_clinical`, and an active clinical director (checked by the API; grants also by a database rule) |
+| `parent` | none | Only registration grants it |
+
+Refused, in this order: unknown user (`404`); unknown role (`422 invalid_reference`, `404` when
+revoking); a role of the other endpoint (`422 role_not_grantable`); one's own roles
+(`403 approval_required`); a role of another account type (`422 account_type_mismatch`); a
+deactivated account (`409 account_deactivated`); a clinical role for a therapist whose clinical
+access is not approved (`409 clinical_access_not_approved`); a role already held (`409
+already_exists`). Because nobody can change their own roles, the last holder of a role can never
+be removed. Invitations (`invitations.manage`) give a new staff account its first role; the very
+first super admin and clinical director come from the one-time bootstrap command (AUTH-05), whose
+grants are recorded as system grants (`granted_by` null).
+
 ## 3. Matrix
 
 Generated from the migrated database. "Allowed account types" is enforced by the database: a

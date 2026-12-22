@@ -150,6 +150,17 @@ check is missing (log it as a bug), while the user still gets a safe answer.
 `test/database/access-catalog.spec.ts` keeps the database, the API's permission keys and that
 document in step.
 
+### 0010 · Authentication (M02)
+
+No new tables: which consent documents an account must accept before using the app.
+
+| Function | Purpose |
+|---|---|
+| `current_required_consent_documents(language)` | The published version of each required kind (privacy notice, terms of use; D9) in the language, else the English one. A kind with nothing published requires nothing; the API then refuses to create accounts (`503 registration_unavailable`). The kinds must match the API's `ACCOUNT_CONSENT_KINDS` (database test). |
+| `pending_consent_documents(user)` | The required documents, in the user's preferred language, that the user has not accepted in their current version, or withdrew afterwards. The API's consent gate and `GET /me` use it. |
+
+Per-child consents (treatment and others) are not account documents; they come with M04.
+
 ## 5. State machines
 
 Enforced by `assert_transition` in each table's rule trigger. The product meaning of each is in
@@ -215,7 +226,7 @@ Seed history is kept in `schema_seeds` with namespaced keys (`reference/…`, `d
 3. Add or update rule tests in `backend/test/database/` (positive and negative case for every rule).
 4. Update this document, PRD §7 if a lifecycle changes, and `05-permissions.md` if the catalogue
    changes (a test compares them).
-5. Before the first deployment (M10), migrations `0001`–`0009` may still be edited, because no
+5. Before the first deployment (M10), migrations `0001`–`0010` may still be edited, because no
    environment holds data; from then on, only new files.
 
 ## 10. Not yet in the schema

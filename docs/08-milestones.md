@@ -8,7 +8,7 @@ documents are updated, and the work is committed. Screens that look right are no
 |---|---|
 | M01-A Backend and database foundation | ✅ Done: verified locally on PGlite; first CI run on PostgreSQL 17 pending (no remote yet) |
 | M01-B Flutter shell and design system | 🟡 Implemented; verified locally for web. Open: Android and iOS builds (B1) and the first CI run (B8); release builds wait for the logo files (D1) |
-| M02 Authentication and accounts | ⏳ (decision D3) |
+| M02 Authentication and accounts | 🟡 Backend implemented; verified locally on PGlite and against the Auth emulator. Open: the Flutter steps (C10), the first CI run (C11), step-up on endpoints of later milestones (C5); Firebase itself is decision D3 |
 | M03 Dashboards | ⏳ |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
 | M05 Appointments | ⏳ (D4, D5, D6) |
@@ -103,23 +103,30 @@ Open items found in M01-B (none blocks M02):
   example emoji, relevant for messages in M07) show a placeholder glyph on web, because font
   downloads from Google are turned off; bundle an emoji font if messages need one.
 
-## M02 · Authentication and accounts ⏳
+## M02 · Authentication and accounts 🟡
 
 Brief: [`milestone-briefs/m02-authentication.md`](milestone-briefs/m02-authentication.md). Requirements AUTH-01…14, ADM-13.
 
-| # | Acceptance criterion |
-|---|---|
-| C1 | Firebase ID tokens verified (signature, audience, issuer, expiry); user loaded from PostgreSQL each request (cached ≤ 60 s, invalidated on change); claims never used for roles. |
-| C2 | Inactive users and tokens issued before `tokens_valid_after` get 401 on their next request. |
-| C3 | Parent registration and staff invitation acceptance use the `@IdentityTokenOnly()` policy and nothing else does (test enumerates routes). |
-| C4 | Staff without MFA can reach only enrolment endpoints. |
-| C5 | Step-up (sign-in ≤ 5 min) enforced on role changes, audit export, staff deactivation. |
-| C6 | Consent gate: pending consents block every endpoint except `/me*` and `/auth/*`. |
-| C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. |
-| C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. |
-| C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. |
-| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. |
-| C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. |
+Backend delivered (steps 1–9): Kysely query building with generated table types; units of work
+and the audit service; Firebase ID token verification and the access pipeline (second factor for
+staff, consent gate, step-up); account, consent, invitation, role and privacy-request endpoints;
+rate limits; the bootstrap command; tests with the fake identity provider and against the
+Firebase Auth emulator. Deviations from the plan: `04-api-spec.md` (marked **Changed**/**Added**)
+and ADR-017…019. Flutter steps (C10) are not done yet.
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| C1 | Firebase ID tokens verified (signature, audience, issuer, expiry); user loaded from PostgreSQL each request (cached ≤ 60 s, invalidated on change); claims never used for roles. | `firebase-identity-provider.spec.ts`, `test/emulator`; no cache at all (ADR-018) | ✅ |
+| C2 | Inactive users and tokens issued before `tokens_valid_after` get 401 on their next request. | `me.spec.ts`, `access.spec.ts`, `test/emulator`; compares the sign-in time `auth_time` (02-architecture §6) | ✅ |
+| C3 | Parent registration and staff invitation acceptance use the `@IdentityTokenOnly()` policy and nothing else does (test enumerates routes). | `routes.spec.ts`, `contracts/access-policies.md` | ✅ |
+| C4 | Staff without MFA can reach only enrolment endpoints. | `routes.spec.ts` (only `GET /me` and sign-out-everywhere; enrolment itself happens at Firebase), `test/emulator` | ✅ |
+| C5 | Step-up (sign-in ≤ 5 min) enforced on role changes, audit export, staff deactivation. | `routes.spec.ts` pins the SU routes (role changes, invitations), `test/emulator` | 🟡 audit export and staff deactivation get it when they are built |
+| C6 | Consent gate: pending consents block every endpoint except `/me*` and `/auth/*`. | `routes.spec.ts`, `me.spec.ts`, `test/emulator` | ✅ |
+| C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. | `rate-limit.spec.ts` | ✅ (per API instance, ADR-019) |
+| C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. | `bootstrap.spec.ts` (every guard checked by mutation), `test/emulator` | ✅ |
+| C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. | `test/database/audit.spec.ts` and the audit rows asserted in each endpoint's tests; `privacy-requests.spec.ts` for a denied patient | ✅ |
+| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | | ⏳ |
+| C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. | `backend-auth-emulator` job; the same command passed locally (`infrastructure/local/firebase-emulator`: `npm run test:backend`) | 🟡 first CI run pending (no remote) |
 
 ## M03 · Dashboards ⏳
 
