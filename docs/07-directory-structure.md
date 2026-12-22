@@ -1,6 +1,7 @@
 # 07 · Repository structure
 
-One repository for the whole product. ✅ = exists now (M01-A); ⏳ = planned, with its milestone.
+One repository for the whole product. ✅ = exists now (M01-A, M01-B); ⏳ = planned, with its
+milestone.
 
 ```
 .
@@ -8,7 +9,7 @@ One repository for the whole product. ✅ = exists now (M01-A); ⏳ = planned, w
 ├── CLAUDE.md                      ✅ imports AGENTS.md
 ├── README.md                      ✅ what this is, status, how to run
 ├── .github/
-│   ├── workflows/ci.yml           ✅ backend checks; PostgreSQL 17 test job; Flutter job ⏳ M01-B
+│   ├── workflows/ci.yml           ✅ backend checks; PostgreSQL 17 tests; Flutter, Android, iOS
 │   └── dependabot.yml             ✅ weekly update proposals
 ├── .claude/launch.json            ✅ local run configurations
 ├── .editorconfig  .gitattributes  .gitignore  .nvmrc (Node 24)
@@ -41,17 +42,23 @@ One repository for the whole product. ✅ = exists now (M01-A); ⏳ = planned, w
 │   └── package.json, tsconfig*.json, vitest.config.mts, eslint.config.mjs, nest-cli.json
 │
 ├── apps/
-│   └── cimhans_care/              ⏳ M01-B Flutter app (Android, iOS, web)
+│   └── cimhans_care/              ✅ Flutter app (Android, iOS, web)
 │       ├── lib/
 │       │   ├── main.dart  app.dart
-│       │   ├── core/              config (flavors), design_system/, routing/, session/, api/, l10n/
-│       │   └── features/          auth/, parent/, therapist/, admin/, shared/
+│       │   ├── core/              ✅ api/, branding/, config/, design_system/, routing/, session/
+│       │   ├── features/          ✅ auth/ (welcome), shells/, shared/, dev/ (gallery, diagnostics);
+│       │   │                         parent/, therapist/, admin/ ⏳ M03–M08
+│       │   └── l10n/              ✅ app_en.arb; generated/ (committed, checked in CI)
+│       ├── config/                ✅ dev.json, staging.json, prod.json (no secrets)
+│       ├── assets/fonts/          ✅ Noto Sans, Telugu, Devanagari (with their OFL licences)
 │       ├── assets/branding/       official logo files copied from /assets/branding (⏳ D1)
-│       ├── l10n/ or lib/l10n/     ARB files (en first)
-│       └── test/                  unit, widget and golden tests
+│       ├── android/ ios/ web/     ✅ platform projects (Android flavors; iOS flavors ⏳ need Xcode)
+│       ├── test/                  ✅ unit, widget, accessibility and rule tests;
+│       │   └── golden/            ✅ golden images (goldens/) and their font set-up
+│       └── tool/                  ✅ check_branding.dart, build_release.*, generate_api_client.*
 │
 ├── packages/
-│   └── cimhans_api/               ⏳ M01-B Dart client generated from contracts/openapi.json
+│   └── cimhans_api/               ✅ Dart client generated from contracts/openapi.json
 │
 ├── assets/
 │   └── branding/                  ✅ README with the official-logo rules; logo files ⏳ D1
@@ -77,4 +84,5 @@ One repository for the whole product. ✅ = exists now (M01-A); ⏳ = planned, w
   `apps/cimhans_care/lib/features/<role>/<feature>/`); shared code moves to `core/` only when a
   second feature needs it.
 - **Tests sit next to what they test:** unit tests as `*.spec.ts` beside the source file; database
-  rule tests in `backend/test/database/`; HTTP tests in `backend/test/e2e/`.
+  rule tests in `backend/test/database/`; HTTP tests in `backend/test/e2e/`. Flutter tests mirror
+  `lib/` under `apps/cimhans_care/test/` (Dart's convention); golden tests live in `test/golden/`.

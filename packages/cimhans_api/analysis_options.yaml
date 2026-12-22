@@ -1,0 +1,5 @@
+# The client is generated; only compiler errors and warnings are checked here. The app that uses
+# it (apps/cimhans_care) applies the strict lint set to its own code.
+analyzer:
+  language:
+    strict-casts: true

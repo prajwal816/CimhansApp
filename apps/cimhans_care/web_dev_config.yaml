@@ -1,0 +1,5 @@
+# Development web server of `flutter run -d chrome` (read by the Flutter tool).
+# Port 8080 is the origin the local API allows (CORS_ORIGINS in backend/.env.example).
+server:
+  host: localhost
+  port: 8080

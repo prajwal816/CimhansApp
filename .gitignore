@@ -52,6 +52,10 @@ build/
 **/ios/Flutter/Generated.xcconfig
 **/ios/Flutter/flutter_export_environment.sh
 **/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/Flutter/ephemeral/
+.flutter-plugins-dependencies
+# Personal app configurations, for example the Android emulator address (config/README.md)
+apps/cimhans_care/config/*.local.json
 
 # ─── Editors / OS ────────────────────────────────────────────────────────
 .idea/
@@ -63,3 +67,6 @@ Thumbs.db
 
 # ─── Local agent/tool state ─────────────────────────────────────────────
 .claude/settings.local.json
+
+# Flutter writes failed golden comparisons here.
+apps/cimhans_care/test/golden/failures/

@@ -20,3 +20,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: pub
+    directory: /apps/cimhans_care
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: pub
+    directory: /packages/cimhans_api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2

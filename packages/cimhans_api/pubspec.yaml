@@ -1,0 +1,15 @@
+name: cimhans_api
+description: >-
+  Dart client for the CIMHANS Care API, generated from contracts/openapi.json with swagger_parser.
+  The code under lib/src/generated/ is generated: never edit it by hand.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  dio: ^5.11.1
+
+dev_dependencies:
+  swagger_parser: ^2.5.0

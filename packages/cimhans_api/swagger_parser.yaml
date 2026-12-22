@@ -1,0 +1,13 @@
+# Generates lib/src/generated/ from the API contract. Run the scripts in
+# apps/cimhans_care/tool/generate_api_client.{sh,ps1}; CI runs `--check` to prove the committed
+# client matches contracts/openapi.json. Never edit the generated files by hand.
+swagger_parser:
+  schema_path: ../../contracts/openapi.json
+  output_directory: lib/src/generated
+  generation:
+    root_api_class_name: CimhansApi
+    http_client: dio
+    serializer: plain
+    response_mode: first_success
+    generate_docs: true
+    page_width: 100

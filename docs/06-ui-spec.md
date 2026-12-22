@@ -69,6 +69,9 @@ Not allowed: #737373 as text on #F5F5F5 (4.35:1), #D4D4D4 for anything that carr
 
 - **Font:** Noto Sans, with Noto Sans Telugu and Noto Sans Devanagari for Telugu and Hindi
   (SIL Open Font License), bundled in the app; never fetched from a font service at runtime.
+  On the web, Flutter would otherwise load fonts and its rendering engine from Google servers;
+  `web/flutter_bootstrap.js`, a bundled "Roboto" alias and `--no-web-resources-cdn` prevent
+  that, so the app makes no requests to third parties.
 - **Scale** (Material 3 roles, sp): headlineMedium 28 · titleLarge 22 · titleMedium 16 (medium) ·
   bodyLarge 16 · bodyMedium 14 · labelLarge 14 (medium) · labelMedium 12. Body text in forms and
   instructions uses bodyLarge. Line height ≥ 1.4 for body text.
@@ -160,6 +163,10 @@ monitored for emergencies." The same notice appears at the top of every conversa
 - Semantic labels on every control and image (logo: "CIMHANS"); decorative images excluded.
 - Logical focus order; visible focus indicator (2 dp outline in `textPrimary`).
 - Works at 200 % text scale without clipping or horizontal scrolling on phones.
+- Navigation labels (bottom bar, rail, side navigation) grow only up to 130 %, as in Material's
+  navigation bar, so that the bar keeps its layout; page content follows the full text scale.
+  A label that still does not fit its bar destination is shrunk until it fits, never cut or
+  broken inside a word; its tooltip and screen-reader label carry the full text.
 - Status never shown by colour alone (icon + text).
 - Charts have a table alternative; numbers are announced with their labels.
 - Respects "reduce motion"; no auto-playing media.

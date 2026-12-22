@@ -5,7 +5,8 @@ Institute of Mental Health and Neurosciences, Hyderabad): parents, therapists an
 around each child's care. It will hold children's health information. Work accordingly.
 
 **Status: not production-ready.** Milestone M01-A (database and backend foundation) is done;
-see `docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
+M01-B (Flutter shell and design system) is implemented and verified for web only; see
+`docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
 unless the milestone's acceptance criteria were verified and, for production, the M10 sign-offs
 exist.
 
@@ -73,7 +74,7 @@ Before production
 | `database/` | Migrations and seeds (SQL-first) |
 | `backend/` | NestJS API |
 | `contracts/openapi.json` | Generated API contract (do not edit) |
-| `apps/cimhans_care/`, `packages/cimhans_api/` | Flutter app and generated client (from M01-B) |
+| `apps/cimhans_care/`, `packages/cimhans_api/` | Flutter app and generated API client (`apps/cimhans_care/README.md`) |
 
 ## 3. How to work
 
@@ -114,10 +115,17 @@ Database
 - Changing roles or permissions: new migration + `permissions.ts` + `access-catalog.spec.ts` +
   `docs/05-permissions.md`, together.
 
-Flutter (from M01-B)
+Flutter (3.50.3)
 - Riverpod + go_router; colours, type and spacing only from `lib/core/design_system/`.
+- Import Material from `package:material_ui/material_ui.dart`; `package:flutter/material.dart`
+  is deprecated (ADR-013).
 - Every string in ARB files. Dates and times shown in Asia/Kolkata.
 - The API client in `packages/cimhans_api` is generated; never edit it by hand.
+- Every run and build gets `--dart-define-from-file=config/<env>.json` (Android also
+  `--flavor <env>`). Those files are compiled into the app: never put secrets in them.
+- The web app loads nothing from third-party servers: no CDNs, font services or analytics
+  (ADR-016).
+- Regenerate golden images only for intended visual changes, and look at every changed image.
 - Tokens are handled by the Firebase SDK; never store tokens or health data in
   SharedPreferences or browser local storage.
 
@@ -140,6 +148,21 @@ npm run openapi:check             # contract is current (npm run openapi:export 
   `TEST_DATABASE_URL` (see the comments in that file) and run `npm test`.
 - Tests and local database scripts run Node with `--liftoff-only` (ADR-012). If V8 still runs
   out of memory on a small machine, close other programs and keep `VITEST_MAX_WORKERS=1`.
+
+Flutter app (run in `apps/cimhans_care/`; Flutter 3.50.3):
+
+```bash
+flutter pub get                                 # also generates lib/l10n/generated/
+dart format --output=none --set-exit-if-changed . && flutter analyze
+flutter test                                    # unit, widget, accessibility, rule and golden tests
+flutter test --update-goldens test/golden       # intended visual changes only; review every image
+flutter run -d chrome --dart-define-from-file=config/dev.json   # web on http://localhost:8080
+flutter build web --dart-define-from-file=config/dev.json --no-web-resources-cdn
+tool/generate_api_client.sh                     # after contracts/openapi.json changes (--check in CI)
+dart run tool/check_branding.dart               # fails until the official logo files exist (D1)
+```
+
+- On a small machine run `flutter test --concurrency=1`.
 
 ## 6. Tests are part of the work
 

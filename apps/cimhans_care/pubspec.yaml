@@ -1,0 +1,77 @@
+name: cimhans_care
+description: "CIMHANS Care: clinic management and therapy coordination for CIMHANS."
+# Never published to pub.dev.
+publish_to: 'none'
+
+# Version and build number. Store releases are prepared in milestone M10.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cimhans_api:
+    path: ../../packages/cimhans_api
+  dio: ^5.11.1
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  intl: ^0.20.3
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Material Icons font (bundled with the app, never downloaded at runtime).
+  uses-material-design: true
+  # Generates lib/l10n/generated/ from the ARB files (see l10n.yaml).
+  generate: true
+
+  assets:
+    # Official CIMHANS logo files, copied here from /assets/branding when CIMHANS supplies them
+    # (decision D1). Until then the app shows the text "CIMHANS Care" instead.
+    - assets/branding/
+
+  # Noto Sans, Noto Sans Telugu and Noto Sans Devanagari (SIL Open Font License 1.1, licence
+  # texts in assets/fonts/). Bundled: the app never fetches fonts at runtime.
+  fonts:
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700
+    - family: NotoSansTelugu
+      fonts:
+        - asset: assets/fonts/NotoSansTelugu-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansTelugu-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansTelugu-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansTelugu-Bold.ttf
+          weight: 700
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansDevanagari-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansDevanagari-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansDevanagari-Bold.ttf
+          weight: 700
+    # Flutter web's last-resort font family is "Roboto": when the app bundles none, the engine
+    # downloads it from fonts.gstatic.com at every start. It is mapped to the bundled Noto Sans
+    # so that the app never contacts a font service (see web/flutter_bootstrap.js).
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf

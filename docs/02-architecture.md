@@ -216,8 +216,18 @@ apps/cimhans_care/lib/
   user's own home; the server rejects them regardless.
 - **Responsive shells:** bottom navigation on phones, navigation rail on tablets, side navigation on
   desktop widths (breakpoints in `06-ui-spec.md`).
-- **API client:** generated from `contracts/openapi.json` into `packages/cimhans_api` (pure-Dart
-  generator such as `swagger_parser`; generated code is never edited by hand).
+- **API client:** generated from `contracts/openapi.json` into `packages/cimhans_api` with
+  `swagger_parser` (Dio client, plain Dart models, no `build_runner`; ADR-014). Generated code is
+  never edited by hand; `tool/generate_api_client.* --check` fails when it is out of date.
+- **Material widgets** come from `package:material_ui` (ADR-013); `package:flutter/material.dart`
+  is deprecated since Flutter 3.47.
+- **Configuration:** every build, run and test on a device receives
+  `--dart-define-from-file=config/<env>.json` (`dev`, `staging`, `prod`; no secrets). Android
+  builds also take `--flavor <env>`, and the app refuses to start when the flavor and the
+  configuration name different environments. The design gallery and diagnostics screen are
+  compiled only into `dev` builds (`kDevToolsCompiledIn`, a compile-time constant).
+- **Web:** loads nothing from third-party servers (ADR-016): CanvasKit and fonts come from the
+  app's own origin.
 - **Tokens:** the Firebase SDK manages tokens (Keychain/Keystore on mobile; the SDK's storage on
   web). The app never writes tokens to SharedPreferences or browser localStorage itself.
 - **Errors and offline:** reads show cached data where already loaded and a retry banner; writes are
@@ -346,3 +356,7 @@ Secrets live in Secret Manager in cloud environments and in an untracked `.env` 
 | ADR-010 | Tests on PGlite by default, real PostgreSQL in CI | Accepted | Fast local tests without Docker; production parity in CI. PGlite is PostgreSQL 19 while production is 17: the CI job on 17 decides (§4.3). |
 | ADR-011 | Vitest + SWC instead of Jest | Accepted | Jest could not load PGlite's WebAssembly (dynamic import needs `--experimental-vm-modules`, which then ran out of memory). Vitest runs test files in worker threads (`pool: 'threads'`, 1 worker locally, 2 in CI); SWC emits the decorator metadata Nest needs. |
 | ADR-012 | Node runs with `--liftoff-only` for tests and local database scripts | Accepted | V8 otherwise compiles PGlite's WebAssembly with its optimising compiler in many parallel jobs, which crashed on a development machine low on memory. Liftoff alone uses far less memory; no effect when PostgreSQL is used. Production `npm start` does not use the flag. |
+| ADR-013 | Material widgets from `package:material_ui` | Accepted | Flutter 3.47 moved Material out of the SDK and deprecated `package:flutter/material.dart`; the package re-exports the widgets library, and the generated localisations already use it. |
+| ADR-014 | `swagger_parser` (Dio, plain Dart models) generates the API client | Accepted | Pure Dart, no `build_runner` (slow and memory-hungry), output compared byte for byte by `--check` in CI. Its output is formatted by the generator; it is never run through `dart format`. |
+| ADR-015 | Golden images compared only on the operating system that produced them; real fonts only in golden tests | Accepted | Text rasterisation differs between Windows, macOS and Linux, so committed goldens (made on Windows, `test/golden/goldens/GOLDEN_PLATFORM`) are pixel-compared there and only rendered elsewhere (layout errors still fail). Other tests keep Flutter's box-glyph test font: it gives the contrast guideline exact colours, which anti-aliased real glyphs do not. |
+| ADR-016 | The web app makes no requests to third parties | Accepted | A request to a font or script CDN tells that server who opens a mental-health clinic's app. CanvasKit is bundled (`--no-web-resources-cdn`), the engine's font fallback points at the app's own origin (`web/flutter_bootstrap.js`), and its last-resort "Roboto" family is mapped to the bundled Noto Sans. Verified in a browser: every request went to the app's origin or the API. |

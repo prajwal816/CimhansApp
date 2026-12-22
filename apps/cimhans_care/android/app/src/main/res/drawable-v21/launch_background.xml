@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen: brand black (docs/06-ui-spec.md §2). The official logo is added only when
+     CIMHANS supplies it (decision D1); no other artwork. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/black" />
+</layer-list>

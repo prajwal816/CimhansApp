@@ -7,7 +7,7 @@ documents are updated, and the work is committed. Screens that look right are no
 | Milestone | Status |
 |---|---|
 | M01-A Backend and database foundation | ✅ Done: verified locally on PGlite; first CI run on PostgreSQL 17 pending (no remote yet) |
-| M01-B Flutter shell and design system | ⏳ Next (needs the Flutter SDK; logo files D1 for release builds) |
+| M01-B Flutter shell and design system | 🟡 Implemented; verified locally for web. Open: Android and iOS builds (B1) and the first CI run (B8); release builds wait for the logo files (D1) |
 | M02 Authentication and accounts | ⏳ (decision D3) |
 | M03 Dashboards | ⏳ |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
@@ -63,20 +63,45 @@ CI workflow; local PostgreSQL 17 compose file.
 | A10 | Lint, format, typecheck, build clean; coverage ≥ 80 % lines | `npm run lint`, `format:check`, `typecheck`, `build`, `test:cov` (86.8 % lines) | ✅ |
 | A11 | The same tests pass on PostgreSQL 17 | CI job `backend-postgres` | ⏳ first push |
 
-## M01-B · Flutter shell and design system ⏳
+## M01-B · Flutter shell and design system 🟡
 
 Brief: [`milestone-briefs/m01b-flutter-shell.md`](milestone-briefs/m01b-flutter-shell.md).
 
-| # | Acceptance criterion |
-|---|---|
-| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. |
-| B2 | Design tokens and light/dark themes exactly as `06-ui-spec.md` §3–4; no colour or font-size literals outside `lib/core/design_system/`. |
-| B3 | Three role shells with the navigation of `06-ui-spec.md` §5 and responsive layouts at 360, 768, 1024 and 1440 dp (golden tests, light and dark, text scale 1.0 and 2.0). |
-| B4 | Router: `/parent`, `/therapist`, `/admin` trees; a guard sends any route of another account type to the user's own home (unit-tested); no role switcher exists anywhere. Until M02 the session is "signed out" and the shells are reachable only in widget tests and a `dev`-only design gallery that is excluded from `staging` and `prod` builds. |
-| B5 | `packages/cimhans_api` generated from `contracts/openapi.json`; the `dev` configuration calls `GET /health/live` and shows the result on a diagnostics screen. |
-| B6 | Logo: text placeholder in dev; a release (`prod`) build fails with a clear message if the official logo files are missing. No other logo artwork exists in the app. |
-| B7 | All strings in ARB files (en); `flutter gen-l10n` runs in CI. |
-| B8 | CI job: `flutter analyze`, `flutter test`, `flutter build web --dart-define-from-file=config/dev.json`. |
+Delivered: Flutter 3.50.3 app `apps/cimhans_care` (Android, iOS, web) with design tokens, light
+and dark themes and components; the three role shells with adaptive navigation; router with the
+account-type guard; `dev`-only design gallery and diagnostics screen; English ARB strings; the
+generated API client `packages/cimhans_api`; Android product flavors; a web build that loads
+nothing from third-party servers; golden, accessibility and rule tests; the branding check; CI
+jobs. Not done yet: it is verified for web only (see B1 and B8).
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. | Web: `flutter build web` with `config/dev.json` and with `config/staging.json` (local). Android: flavors in `android/app/build.gradle.kts`, CI job `flutter-android`. iOS: CI job `flutter-ios` (without flavors) | 🟡 web ✅; Android ⏳ (no Android SDK on the development machine; first CI run); iOS ⏳ flavors need Xcode on macOS |
+| B2 | Design tokens and light/dark themes exactly as `06-ui-spec.md` §3–4; no colour or font-size literals outside `lib/core/design_system/`. | `components_test.dart` (themes, type scale, fonts of every component style), `contrast_test.dart`, `source_rules_test.dart` | ✅ |
+| B3 | Three role shells with the navigation of `06-ui-spec.md` §5 and responsive layouts at 360, 768, 1024 and 1440 dp (golden tests, light and dark, text scale 1.0 and 2.0). | `shells_golden_test.dart` (48 images), `components_golden_test.dart` (8), `screens_golden_test.dart` (4), `adaptive_shell_scaffold_test.dart`, `accessibility_test.dart` (Flutter's tap-target, label and contrast guidelines) | ✅ goldens made on Windows; elsewhere they are rendered without pixel comparison |
+| B4 | Router: `/parent`, `/therapist`, `/admin` trees; a guard sends any route of another account type to the user's own home (unit-tested); no role switcher exists anywhere. Until M02 the session is "signed out" and the shells are reachable only in widget tests and a `dev`-only design gallery that is excluded from `staging` and `prod` builds. | `redirect_test.dart`, `app_router_test.dart`, `source_rules_test.dart`; the staging web build contains none of the developer-tool code and answers `/#/dev/gallery` with "not found" (checked in Edge) | ✅ |
+| B5 | `packages/cimhans_api` generated from `contracts/openapi.json`; the `dev` configuration calls `GET /health/live` and shows the result on a diagnostics screen. | `tool/generate_api_client.sh --check`, `diagnostics_page_test.dart`; dev web build in Edge against the local API: "The API is reachable (status: ok)", and with the API stopped "The API could not be reached." | ✅ |
+| B6 | Logo: text placeholder in dev; a release (`prod`) build fails with a clear message if the official logo files are missing. No other logo artwork exists in the app. | `components_test.dart` (BrandLogo), `check_branding_test.dart`; `tool/build_release.sh web staging` and `tool/build_release.ps1 -Target web -Environment prod` stop with the D1 message (exit 1); the Flutter template's icons are replaced by plain black placeholders | ✅ release builds stay blocked until D1, by design |
+| B7 | All strings in ARB files (en); `flutter gen-l10n` runs in CI. | `source_rules_test.dart`; `flutter gen-l10n` reproduces the committed files byte for byte; CI step | ✅ locally; CI ⏳ first push |
+| B8 | CI job: `flutter analyze`, `flutter test`, `flutter build web --dart-define-from-file=config/dev.json`. | `.github/workflows/ci.yml` jobs `flutter`, `flutter-android`, `flutter-ios`; the same commands pass locally | ⏳ first push (no remote yet) |
+
+Open items found in M01-B (none blocks M02):
+
+- The application id `com.example.cimhans_care` (and the iOS bundle identifier) is a placeholder:
+  CIMHANS must confirm the id and the publisher accounts before the first store build; changing it
+  later creates a different app.
+- iOS flavors (schemes and build configurations for `dev`, `staging`, `prod`) need Xcode on macOS.
+  Until then `NSAllowsLocalNetworking` is set for every iOS build; the app itself refuses
+  non-HTTPS API addresses outside `dev`.
+- No release signing keys exist (Android release builds use the debug key and must not be
+  distributed); they are created in M10 and never committed.
+- On a 360 dp phone the bar label "Appointments" is shrunk to fit (about 10 sp, about 9 sp at the
+  largest text size) so that it is never cut or broken inside the word. CIMHANS may prefer a
+  shorter word for the bar; page titles keep "Appointments".
+- The web app downloads 3.1 MB of fonts on first load (full Noto Sans character sets). Subset them
+  to the scripts CIMHANS needs before production (M09). Characters the bundled fonts lack (for
+  example emoji, relevant for messages in M07) show a placeholder glyph on web, because font
+  downloads from Google are turned off; bundle an emoji font if messages need one.
 
 ## M02 · Authentication and accounts ⏳
 

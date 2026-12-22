@@ -1,0 +1,129 @@
+import 'package:cimhans_care/core/routing/app_paths.dart';
+import 'package:cimhans_care/core/routing/navigation.dart';
+import 'package:cimhans_care/core/session/permissions.dart';
+import 'package:cimhans_care/core/session/session.dart';
+import 'package:cimhans_care/features/dev/component_catalog.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/test_app.dart';
+
+/// Flutter's accessibility guidelines (`docs/06-ui-spec.md` §8): touch targets of at least
+/// 48 × 48 (Android) and 44 × 44 (iOS), a label on every tappable control, and text contrast of
+/// at least 4.5:1 (3:1 for large text).
+Future<void> _expectGuidelines(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+}
+
+Session _sessionFor(AccountType type) => SignedIn(
+  accountType: type,
+  permissions: type == AccountType.admin
+      ? Permissions.adminSections
+      : const <String>{},
+);
+
+void main() {
+  testWidgets('the contrast check can fail in this test setup', (tester) async {
+    // Guards the guideline against becoming a no-op, for example if real fonts were loaded
+    // here: anti-aliased glyphs make it sample blended colours (see
+    // test/golden/flutter_test_config.dart).
+    final handle = tester.ensureSemantics();
+    await pumpThemed(
+      tester,
+      const Scaffold(
+        body: Center(
+          child: Text(
+            'Sample low-contrast text',
+            style: TextStyle(color: Color(0xFFD4D4D4)),
+          ),
+        ),
+      ),
+    );
+    final evaluation = await textContrastGuideline.evaluate(tester);
+    expect(evaluation.passed, isFalse);
+    handle.dispose();
+  });
+
+  for (final spec in RoleShellSpec.all) {
+    for (final width in <double>[360, 768, 1024, 1440]) {
+      for (final brightness in Brightness.values) {
+        testWidgets(
+          '${spec.accountType.name} shell, $width dp, ${brightness.name}',
+          (tester) async {
+            final handle = tester.ensureSemantics();
+            setWindowSize(tester, Size(width, 900));
+            await pumpRouterApp(
+              tester,
+              session: _sessionFor(spec.accountType),
+              location: spec.homePath,
+              brightness: brightness,
+            );
+            await _expectGuidelines(tester);
+            handle.dispose();
+          },
+        );
+      }
+    }
+
+    testWidgets('${spec.accountType.name} "More" page', (tester) async {
+      final handle = tester.ensureSemantics();
+      setWindowSize(tester, const Size(360, 900));
+      await pumpRouterApp(
+        tester,
+        session: _sessionFor(spec.accountType),
+        location: spec.morePath,
+      );
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('welcome screen, ${brightness.name}', (tester) async {
+      final handle = tester.ensureSemantics();
+      setWindowSize(tester, const Size(360, 800));
+      await pumpRouterApp(
+        tester,
+        session: const SignedOut(),
+        location: AppPaths.welcome,
+        brightness: brightness,
+      );
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('not-found screen, ${brightness.name}', (tester) async {
+      final handle = tester.ensureSemantics();
+      setWindowSize(tester, const Size(360, 800));
+      await pumpRouterApp(
+        tester,
+        session: const SignedOut(),
+        location: '/no-such-page',
+        brightness: brightness,
+      );
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('design-system components, ${brightness.name}', (tester) async {
+      final handle = tester.ensureSemantics();
+      // Tall enough that every component is on screen: the guidelines skip what is not.
+      setWindowSize(tester, const Size(420, 8000));
+      await pumpThemed(
+        tester,
+        const Scaffold(
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: ComponentCatalog(),
+          ),
+        ),
+        brightness: brightness,
+      );
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+  }
+}
