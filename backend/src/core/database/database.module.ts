@@ -8,9 +8,10 @@ import {
 } from '@nestjs/common';
 import { APP_CONFIG } from '../config/config.module';
 import { type AppConfig } from '../config/env';
-import { type Database, openDatabase } from './database';
+import { DATABASE, type Database, openDatabase } from './database';
+import { UnitOfWork } from './unit-of-work';
 
-export const DATABASE = Symbol('DATABASE');
+export { DATABASE };
 
 @Injectable()
 class DatabaseLifecycle implements OnApplicationShutdown {
@@ -35,8 +36,9 @@ export class DatabaseModule {
             openDatabase(config.DATABASE_URL, { poolMax: config.DATABASE_POOL_MAX }),
         },
         DatabaseLifecycle,
+        UnitOfWork,
       ],
-      exports: [DATABASE],
+      exports: [DATABASE, UnitOfWork],
     };
   }
 }

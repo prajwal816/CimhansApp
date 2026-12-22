@@ -9,6 +9,7 @@ export 'package:cimhans_care/core/design_system/components/cimhans_app_bar.dart'
 export 'package:cimhans_care/core/design_system/components/cimhans_card.dart';
 export 'package:cimhans_care/core/design_system/components/confirmation_dialog.dart';
 export 'package:cimhans_care/core/design_system/components/labeled_text_field.dart';
+export 'package:cimhans_care/core/design_system/components/notice_banner.dart';
 export 'package:cimhans_care/core/design_system/components/state_views.dart';
 export 'package:cimhans_care/core/design_system/components/status_chip.dart';
 export 'package:cimhans_care/core/design_system/theme.dart';

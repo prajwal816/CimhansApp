@@ -1,5 +1,5 @@
 # Continuous integration for the backend, the API contract and the Flutter app
-# (docs/08-milestones.md: M01-A, M01-B). Nothing here deploys anything.
+# (docs/08-milestones.md: M01-A, M01-B, M02). Nothing here deploys anything.
 name: CI
 
 on:
@@ -72,6 +72,31 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm test
+
+  backend-auth-emulator:
+    name: Backend — real ID tokens from the Firebase Auth emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            infrastructure/local/firebase-emulator/package-lock.json
+      - name: Install the backend
+        working-directory: backend
+        run: npm ci
+      # The Firebase CLI pinned by its lockfile, without install scripts. The emulator serves the
+      # demo-cimhans-care project: no real Firebase project and no credentials (M02, C11).
+      - name: Install the Firebase CLI
+        working-directory: infrastructure/local/firebase-emulator
+        run: npm ci --ignore-scripts
+      - name: Emulator suite (the emulator starts before it and stops after it)
+        working-directory: infrastructure/local/firebase-emulator
+        run: npm run test:backend
 
   flutter:
     name: Flutter — l10n, API client, format, analyze, tests, web builds

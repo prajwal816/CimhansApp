@@ -1,7 +1,11 @@
 import { ConfigError, loadConfig } from './env';
 
 const base = { APP_ENV: 'local', DATABASE_URL: 'pglite:memory' };
-const deployed = { APP_ENV: 'production', DATABASE_URL: 'postgres://app@10.0.0.5:5432/cimhans' };
+const deployed = {
+  APP_ENV: 'production',
+  DATABASE_URL: 'postgres://app@10.0.0.5:5432/cimhans',
+  FIREBASE_PROJECT_ID: 'sample-clinic-prod',
+};
 
 function configErrorOf(source: Record<string, string>): string {
   try {
@@ -26,6 +30,19 @@ describe('loadConfig', () => {
       API_DOCS_ENABLED: false,
     });
     expect(Object.isFrozen(config)).toBe(true);
+  });
+
+  it('has rate limits per minute that can be tuned but not switched off', () => {
+    expect(loadConfig(base)).toMatchObject({
+      RATE_LIMIT_PER_IP: 600,
+      RATE_LIMIT_AUTH_PER_IP: 10,
+      RATE_LIMIT_PER_USER: 300,
+    });
+    expect(loadConfig({ ...base, RATE_LIMIT_PER_USER: '120' }).RATE_LIMIT_PER_USER).toBe(120);
+    for (const value of ['0', '-5', '2.5', 'unlimited']) {
+      expect(configErrorOf({ ...base, RATE_LIMIT_PER_IP: value })).toContain('RATE_LIMIT_PER_IP');
+    }
+    expect(configErrorOf({ ...base, RATE_LIMIT_AUTH_PER_IP: '20000' })).toContain('RATE_LIMIT_AUTH_PER_IP');
   });
 
   it('requires the environment name and the database URL', () => {
@@ -70,6 +87,38 @@ describe('loadConfig', () => {
       configErrorOf({ ...deployed, APP_ENV: 'staging', CORS_ORIGINS: 'http://app.example.org' }),
     ).toContain('https origins only');
     expect(loadConfig({ ...deployed, CORS_ORIGINS: 'https://app.example.org' }).APP_ENV).toBe('production');
+  });
+
+  it('accepts emulator tokens only in local development and tests, with a demo project', () => {
+    expect(loadConfig(base).FIREBASE_PROJECT_ID).toBe('demo-cimhans-care');
+    expect(loadConfig(base).FIREBASE_AUTH_EMULATOR_HOST).toBeUndefined();
+    expect(
+      loadConfig({ ...base, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' }).FIREBASE_AUTH_EMULATOR_HOST,
+    ).toBe('127.0.0.1:9099');
+    expect(configErrorOf({ ...deployed, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' })).toContain(
+      'local development and tests only',
+    );
+    expect(
+      configErrorOf({
+        ...base,
+        FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099',
+        FIREBASE_PROJECT_ID: 'sample-clinic-prod',
+      }),
+    ).toContain('demo-');
+    expect(configErrorOf({ ...base, FIREBASE_AUTH_EMULATOR_HOST: 'http://127.0.0.1:9099' })).toContain(
+      'host:port',
+    );
+  });
+
+  it('needs a real Firebase project in staging and production', () => {
+    const { FIREBASE_PROJECT_ID: _ignored, ...withoutProject } = deployed;
+    expect(configErrorOf(withoutProject)).toContain('real Firebase project');
+    expect(
+      configErrorOf({ ...deployed, APP_ENV: 'staging', FIREBASE_PROJECT_ID: 'demo-anything' }),
+    ).toContain('real Firebase project');
+    expect(configErrorOf({ ...deployed, FIREBASE_PROJECT_ID: 'Not A Project' })).toContain(
+      'FIREBASE_PROJECT_ID',
+    );
   });
 
   it('never serves API documentation in production', () => {

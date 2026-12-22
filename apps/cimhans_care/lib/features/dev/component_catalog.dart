@@ -183,6 +183,34 @@ class ComponentCatalog extends StatelessWidget {
             ),
           ),
         ),
+        _Section(
+          title: l10n.galleryNotices,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              NoticeBanner(
+                message: l10n.gallerySampleNoticeInfo,
+                tone: StatusTone.info,
+              ),
+              const SizedBox(height: CimhansSpacing.sm),
+              NoticeBanner(
+                message: l10n.gallerySampleNoticeSuccess,
+                tone: StatusTone.success,
+              ),
+              const SizedBox(height: CimhansSpacing.sm),
+              NoticeBanner(
+                title: l10n.gallerySampleNoticeWarningTitle,
+                message: l10n.gallerySampleNoticeWarning,
+                tone: StatusTone.warning,
+              ),
+              const SizedBox(height: CimhansSpacing.sm),
+              NoticeBanner(
+                message: l10n.gallerySampleNoticeError,
+                tone: StatusTone.error,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

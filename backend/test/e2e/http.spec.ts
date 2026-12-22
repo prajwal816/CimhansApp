@@ -15,7 +15,7 @@ import {
   RequirePermissions,
 } from '../../src/core/auth/access.decorators';
 import { type AuthenticatedUser, type RequestContext } from '../../src/core/auth/authenticated-user';
-import { AUTHENTICATOR, type Authenticator } from '../../src/core/auth/authenticator';
+import { type Authentication, AUTHENTICATOR, type Authenticator } from '../../src/core/auth/authenticator';
 import { type PermissionKey } from '../../src/core/auth/permissions';
 import { loadConfig } from '../../src/core/config/env';
 import { type Database } from '../../src/core/database/database';
@@ -93,16 +93,31 @@ class OverrideProbeController {
 
 /** Test-only: the signed-in user's permissions come from a header. Never used outside tests. */
 class HeaderAuthenticator implements Authenticator {
-  authenticate(req: RequestContext): Promise<AuthenticatedUser | null> {
+  authenticate(req: RequestContext): Promise<Authentication> {
     const header = req.header('x-test-permissions');
     if (header === undefined) {
-      return Promise.resolve(null);
+      return Promise.resolve({ kind: 'anonymous' });
     }
-    return Promise.resolve({
+    const authenticatedAt = new Date();
+    const user: AuthenticatedUser = {
       id: '00000000-0001-4000-8000-000000000001',
       accountType: 'admin',
+      roles: [],
       permissions: new Set(header.split(',').filter(Boolean) as PermissionKey[]),
-      authenticatedAt: new Date(),
+      authenticatedAt,
+      secondFactor: true,
+      hasPendingConsents: false,
+    };
+    return Promise.resolve({
+      kind: 'signed_in',
+      identity: {
+        subject: 'header-test-user',
+        email: null,
+        emailVerified: true,
+        authTime: authenticatedAt,
+        secondFactor: 'totp',
+      },
+      user,
     });
   }
 }

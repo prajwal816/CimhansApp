@@ -145,6 +145,28 @@ Clinic address, phone and hours (from settings), urgent-help numbers (setting
 `support.urgent_help`), and: "Messages are answered during clinic hours. This app is not
 monitored for emergencies." The same notice appears at the top of every conversation.
 
+### 6.6 Sign-in and accounts (AUTH-01…09, AUTH-14)
+
+The server decides every step: at each start of the app and after each sign-in, `GET /me` says
+what is missing, and the app opens that screen and no other.
+
+| Situation | Screen |
+|---|---|
+| Not signed in | Welcome: **Sign in**, **Create a parent account**, and "Clinic staff join through the invitation link the clinic sends them." |
+| Email address not confirmed | "Confirm your email address": **I've opened the link**, **Send the email again** |
+| Parent signed in, no account yet | "Your details": full name, mobile number with the country code, the required documents (placeholder texts marked NOT LEGAL TEXT until D9) and one checkbox to accept them → **Create account** |
+| Invitation link | "Join CIMHANS Care": **Create sign-in** or **I already have a sign-in**; once the address is confirmed, the documents → **Accept invitation** |
+| Staff without a second factor | "Add a second step to signing in": mobile number → **Send code** → the 6-digit code → **Confirm**. Comes before new document versions. |
+| Staff signing in | After the password, "Enter your code", naming the masked number the code went to |
+| New document versions | "Updated documents": only the documents not yet accepted → **Accept and continue** |
+| Account not active, or it cannot be loaded | "We couldn't open your account" with the reason, a retry and the reference (§7) |
+| Everything in place | The shell for the account type (§5) |
+
+Password reset answers the same whether or not the address has a sign-in, so that nobody can
+find out who has an account. Settings shows the account and offers **Sign out** and **Sign out
+of all devices** (with a confirmation dialog). After that, or when the server ends a sign-in, the
+sign-in screen says "You were signed out. Please sign in again."
+
 ## 7. States and messages
 
 | State | Behaviour |

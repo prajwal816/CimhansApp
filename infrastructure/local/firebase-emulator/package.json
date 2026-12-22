@@ -1,0 +1,16 @@
+{
+  "name": "cimhans-care-firebase-emulator",
+  "private": true,
+  "description": "Pinned Firebase CLI for the local Firebase Auth emulator (development and tests only; demo- project, no credentials).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "firebase emulators:start --only auth --project demo-cimhans-care",
+    "test:backend": "firebase emulators:exec --only auth --project demo-cimhans-care \"npm --prefix ../../../backend run test:emulator\""
+  },
+  "devDependencies": {
+    "firebase-tools": "16.0.1"
+  }
+}

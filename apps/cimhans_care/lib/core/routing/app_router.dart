@@ -3,8 +3,18 @@ import 'package:cimhans_care/core/routing/app_paths.dart';
 import 'package:cimhans_care/core/routing/navigation.dart';
 import 'package:cimhans_care/core/routing/redirect.dart';
 import 'package:cimhans_care/core/session/session.dart';
+import 'package:cimhans_care/features/auth/account_creation.dart';
+import 'package:cimhans_care/features/auth/consent_review_page.dart';
+import 'package:cimhans_care/features/auth/invitation_page.dart';
+import 'package:cimhans_care/features/auth/reset_password_page.dart';
+import 'package:cimhans_care/features/auth/second_factor_page.dart';
+import 'package:cimhans_care/features/auth/session_pages.dart';
+import 'package:cimhans_care/features/auth/sign_in_page.dart';
+import 'package:cimhans_care/features/auth/sign_up_page.dart';
+import 'package:cimhans_care/features/auth/verify_email_page.dart';
 import 'package:cimhans_care/features/auth/welcome_page.dart';
 import 'package:cimhans_care/features/dev/dev_routes.dart';
+import 'package:cimhans_care/features/settings/settings_page.dart';
 import 'package:cimhans_care/features/shared/not_found_page.dart';
 import 'package:cimhans_care/features/shells/more_page.dart';
 import 'package:cimhans_care/features/shells/placeholder_page.dart';
@@ -59,6 +69,47 @@ List<RouteBase> buildRoutes({
     path: AppPaths.welcome,
     builder: (context, state) => const WelcomePage(),
   ),
+  GoRoute(
+    path: AppPaths.signIn,
+    builder: (context, state) => const SignInPage(),
+  ),
+  GoRoute(
+    path: AppPaths.signUp,
+    builder: (context, state) => const SignUpPage(),
+  ),
+  GoRoute(
+    path: AppPaths.resetPassword,
+    builder: (context, state) => const ResetPasswordPage(),
+  ),
+  GoRoute(
+    path: AppPaths.invitation,
+    builder: (context, state) =>
+        InvitationPage(token: state.uri.queryParameters['token']),
+  ),
+  GoRoute(
+    path: AppPaths.loading,
+    builder: (context, state) => const SessionLoadingPage(),
+  ),
+  GoRoute(
+    path: AppPaths.verifyEmail,
+    builder: (context, state) => const VerifyEmailPage(),
+  ),
+  GoRoute(
+    path: AppPaths.register,
+    builder: (context, state) => const RegistrationPage(),
+  ),
+  GoRoute(
+    path: AppPaths.secondFactor,
+    builder: (context, state) => const SecondFactorPage(),
+  ),
+  GoRoute(
+    path: AppPaths.consents,
+    builder: (context, state) => const ConsentReviewPage(),
+  ),
+  GoRoute(
+    path: AppPaths.sessionError,
+    builder: (context, state) => const SessionErrorPage(),
+  ),
   for (final spec in RoleShellSpec.all) _shellRoute(spec, session),
   if (kDevToolsCompiledIn && config.isDev) ...devToolRoutes(),
 ];
@@ -96,7 +147,9 @@ StatefulShellRoute _shellRoute(
                 redirect: (context, state) =>
                     destination.visibleTo(session()) ? null : spec.morePath,
                 builder: (context, state) =>
-                    PlaceholderPage(item: destination.item),
+                    destination.item == NavItem.settings
+                    ? const SettingsPage()
+                    : PlaceholderPage(item: destination.item),
               ),
           ],
         ),

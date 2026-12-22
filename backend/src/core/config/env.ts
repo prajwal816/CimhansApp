@@ -36,6 +36,29 @@ const envSchema = z
     TRUST_PROXY: z.stringbool().default(false),
     /** Serves interactive API documentation at /api/docs. Never in production. */
     API_DOCS_ENABLED: z.stringbool().default(false),
+    /** Requests per minute from one client address, on every route (counted before sign-in). */
+    RATE_LIMIT_PER_IP: z.coerce.number().int().min(1).max(100_000).default(600),
+    /** Requests per minute from one client address to /auth/* (registration, invitations). */
+    RATE_LIMIT_AUTH_PER_IP: z.coerce.number().int().min(1).max(10_000).default(10),
+    /** Requests per minute by one signed-in user. */
+    RATE_LIMIT_PER_USER: z.coerce.number().int().min(1).max(100_000).default(300),
+    /**
+     * The Firebase project whose ID tokens are accepted (audience and issuer). demo-… ids work
+     * only with the Auth emulator: they never belong to a real project.
+     */
+    FIREBASE_PROJECT_ID: z
+      .string()
+      .regex(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/, 'must be a Firebase project id')
+      .default('demo-cimhans-care'),
+    /**
+     * host:port of the Firebase Auth emulator (local development and tests). firebase-admin reads
+     * it from the environment and then accepts unsigned emulator tokens, so it is refused in
+     * staging and production.
+     */
+    FIREBASE_AUTH_EMULATOR_HOST: z
+      .string()
+      .regex(/^[a-z0-9.-]+:\d{1,5}$/i, 'must look like host:port')
+      .optional(),
   })
   .superRefine((env, ctx) => {
     const deployed = env.APP_ENV === 'staging' || env.APP_ENV === 'production';
@@ -51,6 +74,27 @@ const envSchema = z
         code: 'custom',
         path: ['CORS_ORIGINS'],
         message: 'staging and production allow https origins only',
+      });
+    }
+    if (deployed && env.FIREBASE_AUTH_EMULATOR_HOST) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FIREBASE_AUTH_EMULATOR_HOST'],
+        message: 'the Auth emulator is for local development and tests only',
+      });
+    }
+    if (deployed && env.FIREBASE_PROJECT_ID.startsWith('demo-')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FIREBASE_PROJECT_ID'],
+        message: 'staging and production need a real Firebase project',
+      });
+    }
+    if (env.FIREBASE_AUTH_EMULATOR_HOST && !env.FIREBASE_PROJECT_ID.startsWith('demo-')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FIREBASE_PROJECT_ID'],
+        message: 'use a demo-… project id with the Auth emulator',
       });
     }
     if (env.APP_ENV === 'production' && env.API_DOCS_ENABLED) {

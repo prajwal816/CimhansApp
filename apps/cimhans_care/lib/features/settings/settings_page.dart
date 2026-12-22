@@ -1,0 +1,116 @@
+import 'package:cimhans_care/core/api/api_problem.dart';
+import 'package:cimhans_care/core/design_system/design_system.dart';
+import 'package:cimhans_care/core/session/session.dart';
+import 'package:cimhans_care/features/auth/auth_widgets.dart';
+import 'package:cimhans_care/l10n/generated/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Settings of every shell: who is signed in, sign out, and sign out of all devices (AUTH-07).
+/// Language, notifications and privacy requests come with later milestones.
+class SettingsPage extends ConsumerStatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  bool _busy = false;
+  String? _failure;
+
+  Future<void> _signOutEverywhere() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showConfirmationDialog(
+      context,
+      title: l10n.settingsSignOutEverywhereTitle,
+      message: l10n.settingsSignOutEverywhereMessage,
+      confirmLabel: l10n.settingsSignOutEverywhereConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      await ref.read(sessionProvider.notifier).signOutEverywhere();
+    } on ApiProblem catch (problem) {
+      if (mounted) {
+        setState(() => _failure = problemMessage(l10n, problem));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = CimhansPalette.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final session = ref.watch(sessionProvider);
+    final signedIn = session is SignedIn ? session : null;
+    return ListView(
+      padding: CimhansSpacing.pagePadding(context),
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(l10n.navSettings, style: textTheme.headlineMedium),
+        ),
+        formGap,
+        if (signedIn != null && signedIn.fullName.isNotEmpty) ...<Widget>[
+          CimhansCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.settingsSignedInAs(name: signedIn.fullName),
+                  style: textTheme.titleMedium,
+                ),
+                if (signedIn.email.isNotEmpty)
+                  Text(
+                    signedIn.email,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          formGap,
+        ],
+        if (_failure != null) FormNotice.error(_failure!),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            onPressed: _busy
+                ? null
+                : () => ref.read(sessionProvider.notifier).signOut(),
+            child: Text(l10n.actionSignOut),
+          ),
+        ),
+        const SizedBox(height: CimhansSpacing.lg),
+        Text(l10n.settingsSignOutEverywhereHelp, style: textTheme.bodyMedium),
+        buttonGap,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: BusyFilledButton(
+            label: l10n.settingsSignOutEverywhere,
+            busy: _busy,
+            onPressed: _signOutEverywhere,
+          ),
+        ),
+        const SizedBox(height: CimhansSpacing.xl),
+        Text(
+          l10n.settingsLater,
+          style: textTheme.bodyMedium?.copyWith(color: palette.textSecondary),
+        ),
+      ],
+    );
+  }
+}

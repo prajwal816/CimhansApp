@@ -3,9 +3,11 @@ import 'package:cimhans_care/core/routing/navigation.dart';
 import 'package:cimhans_care/core/session/permissions.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/features/dev/component_catalog.dart';
+import 'package:cimhans_care/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/auth_screens.dart';
 import '../helpers/test_app.dart';
 
 /// Flutter's accessibility guidelines (`docs/06-ui-spec.md` §8): touch targets of at least
@@ -104,6 +106,54 @@ void main() {
         location: '/no-such-page',
         brightness: brightness,
       );
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    for (final screen in authScreens) {
+      testWidgets('${screen.name} screen, ${brightness.name}', (tester) async {
+        final handle = tester.ensureSemantics();
+        // Tall enough that the whole form is on screen: the guidelines skip what is not.
+        setWindowSize(tester, const Size(360, 2400));
+        await pumpAuthScreen(tester, screen, brightness: brightness);
+        await _expectGuidelines(tester);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('form errors, ${brightness.name}', (tester) async {
+      final handle = tester.ensureSemantics();
+      setWindowSize(tester, const Size(360, 2400));
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      // Every field of the registration form empty, the documents not accepted.
+      await pumpAuthScreen(
+        tester,
+        authScreen('register'),
+        brightness: brightness,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, l10n.registerSubmit));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.validationAcceptDocuments), findsOneWidget);
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('sign out of all devices dialog, ${brightness.name}', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      setWindowSize(tester, const Size(360, 800));
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await pumpAuthScreen(
+        tester,
+        authScreen('settings'),
+        brightness: brightness,
+      );
+      await tester.tap(
+        find.widgetWithText(FilledButton, l10n.settingsSignOutEverywhere),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
       await _expectGuidelines(tester);
       handle.dispose();
     });

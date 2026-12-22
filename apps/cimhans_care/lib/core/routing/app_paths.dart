@@ -3,14 +3,58 @@ import 'package:cimhans_care/core/session/session.dart';
 /// Route paths. Each account type has its own area; nothing outside an area is role-specific.
 abstract final class AppPaths {
   static const String root = '/';
-  static const String welcome = '/welcome';
   static const String parentHome = '/parent';
   static const String therapistHome = '/therapist';
   static const String adminHome = '/admin';
 
+  // Screens for people who are not signed in.
+  static const String welcome = '/welcome';
+  static const String signIn = '/sign-in';
+  static const String signUp = '/sign-up';
+  static const String resetPassword = '/reset-password';
+
+  /// A staff invitation link: `/invitation?token=…`.
+  static const String invitation = '/invitation';
+
+  // Steps between signing in and the shell; each belongs to one session state.
+  static const String loading = '/loading';
+  static const String verifyEmail = '/verify-email';
+  static const String register = '/register';
+  static const String secondFactor = '/second-factor';
+  static const String consents = '/consents';
+  static const String sessionError = '/session-error';
+
+  static const Set<String> signedOutScreens = <String>{
+    welcome,
+    signIn,
+    signUp,
+    resetPassword,
+    invitation,
+  };
+
+  static const Set<String> sessionSteps = <String>{
+    loading,
+    verifyEmail,
+    register,
+    secondFactor,
+    consents,
+    sessionError,
+  };
+
   /// Developer tools: registered only in `dev` builds.
   static const String devGallery = '/dev/gallery';
   static const String devDiagnostics = '/dev/diagnostics';
+
+  /// The loading screen, remembering [location] to return to once the session is known.
+  static String loadingFor(Uri location) => Uri(
+    path: loading,
+    queryParameters: <String, String>{'from': location.toString()},
+  ).toString();
+
+  static String invitationWith(String token) => Uri(
+    path: invitation,
+    queryParameters: <String, String>{'token': token},
+  ).toString();
 
   static String homeOf(AccountType type) => switch (type) {
     AccountType.parent => parentHome,

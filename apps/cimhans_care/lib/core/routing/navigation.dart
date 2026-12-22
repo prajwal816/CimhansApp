@@ -89,8 +89,9 @@ final class ShellDestination {
       permission == null || permissions.contains(permission);
 
   bool visibleTo(Session session) => switch (session) {
-    SignedOut() => false,
     SignedIn(:final permissions) => visibleWith(permissions),
+    // Every other state is redirected out of the shells before this is asked.
+    _ => false,
   };
 }
 

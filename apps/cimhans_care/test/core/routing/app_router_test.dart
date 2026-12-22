@@ -62,19 +62,31 @@ void main() {
       }
     });
 
-    test(
-      'nothing outside /welcome, the developer tools and the three areas',
-      () {
-        for (final path in pathsFor(devConfig)) {
-          final allowed =
-              path == AppPaths.root ||
-              path == AppPaths.welcome ||
-              path.startsWith('/dev/') ||
-              AppPaths.areaOf(path) != null;
-          expect(allowed, isTrue, reason: path);
-        }
-      },
-    );
+    test('has every signed-out screen and every step after signing in', () {
+      for (final config in <AppConfig>[devConfig, stagingConfig, prodConfig]) {
+        expect(
+          pathsFor(config),
+          containsAll(<String>{
+            ...AppPaths.signedOutScreens,
+            ...AppPaths.sessionSteps,
+          }),
+          reason: config.environment.name,
+        );
+      }
+    });
+
+    test('nothing outside the signed-out screens, the steps after signing in, '
+        'the developer tools and the three areas', () {
+      for (final path in pathsFor(devConfig)) {
+        final allowed =
+            path == AppPaths.root ||
+            AppPaths.signedOutScreens.contains(path) ||
+            AppPaths.sessionSteps.contains(path) ||
+            path.startsWith('/dev/') ||
+            AppPaths.areaOf(path) != null;
+        expect(allowed, isTrue, reason: path);
+      }
+    });
   });
 
   group('navigation', () {

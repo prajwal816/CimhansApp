@@ -13,6 +13,7 @@ class LabeledTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.onChanged,
+    this.onSubmitted,
     this.enabled = true,
     this.obscureText = false,
     this.autofillHints,
@@ -28,6 +29,9 @@ class LabeledTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
+
+  /// Called when the person presses Enter or the keyboard's action key.
+  final ValueChanged<String>? onSubmitted;
   final bool enabled;
   final bool obscureText;
   final Iterable<String>? autofillHints;
@@ -44,6 +48,7 @@ class LabeledTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       onChanged: onChanged,
+      onSubmitted: onSubmitted,
       autofillHints: autofillHints,
       maxLines: obscureText ? 1 : maxLines,
       style: Theme.of(context).textTheme.bodyLarge,
