@@ -81,6 +81,27 @@ describe('Units of work and the audit log', () => {
     expect(await entriesFor('audit-test-rollback')).toEqual([]);
   });
 
+  it('rolls a change and its audit entry back together when a later statement fails', async () => {
+    const account = () =>
+      t.db.query('select full_name, preferred_language from users where id = $1', [users.parentOne]);
+    const before = (await account()).rows;
+    await expect(
+      runUnitOfWork(t.db, users.parentOne, async (tx) => {
+        await tx.query("update users set full_name = 'Sample Changed Name' where id = $1", [users.parentOne]);
+        await audit.record(tx, origin('audit-test-statement-failed'), {
+          action: 'user.update',
+          outcome: 'success',
+          entityType: 'user',
+          entityId: users.parentOne,
+        });
+        // Refused by the database (check constraint): the whole unit of work is rolled back.
+        await tx.query("update users set preferred_language = 'xx' where id = $1", [users.parentOne]);
+      }),
+    ).rejects.toMatchObject({ code: '23514' });
+    expect((await account()).rows).toEqual(before);
+    expect(await entriesFor('audit-test-statement-failed')).toEqual([]);
+  });
+
   it('records a denied request in a transaction of its own', async () => {
     await audit.recordDenied(origin('audit-test-denied'), {
       action: 'patient.read',
