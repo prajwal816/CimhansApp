@@ -33,6 +33,11 @@ fails when a file changes, when the version here differs from the one FlutterFir
 else, or when FlutterFire no longer starts Auth through `initializeAuth` with the resolver (the
 wrapper above would then need another look).
 
+Licence: the Firebase JS SDK is Google LLC's software under the Apache License 2.0 (`"license":
+"Apache-2.0"` in the package; the files keep their own copyright notices). `LICENSE` in this folder
+is the licence's text, which the licence asks redistributors to pass on; it is the unmodified copy
+in the npm package `firebase-admin`. `flutter build web` serves it with the SDK.
+
 What still talks to Google: signing in itself (Firebase Authentication at
 `identitytoolkit.googleapis.com` and `securetoken.googleapis.com`; in `dev` the local emulator
 instead), the reason the provider exists (ADR-016, decision D3). The SDK also contains code for
