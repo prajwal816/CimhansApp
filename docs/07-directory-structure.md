@@ -1,6 +1,6 @@
 # 07 · Repository structure
 
-One repository for the whole product. ✅ = exists now (M01-A, M01-B, M02 backend); ⏳ = planned, with its
+One repository for the whole product. ✅ = exists now (M01-A, M01-B, M02); ⏳ = planned, with its
 milestone.
 
 ```
@@ -50,15 +50,20 @@ milestone.
 │   └── cimhans_care/              ✅ Flutter app (Android, iOS, web)
 │       ├── lib/
 │       │   ├── main.dart  app.dart
-│       │   ├── core/              ✅ api/, branding/, config/, design_system/, routing/, session/
-│       │   ├── features/          ✅ auth/ (welcome), shells/, shared/, dev/ (gallery, diagnostics);
+│       │   ├── core/              ✅ api/, auth/ (identity provider gateway), branding/, config/,
+│       │   │                         design_system/, routing/, session/ (state from GET /me)
+│       │   ├── features/          ✅ auth/ (welcome, sign-in, sign-up, verification, registration,
+│       │   │                         invitation, second factor, consents), settings/, shells/,
+│       │   │                         shared/, dev/ (gallery, diagnostics);
 │       │   │                         parent/, therapist/, admin/ ⏳ M03–M08
 │       │   └── l10n/              ✅ app_en.arb; generated/ (committed, checked in CI)
 │       ├── config/                ✅ dev.json, staging.json, prod.json (no secrets)
 │       ├── assets/fonts/          ✅ Noto Sans, Telugu, Devanagari (with their OFL licences)
 │       ├── assets/branding/       official logo files copied from /assets/branding (⏳ D1)
-│       ├── android/ ios/ web/     ✅ platform projects (Android flavors; iOS flavors ⏳ need Xcode)
-│       ├── test/                  ✅ unit, widget, accessibility and rule tests;
+│       ├── android/ ios/ web/     ✅ platform projects (Android flavors; iOS flavors ⏳ need Xcode);
+│       │                             web/firebase/: the Firebase JS SDK served by the app (ADR-016)
+│       ├── test/                  ✅ unit, widget, accessibility and rule tests; helpers/ with the
+│       │                             fake identity provider and fake API;
 │       │   └── golden/            ✅ golden images (goldens/) and their font set-up
 │       └── tool/                  ✅ check_branding.dart, build_release.*, generate_api_client.*
 │
@@ -72,6 +77,8 @@ milestone.
 │   ├── local/compose.yaml         ✅ PostgreSQL 17 for local work (password from an ignored .env)
 │   ├── local/firebase-emulator/   ✅ pinned Firebase CLI and firebase.json: the Auth emulator for
 │   │                                 development and tests (demo- project, no credentials)
+│   ├── local/web-check/           ✅ drives the web build through the sign-in flows in a browser
+│   │                                 (development only; refuses every other server)
 │   └── gcp/                       ⏳ M10 infrastructure as code (proposed: Terraform)
 │
 └── prototypes/

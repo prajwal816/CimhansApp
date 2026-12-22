@@ -4,15 +4,17 @@ One Flutter app for Android, iOS and web, with separate parent, therapist and ad
 Rules for every change: [`AGENTS.md`](../../AGENTS.md). Status and acceptance criteria:
 [`docs/08-milestones.md`](../../docs/08-milestones.md) (M01-B).
 
-**Not production-ready.** Sign-in arrives in M02; until then the app shows only the welcome
-screen, plus a design gallery and a diagnostics screen in `dev` builds. The shells are reachable
-in tests and in the gallery only.
+**Not production-ready.** Sign-in (M02) works in `dev` against the Firebase Auth emulator and is
+verified on the web only. `staging` and `prod` builds cannot sign in until CIMHANS has its
+Firebase projects (D3). After sign-in the server decides the shell; its pages are placeholders
+until M03. `dev` builds also have a design gallery and a diagnostics screen.
 
 ## Requirements
 
 - Flutter **3.50.3** (stable). Material widgets come from `package:material_ui`
   (ADR-013 in `docs/02-architecture.md`).
-- For the diagnostics screen: the backend on `http://localhost:3000` (see the root README).
+- For sign-in in `dev`: the Firebase Auth emulator and the backend on `http://localhost:3000`
+  (`config/README.md`). The diagnostics screen needs the backend too.
 
 ## Run
 
@@ -42,6 +44,9 @@ flutter test --update-goldens test/golden       # after an intended visual chang
 - `test/design_system/source_rules_test.dart` enforces rules a reviewer could miss: no colour or
   font-size literals outside `lib/core/design_system/`, no hard-coded interface text, no browser
   storage, no analytics SDKs, no role switcher, no third-party requests on the web.
+- The sign-in tests use a fake identity provider and a fake API (`test/helpers/`). The real
+  Firebase SDK, API and database meet only in the browser check of the web build
+  (`infrastructure/local/web-check/README.md`), which found faults the fakes could not.
 
 ## Generated code (never edit by hand)
 

@@ -8,7 +8,7 @@ documents are updated, and the work is committed. Screens that look right are no
 |---|---|
 | M01-A Backend and database foundation | ✅ Done: verified locally on PGlite; first CI run on PostgreSQL 17 pending (no remote yet) |
 | M01-B Flutter shell and design system | 🟡 Implemented; verified locally for web. Open: Android and iOS builds (B1) and the first CI run (B8); release builds wait for the logo files (D1) |
-| M02 Authentication and accounts | 🟡 Backend implemented; verified locally on PGlite and against the Auth emulator. Open: the Flutter steps (C10), the first CI run (C11), step-up on endpoints of later milestones (C5); Firebase itself is decision D3 |
+| M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check). Open: Android and iOS (as B1), the first CI run (C11), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
 | M03 Dashboards | ⏳ |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
 | M05 Appointments | ⏳ (D4, D5, D6) |
@@ -112,7 +112,17 @@ and the audit service; Firebase ID token verification and the access pipeline (s
 staff, consent gate, step-up); account, consent, invitation, role and privacy-request endpoints;
 rate limits; the bootstrap command; tests with the fake identity provider and against the
 Firebase Auth emulator. Deviations from the plan: `04-api-spec.md` (marked **Changed**/**Added**)
-and ADR-017…019. Flutter steps (C10) are not done yet.
+and ADR-017…019.
+
+Flutter delivered (steps 10–11): Firebase Authentication, on the web with the JS SDK served from
+the app's own origin (ADR-016), and the Auth emulator in `dev`; a session built from `GET /me`
+that decides every redirect (signed out, email not verified, registration, second factor,
+consents, account problems, the shell for the account type); screens for welcome, sign-in,
+sign-up, password reset, email verification, parent registration, invitation, second factor
+(set-up and sign-in) and consents; Settings with sign out and sign out of all devices. Tests: the
+session and the flows with a fake identity provider and a fake API, accessibility (light and
+dark, 200 % text), goldens; `infrastructure/local/web-check` drives the web build in a browser
+against the emulator and the local API.
 
 | # | Acceptance criterion | Verified by | Result |
 |---|---|---|---|
@@ -125,8 +135,26 @@ and ADR-017…019. Flutter steps (C10) are not done yet.
 | C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. | `rate-limit.spec.ts` | ✅ (per API instance, ADR-019) |
 | C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. | `bootstrap.spec.ts` (every guard checked by mutation), `test/emulator` | ✅ |
 | C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. | `test/database/audit.spec.ts` and the audit rows asserted in each endpoint's tests; `privacy-requests.spec.ts` for a denied patient | ✅ |
-| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | | ⏳ |
+| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` (parent, staff and invitation flows on the web build, opening the app again included; only the app, the API and the emulator contacted) | 🟡 web ✅; Android and iOS not built (as B1); invitation acceptance and the consent review screen checked against the fake identity provider and API only |
 | C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. | `backend-auth-emulator` job; the same command passed locally (`infrastructure/local/firebase-emulator`: `npm run test:backend`) | 🟡 first CI run pending (no remote) |
+
+- The browser check found two faults that the tests with the fake identity provider cannot see.
+  Setting up the text-message factor sent `"displayName": null`, which Firebase refuses (the
+  factor now has a name). A browser that kept a sign-in had it checked with Firebase's real
+  servers before the app connected to the emulator (a `dev` build now keeps the emulator's
+  address: `apps/cimhans_care/config/README.md`).
+- The second factor is a text message so far. AUTH-04 prefers an authenticator app (TOTP), which
+  the Auth emulator cannot test; it comes with the Firebase project (D3). Parents' optional
+  second factor (AUTH-04) has no screen yet.
+- **Open question (ADR-016):** outside the emulator, text-message codes on the web need Google
+  reCAPTCHA, which loads from Google's servers. Options for CIMHANS: staff on the web use an
+  authenticator app only, or reCAPTCHA becomes a documented exception on the second-factor
+  screens. App Check on the web (AUTH-12, configured with the Firebase project: D3, M10) raises
+  the same question.
+- Rate limits are counted per API instance (ADR-019): a shared store is needed before more than
+  one instance runs.
+- Not driven in a browser: accepting a real invitation (it needs one created by an admin with a
+  second factor). The widget tests cover the app's side, `backend/test/emulator` the API's.
 
 ## M03 · Dashboards ⏳
 

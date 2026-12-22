@@ -6,7 +6,7 @@ around each child's care. It will hold children's health information. Work accor
 
 **Status: not production-ready.** Milestone M01-A (database and backend foundation) is done;
 M01-B (Flutter shell and design system) is implemented and verified for web only; M02
-(authentication) is implemented in the backend, its Flutter part is not; see
+(authentication) is implemented and verified locally, the app for web only; see
 `docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
 unless the milestone's acceptance criteria were verified and, for production, the M10 sign-offs
 exist.
@@ -179,6 +179,13 @@ dart run tool/check_branding.dart               # fails until the official logo 
 ```
 
 - On a small machine run `flutter test --concurrency=1`.
+
+Web check (development only; needs the emulator, `start:dev` and the dev web build served on
+http://localhost:8080: `infrastructure/local/web-check/README.md`):
+
+```bash
+node infrastructure/local/web-check/web-check.mjs   # sign-in flows in a browser; fails on any other server
+```
 
 ## 6. Tests are part of the work
 
