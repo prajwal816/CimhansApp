@@ -1,5 +1,6 @@
 import request from 'supertest';
-import { type VerifiedIdentity } from '../../src/core/auth/identity';
+import { type IdentityProvider, type VerifiedIdentity } from '../../src/core/auth/identity';
+import { FakeIdentityProvider } from './fake-identity-provider';
 import { type TestApp } from './test-app';
 
 export const MINUTE = 60_000;
@@ -17,12 +18,18 @@ export function expectProblem(response: request.Response, status: number, code: 
 
 type Body = string | object | undefined;
 
-/** Calls /api/v1 on a test app, with tokens from its fake identity provider. */
+/**
+ * Calls /api/v1 on a test app. token() issues tokens from the fake identity provider; with the
+ * Auth emulator (createEmulatorTestApp) tokens come from the emulator instead.
+ */
 export class Api {
-  constructor(private readonly testApp: TestApp) {}
+  constructor(private readonly testApp: TestApp<IdentityProvider>) {}
 
   /** A token for a subject. Staff sign in with a second factor unless the identity says otherwise. */
   token(subject: string, identity: Partial<VerifiedIdentity> = {}): string {
+    if (!(this.testApp.identities instanceof FakeIdentityProvider)) {
+      throw new Error('This app verifies real tokens: sign in at the Auth emulator instead.');
+    }
     return this.testApp.identities.issue({
       subject,
       secondFactor: subject.includes('parent') ? null : 'totp',
