@@ -173,6 +173,55 @@ describe.skipIf(!process.env.FIREBASE_AUTH_EMULATOR_HOST)('Firebase Auth emulato
     }
   });
 
+  it('accepts a staff invitation only from a sign-in with the invited, verified email address', async () => {
+    const employeeProfileId = '00000000-0002-4000-8000-0000000000e1';
+    await t.db.query(
+      `insert into employee_profiles (id, branch_id, full_name, designation, directory_category, is_clinical)
+       select $1, b.id, 'Sample Emulator Therapist', 'Occupational Therapist', 'occupational_therapist', true
+         from clinic_branches b where b.code = 'nizampet'`,
+      [employeeProfileId],
+    );
+    const admin = await emulator.signInWithPhone('super.admin@example.com', password);
+    const sent = await api.post('/admin/invitations', admin.idToken, {
+      employeeProfileId,
+      email: 'sample.emulator.invited@example.com',
+      roleKey: 'therapist',
+    });
+    expect(sent.status).toBe(201);
+    const body = {
+      token: (sent.body as { token: string }).token,
+      acceptedConsentDocumentIds: [consentDocuments.privacyNotice, consentDocuments.terms],
+    };
+    const accept = (session: EmulatorSession) => api.post('/auth/accept-invitation', session.idToken, body);
+
+    // The invited address, before Firebase has confirmed it; then another, confirmed address.
+    const unverified = await emulator.signUp('sample.emulator.invited@example.com', password);
+    expectProblem(await accept(unverified), 403, 'email_not_verified');
+    const other = await emulator.verifyEmail(
+      await emulator.signUp('sample.emulator.other@example.com', password),
+    );
+    expectProblem(await accept(other), 403, 'invitation_email_mismatch');
+
+    const invited = await emulator.verifyEmail(unverified);
+    const accepted = await accept(invited);
+    expect(accepted.status).toBe(201);
+    expect(accepted.body).toMatchObject({
+      accountType: 'therapist',
+      roles: ['therapist'],
+      fullName: 'Sample Emulator Therapist',
+      email: 'sample.emulator.invited@example.com',
+      mfaRequired: true,
+      mfaSatisfied: false,
+    });
+    // Until the new staff account enrols a second factor it reaches only its own account; with
+    // one, it is still refused what its role does not allow.
+    expectProblem(await api.get('/admin/roles', invited.idToken), 403, 'mfa_required');
+    // Synthetic number from the 555-01xx range reserved for fiction.
+    const enrolled = await emulator.enrolPhone(invited, '+15555550124');
+    expect((await api.get('/me', enrolled.idToken)).body).toMatchObject({ mfaSatisfied: true });
+    expectProblem(await api.get('/admin/roles', enrolled.idToken), 403, 'forbidden');
+  });
+
   it('signs out everywhere: Firebase revokes the sessions, and earlier sign-ins are refused', async () => {
     const before = await emulator.admin.getUser(parent.uid);
     await nextSecond();

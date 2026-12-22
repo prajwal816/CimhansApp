@@ -14,6 +14,7 @@ import 'package:cimhans_care/features/auth/sign_up_page.dart';
 import 'package:cimhans_care/features/auth/verify_email_page.dart';
 import 'package:cimhans_care/features/auth/welcome_page.dart';
 import 'package:cimhans_care/features/dev/dev_routes.dart';
+import 'package:cimhans_care/features/settings/second_factor_settings.dart';
 import 'package:cimhans_care/features/settings/settings_page.dart';
 import 'package:cimhans_care/features/shared/not_found_page.dart';
 import 'package:cimhans_care/features/shells/more_page.dart';
@@ -150,6 +151,16 @@ StatefulShellRoute _shellRoute(
                     destination.item == NavItem.settings
                     ? const SettingsPage()
                     : PlaceholderPage(item: destination.item),
+                routes: <RouteBase>[
+                  // Parents choose a second factor themselves (AUTH-04); staff have one
+                  // before they reach their shell.
+                  if (destination.item == NavItem.settings &&
+                      spec.accountType == AccountType.parent)
+                    GoRoute(
+                      path: 'second-factor',
+                      builder: (context, state) => const AddSecondFactorPage(),
+                    ),
+                ],
               ),
           ],
         ),

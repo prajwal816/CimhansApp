@@ -83,10 +83,25 @@ void main() {
         gateway.sendEmailVerification,
         () => gateway.sendPasswordReset('a@example.com'),
         () => gateway.sendEnrolmentCode('+15555550100'),
+        gateway.removeSecondFactors,
       ]) {
         await expectLater(attempt(), throwsA(unavailable));
       }
+      expect(await gateway.secondFactors(), isEmpty);
     });
+  });
+
+  test('a second factor shows only the last four digits of its number', () {
+    // Firebase gives the number in full or masked, depending on the platform and the call.
+    expect(
+      const EnrolledSecondFactor(phoneNumber: '+15555550100').ending,
+      '0100',
+    );
+    expect(
+      const EnrolledSecondFactor(phoneNumber: '+*******0100').ending,
+      '0100',
+    );
+    expect(const EnrolledSecondFactor(phoneNumber: '+12').ending, '12');
   });
 
   test('Firebase error codes map to coarse reasons', () {

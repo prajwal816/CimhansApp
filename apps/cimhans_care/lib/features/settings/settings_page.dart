@@ -2,11 +2,13 @@ import 'package:cimhans_care/core/api/api_problem.dart';
 import 'package:cimhans_care/core/design_system/design_system.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/features/auth/auth_widgets.dart';
+import 'package:cimhans_care/features/settings/second_factor_settings.dart';
 import 'package:cimhans_care/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings of every shell: who is signed in, sign out, and sign out of all devices (AUTH-07).
+/// Settings of every shell: who is signed in, the second step at sign-in (AUTH-04), sign out,
+/// and sign out of all devices (AUTH-07).
 /// Language, notifications and privacy requests come with later milestones.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -83,6 +85,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
           formGap,
+        ],
+        if (signedIn != null) ...<Widget>[
+          SecondFactorSettings(
+            optional: signedIn.accountType == AccountType.parent,
+          ),
+          const SizedBox(height: CimhansSpacing.lg),
         ],
         if (_failure != null) FormNotice.error(_failure!),
         Align(

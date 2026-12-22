@@ -5,6 +5,8 @@ import { migrate, seedDevelopmentData, seedReference } from '../../src/core/data
 
 export interface TestDatabase {
   db: Database;
+  /** The new database's URL on the server (TEST_DATABASE_URL set); undefined on PGlite. */
+  url?: string;
   close(): Promise<void>;
 }
 
@@ -23,6 +25,7 @@ export interface TestDatabaseOptions {
 export async function createTestDatabase(options: TestDatabaseOptions = {}): Promise<TestDatabase> {
   const serverUrl = process.env.TEST_DATABASE_URL;
   let db: Database;
+  let databaseUrl: string | undefined;
   let dropDatabase: () => Promise<void> = () => Promise.resolve();
 
   if (serverUrl) {
@@ -33,7 +36,8 @@ export async function createTestDatabase(options: TestDatabaseOptions = {}): Pro
     await admin.end();
     const url = new URL(serverUrl);
     url.pathname = `/${name}`;
-    db = await openDatabase(url.toString(), { poolMax: 4, applicationName: 'cimhans-care-tests' });
+    databaseUrl = url.toString();
+    db = await openDatabase(databaseUrl, { poolMax: 4, applicationName: 'cimhans-care-tests' });
     dropDatabase = async () => {
       const cleanup = new Client({ connectionString: serverUrl });
       await cleanup.connect();
@@ -57,6 +61,7 @@ export async function createTestDatabase(options: TestDatabaseOptions = {}): Pro
 
   return {
     db,
+    url: databaseUrl,
     close: async () => {
       await db.close();
       await dropDatabase();

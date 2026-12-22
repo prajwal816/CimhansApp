@@ -24,6 +24,11 @@ abstract final class AppPaths {
   static const String consents = '/consents';
   static const String sessionError = '/session-error';
 
+  /// Parents' Settings, and their optional second factor (AUTH-04). Staff set theirs up at
+  /// [secondFactor] before anything else.
+  static const String parentSettings = '/parent/more/settings';
+  static const String parentSecondFactor = '$parentSettings/second-factor';
+
   static const Set<String> signedOutScreens = <String>{
     welcome,
     signIn,

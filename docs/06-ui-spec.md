@@ -167,6 +167,11 @@ find out who has an account. Settings shows the account and offers **Sign out** 
 of all devices** (with a confirmation dialog). After that, or when the server ends a sign-in, the
 sign-in screen says "You were signed out. Please sign in again."
 
+Settings also has **Second step at sign-in**: the last four digits of the number that gets the
+codes. Staff see that they always need it. Parents may **Add a second step** (the same number →
+code form as staff) and **Remove the second step** (with a confirmation dialog; they may have to
+sign in again).
+
 ## 7. States and messages
 
 | State | Behaviour |

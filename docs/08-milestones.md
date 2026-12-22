@@ -135,7 +135,7 @@ against the emulator and the local API.
 | C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. | `rate-limit.spec.ts` | ✅ (per API instance, ADR-019) |
 | C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. | `bootstrap.spec.ts` (every guard checked by mutation), `test/emulator` | ✅ |
 | C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. | `test/database/audit.spec.ts` and the audit rows asserted in each endpoint's tests; `privacy-requests.spec.ts` for a denied patient | ✅ |
-| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` (parent, staff and invitation flows on the web build, opening the app again included; only the app, the API and the emulator contacted) | 🟡 web ✅; Android and iOS not built (as B1); invitation acceptance and the consent review screen checked against the fake identity provider and API only |
+| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` on the web build against the emulator and the API (M02.5: parent, staff, parents' optional second factor, a real invitation accepted, consent review, password reset, API unreachable, deactivated account; only the app, the API and the emulator contacted) | 🟡 web ✅; Android and iOS not built (as B1) |
 | C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. | `backend-auth-emulator` job; the same command passed locally (`infrastructure/local/firebase-emulator`: `npm run test:backend`) | 🟡 first CI run pending (no remote) |
 
 - The browser check found two faults that the tests with the fake identity provider cannot see.
@@ -143,18 +143,23 @@ against the emulator and the local API.
   factor now has a name). A browser that kept a sign-in had it checked with Firebase's real
   servers before the app connected to the emulator (a `dev` build now keeps the emulator's
   address: `apps/cimhans_care/config/README.md`).
-- The second factor is a text message so far. AUTH-04 prefers an authenticator app (TOTP), which
-  the Auth emulator cannot test; it comes with the Firebase project (D3). Parents' optional
-  second factor (AUTH-04) has no screen yet.
+- The second factor is a text message so far, required for staff and (since M02.5) optional for
+  parents in Settings. AUTH-04 prefers an authenticator app (TOTP), which the Auth emulator
+  refuses (probed in M02.5); it comes with the Firebase project (D3).
 - **Open question (ADR-016):** outside the emulator, text-message codes on the web need Google
-  reCAPTCHA, which loads from Google's servers. Options for CIMHANS: staff on the web use an
-  authenticator app only, or reCAPTCHA becomes a documented exception on the second-factor
-  screens. App Check on the web (AUTH-12, configured with the Firebase project: D3, M10) raises
-  the same question.
+  reCAPTCHA, which loads from Google's servers, and App Check on the web (AUTH-12) needs
+  reCAPTCHA Enterprise. Proposed answer and the approvals CIMHANS must give: ADR-020
+  (`docs/decisions/ADR-020-web-second-factor-and-app-check.md`).
 - Rate limits are counted per API instance (ADR-019): a shared store is needed before more than
   one instance runs.
-- Not driven in a browser: accepting a real invitation (it needs one created by an admin with a
-  second factor). The widget tests cover the app's side, `backend/test/emulator` the API's.
+- AUTH-13 (privacy requests "in Settings"): the endpoints exist and are tested; the app has no
+  screen for them yet (M02.5 report, issue list).
+
+## M02.5 · Engineering verification ✅ (checkpoint, no new milestone scope)
+
+An audit between M02 and M03: PostgreSQL 17 verification, Firebase and browser checks,
+dependency review, corrections with regression tests, and the decision register. Findings,
+evidence and the M03 recommendation: `docs/reports/M02_5_ENGINEERING_VERIFICATION_REPORT.md`.
 
 ## M03 · Dashboards ⏳
 

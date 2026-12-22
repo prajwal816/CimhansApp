@@ -16,7 +16,9 @@ milestone.
 │
 ├── docs/                          ✅ planning and reference documents (start at docs/README.md)
 │   ├── 00-plan-review.md … 08-milestones.md
-│   └── milestone-briefs/          ✅ implementation checklists, written when a milestone starts
+│   ├── milestone-briefs/          ✅ implementation checklists, written when a milestone starts
+│   ├── decisions/                 ✅ decision records too long for the log (02-architecture §12)
+│   └── reports/                   ✅ verification reports (M02.5)
 │
 ├── contracts/
 │   ├── openapi.json               ✅ generated API contract (never edit by hand)

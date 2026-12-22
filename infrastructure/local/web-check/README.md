@@ -7,27 +7,36 @@ Firebase SDK, the real API and the real database, which is where problems such a
 identity provider refuses show up.
 
 It starts headless Chrome, Chromium or Edge with a fresh profile and a phone user agent (on
-phones the unpatched Firebase SDK would load a script from Google at start-up). The page's
-requests to any server other than the app, the API and the emulator are recorded, refused and
-fail the check, and the browser cannot look up any other server's address, so nothing reaches
-another server even when the check fails. The steps use Flutter's accessibility tree, so they
-also show that the screens' buttons and fields are labelled.
+phones the Firebase SDK's pop-up resolver would load a script from Google at start-up;
+`web/flutter_bootstrap.js` starts Firebase Auth without one, and the `parent` flow checks that
+through the SDK's public API). The page's requests to any server other than the app, the API
+and the emulator are recorded, refused and fail the check, and the browser cannot look up any
+other server's address, so nothing reaches another server even when the check fails. The steps
+use Flutter's accessibility tree, so they also show that the screens' buttons and fields are
+labelled.
 
 | Flow | Steps |
 |---|---|
-| `parent` | Create a sign-in, open the verification link from the emulator, register (name, mobile number, documents), open Settings, sign out of all devices, sign in again, open the app again (still signed in) |
-| `staff` | Sign in as the seeded Sample Speech Therapist, set up the text-message second factor (a wrong code first), sign out, sign in with a code, open the app again (still signed in) |
+| `parent` | Create a sign-in, open the verification link from the emulator, register (name, mobile number, documents), open Settings, sign out of all devices, a wrong password (message), sign in, open the app again (still signed in) |
+| `staff` | Sign in as the seeded Sample Speech Therapist, set up the text-message second factor (a wrong code first), sign out, sign in with a code, open the app again |
+| `security` | Sample Parent One adds the optional text-message second factor in Settings (AUTH-04), signs out, signs in with a code, removes it again (the emulator then ends the sign-in) and signs in with the password alone |
+| `invitation` | A link without a token; a token the API does not know, through sign-up and email verification to the "no longer valid" message; then* a real invitation from the super admin, accepted with the documents, the second factor set up, the therapist area, open the app again |
+| `consent` | Sample Parent Two signs in to the updated-documents screen (NOT LEGAL TEXT placeholders shown), submits without accepting (message), accepts, reaches the parent area, opens the app again* |
+| `password` | Sample Parent One asks for a password reset, chooses a new password through the emulator, the old password is refused (message), the new one works |
+| `offline` | Sample Parent One signs in; with the API unreachable the reopened app says so; "Try again" works once the API is back |
+| `account` | * A parent account the clinic deactivated signs in: the account screen says the account is not active; signing out works |
+
+\* Needs `WEB_CHECK_DATABASE_URL` (below); without it these parts are skipped and reported as
+skipped, never as passed. `consent` runs without it only while Sample Parent Two has not yet
+accepted the documents (a fresh development database).
 
 Opening the app again matters: a browser that kept a sign-in restores it while Firebase starts,
-before the app could point Firebase at the emulator. Each launch starts with a new browser
-profile.
-| `invitation` | An invitation link without a token says so; with a token it survives the start-up and leads to the invited sign-up |
+before the app could point Firebase at the emulator. Each flow starts with a new browser profile.
 
 ## Run
 
 Node 24 and Chrome, Chromium or Edge. The backend's dependencies must be installed
-(`npm ci` in `backend/`): the staff flow creates the therapist's emulator sign-in with the
-firebase-admin package from there.
+(`npm ci` in `backend/`): the check uses the firebase-admin and pg packages from there.
 
 Steps 1–3 each in their own terminal:
 
@@ -37,6 +46,7 @@ npm start
 
 # 2. API on http://localhost:3000 using the emulator, in backend/. backend/.env needs
 #    FIREBASE_PROJECT_ID, FIREBASE_AUTH_EMULATOR_HOST and CORS_ORIGINS as in .env.example.
+#    For every flow, use PostgreSQL 17 (infrastructure/local/compose.yaml) as DATABASE_URL.
 npm run db:setup:dev
 npm run start:dev
 
@@ -49,29 +59,42 @@ node infrastructure/local/web-check/web-check.mjs                 # all flows
 node infrastructure/local/web-check/web-check.mjs --flow staff    # one flow
 ```
 
+For the parts marked * set `WEB_CHECK_DATABASE_URL` to the API's database, PostgreSQL on this
+machine (the same URL as the API's `DATABASE_URL`; the check refuses any other host). It is read
+from the environment only, so that the password does not appear on a command line. With PGlite
+the API holds the database alone, so these parts cannot run.
+
 Any static file server will do for step 3; the check opens the app as http://localhost:8080, the
 origin the API allows. Rebuild after changing the app.
 
 Options: `--chrome PATH` (or `CHROME_PATH`) when the browser is not found; `--out DIR` for the
 screenshots, the requests and the console output of each flow (default: a new folder in the
 system's temporary folder); `--app`, `--api`, `--emulator` for other addresses; `--port` for the
-browser's DevTools port (9333). Exit code 0 when every flow passed, 1 when one failed.
+browser's DevTools port (9333). Exit code 0 when no flow failed, 1 when one failed; skipped
+flows and parts are listed in the last line.
 
 ## What it changes
 
-- Emulator accounts (in memory, gone when the emulator stops). The therapist's emulator sign-in
-  (uid `dev-speech-therapist`, as in the dev seed) is recreated on every run.
-- The local development database gets one more synthetic parent per run
-  ("Sample Web Check Parent", `sample.web.check.<run>@example.com`).
+- Emulator accounts (in memory, gone when the emulator stops). The seeded accounts it signs in
+  with (Sample Speech Therapist, Sample Super Admin, Sample Parent One and Two) get a fresh
+  emulator sign-in with the dev seed's uid on every run; the super admin also gets a text-message
+  factor, as creating invitations requires.
+- The local development database, per run: one more synthetic parent ("Sample Web Check
+  Parent"). With `WEB_CHECK_DATABASE_URL` also: a synthetic employee "Sample Web Check Invitee
+  <run>" with its invitation and therapist account; "withdrawn" consent records that make the
+  documents pending again for Sample Parent Two (consent records are append-only); a deactivated
+  synthetic parent ("Sample Web Check Inactive Parent").
 
-Nothing else: the identity provider is always the emulator (the script refuses an emulator that
-is not on this machine), and the people are synthetic.
+Nothing else: the identity provider is always the emulator (the script refuses an emulator or a
+database that is not on this machine), and the people are synthetic.
 
 ## Limits
 
 - The steps find buttons and fields by their English texts.
-- Accepting an invitation end to end needs an invitation created by an admin with a second
-  factor; the `invitation` flow covers the link, and the widget tests cover the acceptance.
+- Password reset: the emulator's own page for the reset link is replaced by the REST call it
+  makes (`accounts:resetPassword`); a real project shows Firebase's page.
+- Used, revoked, expired and unknown invitation tokens get the same answer from the API (by
+  design), so the unknown token stands for all of them.
 - With the emulator, text-message codes need no reCAPTCHA. With a real Firebase project the web
-  SDK loads reCAPTCHA from Google for text messages: an open question (`docs/08-milestones.md`,
-  M02).
+  SDK loads reCAPTCHA from Google for text messages: an open question
+  (`docs/decisions/ADR-020-web-second-factor-and-app-check.md`).

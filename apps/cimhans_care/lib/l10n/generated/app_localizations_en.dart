@@ -642,6 +642,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secondFactorOtherNumber => 'Use another number';
 
   @override
+  String get secondFactorOptionalBody =>
+      'Each time you sign in, a code will also be sent by text message to this number, so that your password alone does not open your account. Enter the mobile number that should receive it.';
+
+  @override
   String get consentsTitle => 'Updated documents';
 
   @override
@@ -686,4 +690,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsLater =>
       'Other settings will be added in a later version of the app.';
+
+  @override
+  String get settingsSecondFactorHeading => 'Second step at sign-in';
+
+  @override
+  String settingsSecondFactorOn({required String ending}) {
+    return 'Each sign-in also needs a code sent by text message to the number ending in $ending.';
+  }
+
+  @override
+  String get settingsSecondFactorOff =>
+      'You sign in with your password only. You can add a code sent by text message to each sign-in.';
+
+  @override
+  String get settingsSecondFactorStaff =>
+      'Staff accounts always need this second step.';
+
+  @override
+  String get settingsSecondFactorAdd => 'Add a second step';
+
+  @override
+  String get settingsSecondFactorRemove => 'Remove the second step';
+
+  @override
+  String get settingsSecondFactorRemoveTitle => 'Remove the second step?';
+
+  @override
+  String get settingsSecondFactorRemoveMessage =>
+      'Your password alone will then open your account. You may have to sign in again.';
+
+  @override
+  String get settingsSecondFactorRemoveConfirm => 'Remove';
 }

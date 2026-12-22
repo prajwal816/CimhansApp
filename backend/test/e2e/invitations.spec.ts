@@ -12,6 +12,7 @@ const staff = {
   therapist: '00000000-0002-4000-8000-0000000000a1',
   coordinator: '00000000-0002-4000-8000-0000000000a2',
   former: '00000000-0002-4000-8000-0000000000a3',
+  concurrent: '00000000-0002-4000-8000-0000000000a4',
 } as const;
 
 interface Invitation {
@@ -44,10 +45,11 @@ describe('Staff invitations (/admin/invitations, POST /auth/accept-invitation)',
         cross join (values
           ($1, 'Sample Invited Therapist', 'Occupational Therapist', 'occupational_therapist', true),
           ($2, 'Sample Invited Coordinator', 'Front Desk Coordinator', 'administration', false),
-          ($3, 'Sample Former Employee', 'Special Educator', 'special_educator', true)
+          ($3, 'Sample Former Employee', 'Special Educator', 'special_educator', true),
+          ($4, 'Sample Concurrent Therapist', 'Occupational Therapist', 'occupational_therapist', true)
         ) as v (id, full_name, designation, category, clinical)
         where b.code = 'nizampet'`,
-      [staff.therapist, staff.coordinator, staff.former],
+      [staff.therapist, staff.coordinator, staff.former, staff.concurrent],
     );
     await t.db.query("update employee_profiles set employment_status = 'inactive' where id = $1", [
       staff.former,
@@ -318,6 +320,58 @@ describe('Staff invitations (/admin/invitations, POST /auth/accept-invitation)',
       roles: ['front_desk'],
       fullName: 'Sample Invited Coordinator',
     });
+  });
+
+  it('creates one account when the same invitation is accepted twice at the same time', async () => {
+    const sent = await invite({
+      employeeProfileId: staff.concurrent,
+      email: 'sample.concurrent.therapist@example.com',
+      roleKey: 'therapist',
+    });
+    expect(sent.status).toBe(201);
+    const { token, invitation } = sent.body as { token: string; invitation: Invitation };
+    const person = signIn('sample-concurrent-therapist', 'sample.concurrent.therapist@example.com');
+    const acceptTwice = () => Promise.all([accept(person, { token }), accept(person, { token })]);
+
+    let responses: Awaited<ReturnType<typeof acceptTwice>>;
+    if (t.db.driver === 'postgres') {
+      // Hold the invitation's row lock until both acceptances wait for it, then let them race.
+      const waitingForLocks = async () =>
+        (
+          await t.db.query<{ n: number }>(
+            `select count(*)::int as n from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'`,
+          )
+        ).rows[0]?.n;
+      const held = await t.db.transaction(async (tx) => {
+        await tx.query('select 1 from invitations where id = $1 for update', [invitation.id]);
+        const attempts = acceptTwice();
+        await expect.poll(waitingForLocks, { timeout: 10_000 }).toBe(2);
+        // Wrapped, so that committing does not wait for the acceptances (which wait for this lock).
+        return { attempts };
+      });
+      responses = await held.attempts;
+    } else {
+      // PGlite has one connection, so the two acceptances run one after the other.
+      responses = await acceptTwice();
+    }
+
+    const [winner, loser] = [...responses].sort((a, b) => a.status - b.status);
+    expect(winner?.status).toBe(201);
+    const outcome = `${loser?.status} ${(loser?.body as { code?: string } | undefined)?.code}`;
+    if (t.db.driver === 'postgres') {
+      expect(outcome).toBe('404 invitation_invalid');
+    } else {
+      // Run one after the other, the second request may already find the new account.
+      expect(['404 invitation_invalid', '409 already_registered']).toContain(outcome);
+    }
+    const { rows } = await t.db.query(
+      `select (select count(*)::int from users where lower(email) = 'sample.concurrent.therapist@example.com') as accounts,
+              (select count(*)::int from employee_profiles where id = $2 and user_id is not null) as linked,
+              (select count(*)::int from audit_logs where action = 'invitation.accept' and entity_id = $1) as accepted`,
+      [invitation.id, staff.concurrent],
+    );
+    expect(rows).toEqual([{ accounts: 1, linked: 1, accepted: 1 }]);
   });
 
   it('is only for sign-ins without an account', async () => {

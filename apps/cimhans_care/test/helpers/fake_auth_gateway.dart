@@ -26,6 +26,15 @@ final class FakeAuthGateway implements AuthGateway {
   /// When set, [signIn] asks for a second factor sent to this (masked) number.
   String? secondFactorHint;
 
+  /// The account's second factors: [enrolPhone] adds the number the code was sent to,
+  /// [removeSecondFactors] removes them all.
+  final List<EnrolledSecondFactor> enrolledFactors = <EnrolledSecondFactor>[];
+
+  /// When true, [removeSecondFactors] also ends the sign-in, as Firebase may.
+  bool signOutOnFactorRemoval = false;
+
+  String? _enrolmentNumber;
+
   /// What [reload] reports for the email address.
   bool verifiedOnReload = false;
 
@@ -129,6 +138,7 @@ final class FakeAuthGateway implements AuthGateway {
   @override
   Future<SmsVerification> sendEnrolmentCode(String phoneNumber) async {
     _record('sendEnrolmentCode');
+    _enrolmentNumber = phoneNumber;
     return const FakeSmsVerification();
   }
 
@@ -137,6 +147,24 @@ final class FakeAuthGateway implements AuthGateway {
     _record('enrolPhone');
     if (code != smsCode) {
       throw const AuthFailure(AuthFailureReason.invalidCode);
+    }
+    enrolledFactors.add(
+      EnrolledSecondFactor(phoneNumber: _enrolmentNumber ?? ''),
+    );
+  }
+
+  @override
+  Future<List<EnrolledSecondFactor>> secondFactors() async {
+    _record('secondFactors');
+    return List<EnrolledSecondFactor>.of(enrolledFactors);
+  }
+
+  @override
+  Future<void> removeSecondFactors() async {
+    _record('removeSecondFactors');
+    enrolledFactors.clear();
+    if (signOutOnFactorRemoval) {
+      emit(null);
     }
   }
 
