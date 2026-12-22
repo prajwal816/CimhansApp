@@ -5,7 +5,8 @@
 // if the page contacts any other server (ADR-016). Synthetic accounts only; the identity
 // provider is always the emulator. See README.md for the servers this expects.
 //
-//   node web-check.mjs [--flow all|parent|staff|invitation] [--chrome PATH] [--out DIR]
+//   node web-check.mjs [--flow all|<flow>] [--chrome PATH] [--out DIR]
+//   WEB_CHECK_DATABASE_URL=postgres://…@127.0.0.1:…/… for the flows that need preconditions
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -26,17 +27,23 @@ const { values: options } = parseArgs({
     port: { type: 'string', default: '9333' },
   },
 });
+// The API's PostgreSQL database on this machine, for synthetic preconditions that no endpoint
+// creates yet: an employee to invite, documents to accept again, an account the clinic
+// deactivated. From the environment only, so that its password is not on a command line.
+const DATABASE_URL = process.env.WEB_CHECK_DATABASE_URL;
 
 const PROJECT = 'demo-cimhans-care';
+// The emulator accepts any API key; real keys are never needed.
+const API_KEY = 'demo-api-key';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const RUN = Date.now().toString(36);
-// On phones the Firebase SDK would prepare its pop-up sign-in at start-up and load a script
-// from apis.google.com; the resolver shim in web/flutter_bootstrap.js must prevent that.
+// On phones and in Safari the Firebase SDK's pop-up resolver would prepare itself at start-up
+// and load a script from apis.google.com; web/flutter_bootstrap.js starts Auth without one.
 const PHONE_USER_AGENT =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) ' +
   'Chrome/131.0.0.0 Mobile Safari/537.36';
 
-// Synthetic people only (AGENTS.md §1). The therapist is the dev seed's "Sample Speech Therapist".
+// Synthetic people only (AGENTS.md §1). Seeded accounts keep the dev seed's uids and addresses.
 const PARENT = {
   email: `sample.web.check.${RUN}@example.com`,
   password: 'synthetic-password-1',
@@ -47,12 +54,42 @@ const THERAPIST = {
   email: 'speech.therapist@example.com',
   password: 'synthetic-password-2',
 };
+const SUPER_ADMIN = {
+  uid: 'dev-super-admin',
+  email: 'super.admin@example.com',
+  password: 'synthetic-password-3',
+};
+// Sample Parent One has accepted the documents; Sample Parent Two has not (dev seed 0002).
+const PARENT_ONE = {
+  uid: 'dev-parent-one',
+  email: 'parent.one@example.com',
+  password: 'synthetic-password-4',
+};
+const PARENT_TWO = {
+  uid: 'dev-parent-two',
+  email: 'parent.two@example.com',
+  password: 'synthetic-password-5',
+};
+const INVITEE = {
+  email: `sample.web.check.invitee.${RUN}@example.com`,
+  password: 'synthetic-password-6',
+  name: `Sample Web Check Invitee ${RUN}`,
+};
+const INACTIVE_PARENT = {
+  email: `sample.web.check.inactive.${RUN}@example.com`,
+  password: 'synthetic-password-7',
+  name: 'Sample Web Check Inactive Parent',
+};
+const WRONG_PASSWORD = 'synthetic-wrong-password';
 // The 555-01xx range is reserved for fiction.
 const PHONE_TYPED = '+1 555 555 0100';
 const PHONE = '+15555550100';
+const ADMIN_PHONE = '+15555550101';
+const INACTIVE_PARENT_PHONE = '+15555550102';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const log = (...parts) => console.log(new Date().toISOString().slice(11, 19), ...parts);
+const backendRequire = createRequire(join(REPO, 'backend', 'package.json'));
 
 function findChrome() {
   const candidates = [
@@ -72,29 +109,158 @@ function findChrome() {
   return found;
 }
 
+const isLocal = (hostname) => ['127.0.0.1', 'localhost'].includes(hostname);
+
 function emulatorHost() {
   const url = new URL(options.emulator);
-  if (!['127.0.0.1', 'localhost'].includes(url.hostname)) {
+  if (!isLocal(url.hostname)) {
     throw new Error('The emulator must run on this machine (127.0.0.1 or localhost).');
   }
   return url.host;
 }
 
-/** Gives the seeded therapist a fresh emulator sign-in: same uid, verified, no second factor. */
-async function resetTherapistInEmulator() {
+/** firebase-admin, from the backend's dependencies, pointed at the emulator. */
+function emulatorAdmin() {
   // Only ever the emulator: firebase-admin talks to it, not to Firebase, when this is set.
   process.env.FIREBASE_AUTH_EMULATOR_HOST = emulatorHost();
-  const require = createRequire(join(REPO, 'backend', 'package.json'));
-  const { initializeApp, getApps } = require('firebase-admin/app');
-  const { getAuth } = require('firebase-admin/auth');
-  const app = getApps()[0] ?? initializeApp({ projectId: PROJECT });
-  const auth = getAuth(app);
-  await auth.deleteUser(THERAPIST.uid).catch(() => {});
+  const { initializeApp, getApps } = backendRequire('firebase-admin/app');
+  const { getAuth } = backendRequire('firebase-admin/auth');
+  return getAuth(getApps()[0] ?? initializeApp({ projectId: PROJECT }));
+}
+
+/** Gives a seeded account a fresh emulator sign-in: same uid, verified, no second factor. */
+async function resetSeededSignIn(account) {
+  const auth = emulatorAdmin();
+  await auth.deleteUser(account.uid).catch(() => {});
   await auth.createUser({
-    uid: THERAPIST.uid,
-    email: THERAPIST.email,
+    uid: account.uid,
+    email: account.email,
     emailVerified: true,
-    password: THERAPIST.password,
+    password: account.password,
+  });
+}
+
+/** The emulator's REST interface, as the Firebase SDK uses it. */
+async function identityToolkit(path, body) {
+  emulatorHost();
+  const response = await fetch(`${options.emulator}/identitytoolkit.googleapis.com/${path}?key=${API_KEY}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = await response.json();
+  if (!response.ok) throw new Error(`Auth emulator ${path}: ${json.error?.message ?? response.status}`);
+  return json;
+}
+
+const passwordSignIn = (account) =>
+  identityToolkit('v1/accounts:signInWithPassword', {
+    email: account.email,
+    password: account.password,
+    returnSecureToken: true,
+  });
+
+/** The local API, as the app calls it. */
+async function callApi(method, path, token, body) {
+  const response = await fetch(`${options.api}/api/v1${path}`, {
+    method,
+    headers: {
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(body ? { 'content-type': 'application/json' } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await response.text();
+  const json = text ? JSON.parse(text) : undefined;
+  if (!response.ok) throw new Error(`API ${method} ${path}: ${response.status} ${json?.code ?? ''}`);
+  return json;
+}
+
+let databaseClient;
+
+/** The API's database, or null when WEB_CHECK_DATABASE_URL is not set. */
+async function database() {
+  if (!DATABASE_URL) return null;
+  if (!databaseClient) {
+    const url = new URL(DATABASE_URL);
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || !isLocal(url.hostname)) {
+      throw new Error('WEB_CHECK_DATABASE_URL must name PostgreSQL on this machine (127.0.0.1 or localhost).');
+    }
+    const { Client } = backendRequire('pg');
+    databaseClient = new Client({ connectionString: DATABASE_URL, application_name: 'cimhans-web-check' });
+    await databaseClient.connect();
+  }
+  return databaseClient;
+}
+
+const NEEDS_DATABASE = 'needs WEB_CHECK_DATABASE_URL (the API running on PostgreSQL on this machine)';
+
+/** The super admin, signed in with a text-message second factor as invitations require. */
+async function adminIdToken() {
+  await resetSeededSignIn(SUPER_ADMIN);
+  const signedIn = await passwordSignIn(SUPER_ADMIN);
+  const started = await identityToolkit('v2/accounts/mfaEnrollment:start', {
+    idToken: signedIn.idToken,
+    phoneEnrollmentInfo: { phoneNumber: ADMIN_PHONE },
+  });
+  const { sessionInfo } = started.phoneSessionInfo;
+  const { verificationCodes = [] } = await emulatorJson('verificationCodes');
+  const code = verificationCodes.find((entry) => entry.sessionInfo === sessionInfo)?.code;
+  if (!code) throw new Error('no text message code for the admin in the emulator');
+  const enrolled = await identityToolkit('v2/accounts/mfaEnrollment:finalize', {
+    idToken: signedIn.idToken,
+    phoneVerificationInfo: { sessionInfo, code },
+    displayName: 'Text message',
+  });
+  return enrolled.idToken;
+}
+
+/** A new synthetic employee without an account, invited by the super admin through the API. */
+async function newInvitation(db) {
+  const { rows } = await db.query(
+    `insert into employee_profiles (branch_id, full_name, designation, directory_category, is_clinical)
+     select id, $1, 'Occupational Therapist', 'occupational_therapist', true
+       from clinic_branches where code = 'nizampet'
+     returning id`,
+    [INVITEE.name],
+  );
+  const created = await callApi('POST', '/admin/invitations', await adminIdToken(), {
+    employeeProfileId: rows[0].id,
+    email: INVITEE.email,
+    roleKey: 'therapist',
+  });
+  return created.token;
+}
+
+/** Makes the current documents pending for a seeded account again (consent records only grow). */
+async function documentsPendingAgain(db, account) {
+  await db.query(
+    `insert into consent_records (user_id, consent_document_id, decision, method)
+     select u.id, d.id, 'withdrawn', 'in_app'
+       from users u
+      cross join lateral current_required_consent_documents(u.preferred_language) d
+      where u.auth_subject = $1
+        and not exists (select 1 from pending_consent_documents(u.id) p where p.id = d.id)`,
+    [account.uid],
+  );
+}
+
+/** A parent account made through the API: sign-up, verified address, registration. */
+async function registeredParent(account, phoneE164) {
+  const signedUp = await identityToolkit('v1/accounts:signUp', {
+    email: account.email,
+    password: account.password,
+    returnSecureToken: true,
+  });
+  await identityToolkit('v1/accounts:sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: signedUp.idToken });
+  await fetch(await emailLink(account.email, 'VERIFY_EMAIL'));
+  const signedIn = await passwordSignIn(account);
+  const documents = await callApi('GET', '/consent-documents/current?language=en');
+  await callApi('POST', '/auth/register-parent', signedIn.idToken, {
+    fullName: account.name,
+    phoneE164,
+    preferredLanguage: 'en',
+    acceptedConsentDocumentIds: documents.items.map((document) => document.id),
   });
 }
 
@@ -109,6 +275,10 @@ class Browser {
     this.nextId = 1;
     this.pending = new Map();
     this.handlers = new Map();
+    // Servers (host:port) the page cannot reach for now, as if the network were down.
+    this.unreachable = new Set();
+    // Parts of the flow that could not run here, with the reason.
+    this.skipped = [];
   }
 
   async launch() {
@@ -156,7 +326,9 @@ class Browser {
     // Requests to any other server are recorded and refused, so that nothing leaves the
     // machine even when the check fails.
     this.on('Fetch.requestPaused', ({ requestId, request }) => {
-      if (isAllowed(request.url)) {
+      if (isAllowed(request.url) && this.unreachable.has(new URL(request.url).host)) {
+        this.send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }).catch(() => {});
+      } else if (isAllowed(request.url)) {
         this.send('Fetch.continueRequest', { requestId }).catch(() => {});
       } else {
         this.requests.push(request.url);
@@ -217,6 +389,7 @@ class Browser {
   }
 
   async screenshot(name) {
+    await sleep(500); // Lets state animations (e.g. a button becoming enabled) finish.
     const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(this.outDir, `${name}.png`), Buffer.from(data, 'base64'));
   }
@@ -289,6 +462,12 @@ class Browser {
     throw new Error(`the field "${label}" holds ${JSON.stringify(value)}, not ${JSON.stringify(text)}`);
   }
 
+  /** Records a part of the flow that cannot run here. */
+  skip(reason) {
+    this.skipped.push(reason);
+    log(this.name, 'skips', reason);
+  }
+
   /** Every server the page tried to contact other than the app, the API and the emulator. */
   foreignHosts() {
     const hosts = new Set();
@@ -335,10 +514,18 @@ async function emulatorJson(path) {
   return (await fetch(`${options.emulator}/emulator/v1/projects/${PROJECT}/${path}`)).json();
 }
 
-async function verificationLink(email) {
-  const { oobCodes = [] } = await emulatorJson('oobCodes');
-  return oobCodes.filter((code) => code.email === email && code.requestType === 'VERIFY_EMAIL').at(-1)?.oobLink;
+/** The newest email of this kind (VERIFY_EMAIL, PASSWORD_RESET) the emulator "sent" to the address. */
+async function emailCode(email, requestType) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const { oobCodes = [] } = await emulatorJson('oobCodes');
+    const code = oobCodes.filter((entry) => entry.email === email && entry.requestType === requestType).at(-1);
+    if (code) return code;
+    await sleep(250);
+  }
+  throw new Error(`no ${requestType} email in the emulator`);
 }
+
+const emailLink = async (email, requestType) => (await emailCode(email, requestType)).oobLink;
 
 async function latestTextMessage() {
   const { verificationCodes = [] } = await emulatorJson('verificationCodes');
@@ -362,6 +549,30 @@ async function signIn(page, account) {
   await page.tap('Sign in');
 }
 
+/** A wrong password on the sign-in screen: the message, then the right password. */
+async function wrongPasswordFirst(page, rightPassword) {
+  await page.waitFor('the wrong-password notice', page.shows('The email address or password is not correct'));
+  await page.type('Password', rightPassword);
+  await page.tap('Sign in');
+}
+
+/** Sets up the text-message second factor on /second-factor. */
+async function enrolTextMessages(page, { wrongCodeFirst = false } = {}) {
+  await page.at('/second-factor');
+  const before = await latestTextMessage();
+  await page.type('Mobile number', PHONE_TYPED);
+  await page.tap('Send code');
+  const code = await newTextMessageCode(before);
+  await page.waitFor('the code step', page.shows(`Enter the 6-digit code we sent to ${PHONE}`));
+  if (wrongCodeFirst && code !== '000000') {
+    await page.type('6-digit code', '000000');
+    await page.tap('Confirm');
+    await page.waitFor('the wrong-code notice', page.shows('The code is not correct'));
+  }
+  await page.type('6-digit code', code);
+  await page.tap('Confirm');
+}
+
 /**
  * Opens the app again in the same browser: the kept sign-in must be restored, and checked with
  * the emulator, not with Firebase's real servers (which the final check of requests would see).
@@ -371,18 +582,31 @@ async function returnLater(page, home) {
   await page.at(home);
 }
 
+/**
+ * Firebase Auth started without a pop-up and redirect resolver (web/flutter_bootstrap.js). Asked
+ * through the SDK's public API: without a resolver, getRedirectResult() fails at once.
+ */
+async function expectNoPopupRedirectResolver(page) {
+  const start = await page.evaluate(`(async () => ({
+    phone: navigator.userAgent.includes('Android'),
+    redirect: await window.firebase_auth.getRedirectResult(window.firebase_auth.getAuth()).then(
+      () => 'a resolver is set',
+      (error) => error.code,
+    ),
+  }))()`);
+  if (!start.phone || start.redirect !== 'auth/argument-error') {
+    throw new Error(
+      `Firebase Auth has a pop-up and redirect resolver (${start.redirect}); on phones it loads a script from apis.google.com`,
+    );
+  }
+}
+
 const FLOWS = {
-  /** Sign-up, email verification, registration, sign out of all devices, sign in again. */
+  /** Sign-up, email verification, registration, sign out of all devices, wrong and right password. */
   async parent(page) {
     await page.open();
     await page.at('/welcome');
-    const shim = await page.evaluate(`({
-      phone: navigator.userAgent.includes('Android'),
-      prepares: window.firebase_auth?.browserPopupRedirectResolver?.prototype?._shouldInitProactively,
-    })`);
-    if (!shim.phone || shim.prepares !== false) {
-      throw new Error('the pop-up resolver would prepare itself at start-up on phones');
-    }
+    await expectNoPopupRedirectResolver(page);
     await page.tap('Create a parent account');
     await page.at('/sign-up');
     await page.type('Email address', PARENT.email);
@@ -391,13 +615,7 @@ const FLOWS = {
     await page.at('/verify-email');
     await page.tap("I've opened the link");
     await page.waitFor('the not-yet notice', page.shows('Your email address is not confirmed yet'));
-    let link;
-    for (let attempt = 0; attempt < 20 && !link; attempt++) {
-      link = await verificationLink(PARENT.email);
-      if (!link) await sleep(250);
-    }
-    if (!link) throw new Error('no verification link in the emulator');
-    await fetch(link);
+    await fetch(await emailLink(PARENT.email, 'VERIFY_EMAIL'));
     await page.tap("I've opened the link");
     await page.at('/register');
     await page.type('Full name', PARENT.name);
@@ -412,30 +630,19 @@ const FLOWS = {
     await page.tap('Sign out of all devices');
     await page.tap('Sign out everywhere');
     await page.at('/welcome');
-    await signIn(page, PARENT);
+    await signIn(page, { ...PARENT, password: WRONG_PASSWORD });
+    await wrongPasswordFirst(page, PARENT.password);
     await page.at('/parent');
     await returnLater(page, '/parent');
   },
 
   /** Staff: set up the text-message second factor, sign out, sign in with a code. */
   async staff(page) {
-    await resetTherapistInEmulator();
+    await resetSeededSignIn(THERAPIST);
     await page.open();
     await page.at('/welcome');
     await signIn(page, THERAPIST);
-    await page.at('/second-factor');
-    const beforeEnrolment = await latestTextMessage();
-    await page.type('Mobile number', PHONE_TYPED);
-    await page.tap('Send code');
-    const enrolmentCode = await newTextMessageCode(beforeEnrolment);
-    await page.waitFor('the code step', page.shows(`Enter the 6-digit code we sent to ${PHONE}`));
-    if (enrolmentCode !== '000000') {
-      await page.type('6-digit code', '000000');
-      await page.tap('Confirm');
-      await page.waitFor('the wrong-code notice', page.shows('The code is not correct'));
-    }
-    await page.type('6-digit code', enrolmentCode);
-    await page.tap('Confirm');
+    await enrolTextMessages(page, { wrongCodeFirst: true });
     await page.at('/therapist');
     await page.evaluate(`location.hash = '#/therapist/more/settings'`);
     await page.at('/therapist/more/settings');
@@ -452,16 +659,133 @@ const FLOWS = {
     await returnLater(page, '/therapist');
   },
 
-  /** An invitation link keeps its token through the start-up and leads to the invited sign-up. */
+  /**
+   * Invitation links: incomplete, no longer valid (used, revoked, expired and unknown tokens are
+   * answered alike), and a real one from an admin, accepted through to the second factor.
+   */
   async invitation(page) {
     await page.open('#/invitation');
     await page.waitFor('the missing-token notice', page.shows('This link is incomplete'));
-    await page.open('#/invitation?token=synthetic-invitation-token');
+    await page.open(`#/invitation?token=${'A'.repeat(43)}`);
     await page.at('/invitation');
     await page.waitFor('the invitation', page.shows('You have been invited to join CIMHANS Care'));
     await page.tap('Create sign-in');
     await page.at('/sign-up');
     await page.waitFor('the invited sign-up', page.shows('Create your sign-in'));
+    await page.type('Email address', INVITEE.email);
+    await page.type('Password', INVITEE.password);
+    await page.tap('Create sign-in');
+    await page.at('/verify-email');
+    await fetch(await emailLink(INVITEE.email, 'VERIFY_EMAIL'));
+    await page.tap("I've opened the link");
+    // A verified sign-in without an account: with the link's token kept, /register accepts it.
+    await page.at('/register');
+    await page.waitFor('the documents', page.shows('Accept the documents below'));
+    await page.tap('I have read and accept these documents.', 'checkbox');
+    await page.tap('Accept invitation');
+    await page.waitFor('the invalid-invitation notice', page.shows('This invitation link is no longer valid'));
+    await page.screenshot('invitation-invalid');
+
+    const db = await database();
+    if (!db) return page.skip(`accepting a real invitation ${NEEDS_DATABASE}`);
+    // The same verified sign-in opens a real invitation's link.
+    await page.open(`#/invitation?token=${await newInvitation(db)}`);
+    await page.at('/invitation');
+    await page.waitFor('the documents', page.shows('Accept the documents below'));
+    await page.tap('I have read and accept these documents.', 'checkbox');
+    await page.tap('Accept invitation');
+    await enrolTextMessages(page);
+    await page.at('/therapist');
+    await returnLater(page, '/therapist');
+  },
+
+  /** Sample Parent Two has documents to accept: the review screen, then the parent area. */
+  async consent(page) {
+    await resetSeededSignIn(PARENT_TWO);
+    const db = await database();
+    if (db) {
+      await documentsPendingAgain(db, PARENT_TWO);
+    } else {
+      const me = await callApi('GET', '/me', (await passwordSignIn(PARENT_TWO)).idToken);
+      if (me.pendingConsents.length === 0) {
+        return page.skip(`Sample Parent Two accepted the documents in an earlier run; again ${NEEDS_DATABASE}`);
+      }
+    }
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, PARENT_TWO);
+    await page.at('/consents');
+    await page.waitFor('the updated documents', page.shows('The clinic has published new versions'));
+    await page.waitFor('the placeholder marking', page.shows('NOT LEGAL TEXT'));
+    await page.screenshot('consents');
+    await page.tap('Accept and continue');
+    await page.waitFor('the documents reminder', page.shows('Please read and accept the documents'));
+    await page.tap('I have read and accept these documents.', 'checkbox');
+    await page.tap('Accept and continue');
+    await page.at('/parent');
+    await returnLater(page, '/parent');
+  },
+
+  /** A forgotten password: the reset email, then the old password refused and the new one used. */
+  async password(page) {
+    await resetSeededSignIn(PARENT_ONE);
+    await page.open();
+    await page.at('/welcome');
+    await page.tap('Sign in');
+    await page.at('/sign-in');
+    await page.tap('Forgot your password?');
+    await page.at('/reset-password');
+    await page.type('Email address', PARENT_ONE.email);
+    await page.tap('Send the link');
+    await page.waitFor('the sent notice', page.shows('If this address has a sign-in, we have sent a link'));
+    // What the emulator's own page for the link does when the person chooses a new password.
+    const newPassword = `${PARENT_ONE.password}-new`;
+    const { oobCode } = await emailCode(PARENT_ONE.email, 'PASSWORD_RESET');
+    await identityToolkit('v1/accounts:resetPassword', { oobCode, newPassword });
+    await page.tap('Back to sign in');
+    await page.at('/sign-in');
+    await page.type('Email address', PARENT_ONE.email);
+    await page.type('Password', PARENT_ONE.password);
+    await page.tap('Sign in');
+    await wrongPasswordFirst(page, newPassword);
+    await page.at('/parent');
+  },
+
+  /** The API cannot be reached: the account screen says so, and trying again works once it can. */
+  async offline(page) {
+    await resetSeededSignIn(PARENT_ONE);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, PARENT_ONE);
+    await page.at('/parent');
+    page.unreachable.add(new URL(options.api).host);
+    await page.open();
+    await page.at('/session-error');
+    await page.waitFor('the connection notice', page.shows("We couldn't reach CIMHANS Care"));
+    await page.screenshot('api-unreachable');
+    page.unreachable.clear();
+    await page.tap('Try again');
+    await page.at('/parent');
+  },
+
+  /** An account the clinic deactivated: the account screen says so, and signing out works. */
+  async account(page) {
+    const db = await database();
+    if (!db) return page.skip(`a deactivated account ${NEEDS_DATABASE}`);
+    await registeredParent(INACTIVE_PARENT, INACTIVE_PARENT_PHONE);
+    await db.query(
+      `update users set status = 'deactivated', deactivated_at = now(), deactivation_reason = 'Sample web check'
+        where lower(email) = lower($1)`,
+      [INACTIVE_PARENT.email],
+    );
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, INACTIVE_PARENT);
+    await page.at('/session-error');
+    await page.waitFor('the inactive notice', page.shows('This account is not active'));
+    await page.screenshot('account-inactive');
+    await page.tap('Sign out');
+    await page.at('/welcome');
   },
 };
 
@@ -473,8 +797,9 @@ if (names.some((name) => !FLOWS[name])) {
 const outDir = options.out ?? mkdtempSync(join(tmpdir(), 'cimhans-web-check-'));
 mkdirSync(outDir, { recursive: true });
 log('screenshots, requests and console output go to', outDir);
+log(DATABASE_URL ? 'preconditions are written to the local PostgreSQL database' : `some parts are skipped: ${NEEDS_DATABASE}`);
 
-let failures = 0;
+const results = { passed: [], partly: [], skipped: [], failed: [] };
 for (const name of names) {
   const page = new Browser(name, outDir);
   try {
@@ -482,9 +807,19 @@ for (const name of names) {
     await FLOWS[name](page);
     const foreign = page.foreignHosts();
     if (foreign.length > 0) throw new Error(`the page contacted other servers: ${foreign.join(', ')}`);
-    log(name, 'PASSED', `(${page.requests.length} requests, app, API and emulator only)`);
+    const requests = `${page.requests.length} requests, app, API and emulator only`;
+    if (page.skipped.length > 0 && page.requests.length === 0) {
+      results.skipped.push(name);
+      log(name, 'SKIPPED:', page.skipped.join('; '));
+    } else if (page.skipped.length > 0) {
+      results.partly.push(name);
+      log(name, 'PASSED IN PART', `(${requests}); skipped: ${page.skipped.join('; ')}`);
+    } else {
+      results.passed.push(name);
+      log(name, 'PASSED', `(${requests})`);
+    }
   } catch (error) {
-    failures++;
+    results.failed.push(name);
     log(name, 'FAILED:', error.message);
     const foreign = page.foreignHosts();
     if (foreign.length > 0) log(name, 'also tried to contact (refused):', foreign.join(', '));
@@ -494,4 +829,10 @@ for (const name of names) {
     await page.close();
   }
 }
-process.exit(failures === 0 ? 0 : 1);
+await databaseClient?.end();
+const list = (flows) => flows.join(', ') || 'none';
+log(
+  `passed: ${list(results.passed)}; passed in part: ${list(results.partly)};`,
+  `skipped: ${list(results.skipped)}; failed: ${list(results.failed)}`,
+);
+process.exit(results.failed.length === 0 ? 0 : 1);
