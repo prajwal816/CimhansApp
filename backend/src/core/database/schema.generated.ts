@@ -3,7 +3,19 @@
  * `npm run db:types`. Do not edit: test/database/schema-types.spec.ts fails when this file and
  * the migrations disagree.
  */
-import { type ColumnType, type Generated, type GeneratedAlways } from 'kysely';
+import { type ColumnType } from 'kysely';
+
+/** A column the database fills in when an insert leaves it out (unwraps column types). */
+export type Generated<T> =
+  T extends ColumnType<infer S, infer I, infer U>
+    ? ColumnType<S, I | undefined, U>
+    : ColumnType<T, T | undefined, T>;
+
+/** A column only the database writes (identity always, generated columns). */
+export type GeneratedAlways<T> =
+  T extends ColumnType<infer S, infer _I, infer _U>
+    ? ColumnType<S, never, never>
+    : ColumnType<T, never, never>;
 
 /** timestamptz: read as a Date; written as a Date or ISO 8601 text. */
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;

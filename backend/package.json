@@ -22,8 +22,7 @@
     "db:seed:reference": "nest build && node --liftoff-only --env-file-if-exists=.env dist/cli/db-seed.js reference",
     "db:seed:dev": "nest build && node --liftoff-only --env-file-if-exists=.env dist/cli/db-seed.js dev",
     "db:setup:dev": "nest build && node --liftoff-only --env-file-if-exists=.env dist/cli/db-migrate.js && node --liftoff-only --env-file-if-exists=.env dist/cli/db-seed.js dev",
-    "db:types": "nest build && node --liftoff-only dist/cli/generate-db-types.js",
-    "db:types:check": "nest build && node --liftoff-only dist/cli/generate-db-types.js --check",
+    "db:types": "node --liftoff-only node_modules/vitest/vitest.mjs run test/database/schema-types.spec.ts --update",
     "openapi:export": "nest build && node dist/cli/export-openapi.js",
     "openapi:check": "nest build && node dist/cli/export-openapi.js --check"
   },

@@ -4,6 +4,9 @@ import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import { Logger } from '@nestjs/common';
 import { Pool, type PoolClient, types } from 'pg';
 
+/** Dependency-injection token of the application Database (DatabaseModule). */
+export const DATABASE = Symbol('DATABASE');
+
 export interface QueryResult<Row> {
   rows: Row[];
   affectedRows: number;

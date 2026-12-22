@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sql } from 'kysely';
 import { format, resolveConfig } from 'prettier';
@@ -14,14 +13,16 @@ describe('Generated table types and the query builder', () => {
   });
   afterAll(() => t?.close());
 
+  // `npm run db:types` runs this test with --update, which rewrites the file from the migrations.
   it('schema.generated.ts matches the migrations', async () => {
     const target = path.resolve(__dirname, '..', '..', SCHEMA_TYPES_FILE);
     const generated = await format(await generateSchemaTypes(t.db), {
       ...(await resolveConfig(target)),
       filepath: target,
     });
-    const committed = (await readFile(target, 'utf8')).replace(/\r\n/g, '\n');
-    expect(committed, 'Run `npm run db:types` in backend/ and commit the result.').toBe(generated);
+    await expect(generated, 'Run `npm run db:types` in backend/ and commit the result.').toMatchFileSnapshot(
+      target,
+    );
   });
 
   it('reads bigint as a number and dates and intervals as text on every driver', async () => {

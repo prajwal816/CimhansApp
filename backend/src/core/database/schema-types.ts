@@ -2,8 +2,8 @@ import { type SqlExecutor } from './database';
 
 /**
  * Generates the table types used by the Kysely query builder (ADR-003) from a migrated database.
- * The SQL migrations stay authoritative; `npm run db:types` writes the result to
- * schema.generated.ts, and test/database/schema-types.spec.ts fails when the two disagree.
+ * The SQL migrations stay authoritative; `npm run db:types` (test/database/schema-types.spec.ts
+ * with --update) writes schema.generated.ts, and the same test fails when the two disagree.
  */
 export const SCHEMA_TYPES_FILE = 'src/core/database/schema.generated.ts';
 
@@ -98,7 +98,15 @@ export async function generateSchemaTypes(db: SqlExecutor): Promise<string> {
     ' * `npm run db:types`. Do not edit: test/database/schema-types.spec.ts fails when this file and',
     ' * the migrations disagree.',
     ' */',
-    "import { type ColumnType, type Generated, type GeneratedAlways } from 'kysely';",
+    "import { type ColumnType } from 'kysely';",
+    '',
+    '/** A column the database fills in when an insert leaves it out (unwraps column types). */',
+    'export type Generated<T> =',
+    '  T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U> : ColumnType<T, T | undefined, T>;',
+    '',
+    '/** A column only the database writes (identity always, generated columns). */',
+    'export type GeneratedAlways<T> =',
+    '  T extends ColumnType<infer S, infer _I, infer _U> ? ColumnType<S, never, never> : ColumnType<T, never, never>;',
     '',
     '/** timestamptz: read as a Date; written as a Date or ISO 8601 text. */',
     'export type Timestamp = ColumnType<Date, Date | string, Date | string>;',
