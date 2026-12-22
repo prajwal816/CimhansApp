@@ -1,0 +1,4 @@
+{
+  "CIMHANS_ENV": "prod",
+  "CIMHANS_API_BASE_URL": "https://api.cimhans-care.invalid"
+}

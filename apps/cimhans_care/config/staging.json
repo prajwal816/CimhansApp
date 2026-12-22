@@ -1,0 +1,4 @@
+{
+  "CIMHANS_ENV": "staging",
+  "CIMHANS_API_BASE_URL": "https://api.staging.cimhans-care.invalid"
+}

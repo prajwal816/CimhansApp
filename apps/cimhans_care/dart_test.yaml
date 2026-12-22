@@ -1,0 +1,4 @@
+# Test tags. Golden tests compare images only on the platform recorded in
+# test/golden/goldens/GOLDEN_PLATFORM (see test/flutter_test_config.dart).
+tags:
+  golden:

@@ -1,0 +1,122 @@
+import 'package:cimhans_care/core/config/app_config.dart';
+import 'package:cimhans_care/core/routing/app_paths.dart';
+import 'package:cimhans_care/core/routing/navigation.dart';
+import 'package:cimhans_care/core/routing/redirect.dart';
+import 'package:cimhans_care/core/session/session.dart';
+import 'package:cimhans_care/features/auth/welcome_page.dart';
+import 'package:cimhans_care/features/dev/dev_routes.dart';
+import 'package:cimhans_care/features/shared/not_found_page.dart';
+import 'package:cimhans_care/features/shells/more_page.dart';
+import 'package:cimhans_care/features/shells/placeholder_page.dart';
+import 'package:cimhans_care/features/shells/role_shell.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The app's router. Created once; it re-runs the redirect whenever the session changes.
+final routerProvider = Provider<GoRouter>((ref) {
+  final config = ref.watch(appConfigProvider);
+  final sessionChanges = ValueNotifier<Session>(ref.read(sessionProvider));
+  ref.listen<Session>(
+    sessionProvider,
+    (previous, next) => sessionChanges.value = next,
+  );
+  final router = createRouter(
+    config: config,
+    session: () => ref.read(sessionProvider),
+    refreshListenable: sessionChanges,
+  );
+  ref.onDispose(() {
+    router.dispose();
+    sessionChanges.dispose();
+  });
+  return router;
+});
+
+/// Builds the router. [session] is read on every navigation, so the guard always sees the
+/// current session.
+GoRouter createRouter({
+  required AppConfig config,
+  required Session Function() session,
+  Listenable? refreshListenable,
+  String initialLocation = AppPaths.root,
+}) => GoRouter(
+  initialLocation: initialLocation,
+  refreshListenable: refreshListenable,
+  redirect: (context, state) =>
+      redirectFor(session: session(), location: state.uri),
+  errorBuilder: (context, state) => const NotFoundPage(),
+  routes: buildRoutes(config: config, session: session),
+);
+
+/// Every route of the app for [config]. Developer tools exist only in `dev`.
+List<RouteBase> buildRoutes({
+  required AppConfig config,
+  required Session Function() session,
+}) => <RouteBase>[
+  GoRoute(path: AppPaths.root, redirect: (context, state) => AppPaths.welcome),
+  GoRoute(
+    path: AppPaths.welcome,
+    builder: (context, state) => const WelcomePage(),
+  ),
+  for (final spec in RoleShellSpec.all) _shellRoute(spec, session),
+  if (kDevToolsCompiledIn && config.isDev) ...devToolRoutes(),
+];
+
+StatefulShellRoute _shellRoute(
+  RoleShellSpec spec,
+  Session Function() session,
+) => StatefulShellRoute.indexedStack(
+  builder: (context, state, navigationShell) => RoleShell(
+    spec: spec,
+    navigationShell: navigationShell,
+    location: state.uri.path,
+  ),
+  branches: <StatefulShellBranch>[
+    for (final destination in spec.primary)
+      StatefulShellBranch(
+        routes: <RouteBase>[
+          GoRoute(
+            path: destination.path,
+            builder: (context, state) =>
+                PlaceholderPage(item: destination.item),
+          ),
+        ],
+      ),
+    StatefulShellBranch(
+      routes: <RouteBase>[
+        GoRoute(
+          path: spec.morePath,
+          builder: (context, state) => _RoutedMorePage(spec: spec),
+          routes: <RouteBase>[
+            for (final destination in spec.more)
+              GoRoute(
+                path: destination.segment,
+                // Sections that need a permission the user lacks lead back to "More".
+                redirect: (context, state) =>
+                    destination.visibleTo(session()) ? null : spec.morePath,
+                builder: (context, state) =>
+                    PlaceholderPage(item: destination.item),
+              ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+class _RoutedMorePage extends ConsumerWidget {
+  const _RoutedMorePage({required this.spec});
+
+  final RoleShellSpec spec;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    return MorePage(
+      spec: spec,
+      permissions: session is SignedIn ? session.permissions : const <String>{},
+      onOpen: (path) => context.go(path),
+    );
+  }
+}
