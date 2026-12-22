@@ -32,16 +32,18 @@ window.CIMHANS = {
     ],
   },
 
+  // Real people's names and biographies are not kept in the repository (AGENTS.md): the
+  // clinic supplies its own "About" text.
   leaders: [
     {
-      name: "Dr. Guru Prasanna Lakshmi Immadi",
+      name: "Sample Founder",
       role: "Founder & Chief Clinical Psychologist",
-      bio: "15+ years of clinical experience in child development, trauma therapy and mental health education. Leads clinical innovation, supervision and therapist training.",
+      bio: "Placeholder: the clinic supplies this text.",
     },
     {
-      name: "Mr. Nagaraju Immadi",
+      name: "Sample Co-founder",
       role: "Co-Founder & Director",
-      bio: "Leads operations, partnerships and long-term strategy.",
+      bio: "Placeholder: the clinic supplies this text.",
     },
   ],
 
