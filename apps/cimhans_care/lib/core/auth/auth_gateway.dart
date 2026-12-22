@@ -71,6 +71,28 @@ abstract interface class SecondFactorChallenge {
 /// An SMS code that was sent, to be entered next.
 abstract interface class SmsVerification {}
 
+/// A second factor of the signed-in account: a mobile number that gets the sign-in codes.
+@immutable
+final class EnrolledSecondFactor {
+  const EnrolledSecondFactor({required this.phoneNumber});
+
+  /// The number as the identity provider gives it, in full or masked. Show only [ending].
+  final String phoneNumber;
+
+  /// The number's last four digits, for "the number ending in …".
+  String get ending {
+    final digits = phoneNumber.replaceAll(RegExp('[^0-9]'), '');
+    return digits.length <= 4 ? digits : digits.substring(digits.length - 4);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EnrolledSecondFactor && other.phoneNumber == phoneNumber;
+
+  @override
+  int get hashCode => phoneNumber.hashCode;
+}
+
 /// Sign-in operations. Tokens stay inside the implementation (the Firebase SDK keeps them);
 /// only [idToken] hands one out, for the API's Authorization header.
 abstract interface class AuthGateway {
@@ -110,6 +132,14 @@ abstract interface class AuthGateway {
   Future<SmsVerification> sendEnrolmentCode(String phoneNumber);
 
   Future<void> enrolPhone(SmsVerification verification, String code);
+
+  /// The signed-in account's second factors, as the identity provider lists them.
+  Future<List<EnrolledSecondFactor>> secondFactors();
+
+  /// Removes the signed-in account's second factors (parents only; staff keep theirs). The
+  /// identity provider may end the sign-in as it does so, and refuses with
+  /// [AuthFailureReason.signInAgain] when the sign-in is too old.
+  Future<void> removeSecondFactors();
 
   /// The current ID token, refreshed by the SDK when needed; null when signed out. Throws
   /// [AuthFailure] when no current token can be had (offline, or the sign-in was revoked).
@@ -172,6 +202,13 @@ final class UnavailableAuthGateway implements AuthGateway {
   @override
   Future<void> enrolPhone(SmsVerification verification, String code) =>
       Future<void>.error(_failure);
+
+  @override
+  Future<List<EnrolledSecondFactor>> secondFactors() =>
+      Future<List<EnrolledSecondFactor>>.value(const <EnrolledSecondFactor>[]);
+
+  @override
+  Future<void> removeSecondFactors() => Future<void>.error(_failure);
 
   @override
   Future<String?> idToken() => Future<String?>.value();

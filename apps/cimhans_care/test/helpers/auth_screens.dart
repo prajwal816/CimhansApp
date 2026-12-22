@@ -86,6 +86,15 @@ final List<AuthScreen> authScreens = <AuthScreen>[
     ),
     '/parent/more/settings',
   ),
+  const AuthScreen(
+    'settings_second_factor',
+    SignedIn(
+      accountType: AccountType.parent,
+      fullName: 'Sample Parent',
+      email: 'sample.parent@example.com',
+    ),
+    '/parent/more/settings/second-factor',
+  ),
 ];
 
 AuthScreen authScreen(String name) =>

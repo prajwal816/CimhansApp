@@ -659,6 +659,54 @@ const FLOWS = {
     await returnLater(page, '/therapist');
   },
 
+  /** A parent's optional second factor (AUTH-04): added in Settings, used to sign in, removed. */
+  async security(page) {
+    await resetSeededSignIn(PARENT_ONE);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, PARENT_ONE);
+    await page.at('/parent');
+    await page.evaluate(`location.hash = '#/parent/more/settings'`);
+    await page.at('/parent/more/settings');
+    await page.waitFor('the second step off', page.shows('You sign in with your password only'));
+    await page.tap('Add a second step');
+    await page.at('/parent/more/settings/second-factor');
+    const before = await latestTextMessage();
+    await page.type('Mobile number', PHONE_TYPED);
+    await page.tap('Send code');
+    const code = await newTextMessageCode(before);
+    await page.waitFor('the code step', page.shows(`Enter the 6-digit code we sent to ${PHONE}`));
+    await page.type('6-digit code', code);
+    await page.tap('Confirm');
+    await page.at('/parent/more/settings');
+    await page.waitFor('the second step on', page.shows('Each sign-in also needs a code sent by text message to the number ending in 0100'));
+    await page.screenshot('parent-second-factor');
+    await page.tap('Sign out');
+    await page.at('/welcome');
+    const beforeSignIn = await latestTextMessage();
+    await signIn(page, PARENT_ONE);
+    const signInCode = await newTextMessageCode(beforeSignIn);
+    await page.waitFor('the sign-in code step', page.shows('We sent a 6-digit code by text message to'));
+    await page.type('6-digit code', signInCode);
+    await page.tap('Confirm');
+    await page.at('/parent');
+    await page.evaluate(`location.hash = '#/parent/more/settings'`);
+    await page.at('/parent/more/settings');
+    await page.tap('Remove the second step');
+    await page.tap('Remove');
+    // Firebase may end the sign-in as the factor goes; either way the password alone works next.
+    await page.waitFor(
+      'the second step removed',
+      `location.hash === '#/welcome' || ${page.shows('You sign in with your password only')}`,
+    );
+    if ((await page.evaluate('location.hash')) !== '#/welcome') {
+      await page.tap('Sign out');
+      await page.at('/welcome');
+    }
+    await signIn(page, PARENT_ONE);
+    await page.at('/parent');
+  },
+
   /**
    * Invitation links: incomplete, no longer valid (used, revoked, expired and unknown tokens are
    * answered alike), and a real one from an admin, accepted through to the second factor.

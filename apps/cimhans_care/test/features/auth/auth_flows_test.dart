@@ -635,5 +635,155 @@ void main() {
         expect(app.location, '/parent/more/settings');
       },
     );
+
+    testWidgets(
+      'a parent may add a second step: the number, its code, then Settings shows it',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = await openSettings(tester);
+        expect(find.text(l10n.settingsSecondFactorOff), findsOneWidget);
+        // The heading is read as a heading on its own, not together with the text below it.
+        expect(
+          tester.getSemantics(find.text(l10n.settingsSecondFactorHeading)),
+          isSemantics(isHeader: true, label: l10n.settingsSecondFactorHeading),
+        );
+        await app.tapOutlined(l10n.settingsSecondFactorAdd);
+        expect(app.location, '/parent/more/settings/second-factor');
+        expect(
+          tester.getSemantics(find.text(l10n.secondFactorTitle)),
+          isSemantics(isHeader: true, label: l10n.secondFactorTitle),
+        );
+        semantics.dispose();
+        await app.tapText(l10n.actionCancel);
+        expect(app.location, '/parent/more/settings');
+
+        await app.tapOutlined(l10n.settingsSecondFactorAdd);
+        expect(find.text(l10n.secondFactorOptionalBody), findsOneWidget);
+        await app.enter(l10n.mobileNumberLabel, _phoneTyped);
+        await app.tapFilled(l10n.secondFactorSendCode);
+        await app.enter(l10n.codeLabel, '000000');
+        await app.tapFilled(l10n.secondFactorConfirm);
+        expect(find.text(l10n.authFailureInvalidCode), findsOneWidget);
+        expect(auth.enrolledFactors, isEmpty);
+
+        await app.enter(l10n.codeLabel, FakeAuthGateway.smsCode);
+        await app.tapFilled(l10n.secondFactorConfirm);
+        expect(auth.enrolledFactors, <EnrolledSecondFactor>[
+          const EnrolledSecondFactor(phoneNumber: _phone),
+        ]);
+        expect(app.location, '/parent/more/settings');
+        expect(
+          find.text(l10n.settingsSecondFactorOn(ending: '0100')),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.settingsSecondFactorRemove), findsOneWidget);
+        // Only the identity provider keeps the number; the API is not asked.
+        expect(backend.requestsTo('GET', _me), hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'a parent removes the second step only after confirming; an old sign-in must sign in again',
+      (tester) async {
+        auth.enrolledFactors.add(
+          const EnrolledSecondFactor(phoneNumber: _phone),
+        );
+        final app = await openSettings(tester);
+        expect(
+          find.text(l10n.settingsSecondFactorOn(ending: '0100')),
+          findsOneWidget,
+        );
+        await app.tapOutlined(l10n.settingsSecondFactorRemove);
+        expect(
+          find.text(l10n.settingsSecondFactorRemoveMessage),
+          findsOneWidget,
+        );
+        await app.tapText(l10n.actionCancel);
+        expect(auth.calls, isNot(contains('removeSecondFactors')));
+
+        auth.failNext['removeSecondFactors'] = const AuthFailure(
+          AuthFailureReason.signInAgain,
+        );
+        await app.tapOutlined(l10n.settingsSecondFactorRemove);
+        await app.tapFilled(l10n.settingsSecondFactorRemoveConfirm);
+        expect(find.text(l10n.authFailureSignInAgain), findsOneWidget);
+        expect(auth.enrolledFactors, hasLength(1));
+
+        await app.tapOutlined(l10n.settingsSecondFactorRemove);
+        await app.tapFilled(l10n.settingsSecondFactorRemoveConfirm);
+        expect(auth.enrolledFactors, isEmpty);
+        expect(find.text(l10n.authFailureSignInAgain), findsNothing);
+        expect(find.text(l10n.settingsSecondFactorOff), findsOneWidget);
+        expect(find.text(l10n.settingsSecondFactorAdd), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'when removing the second step ends the sign-in, the welcome screen follows',
+      (tester) async {
+        auth
+          ..enrolledFactors.add(const EnrolledSecondFactor(phoneNumber: _phone))
+          ..signOutOnFactorRemoval = true;
+        final app = await openSettings(tester);
+        await app.tapOutlined(l10n.settingsSecondFactorRemove);
+        await app.tapFilled(l10n.settingsSecondFactorRemoveConfirm);
+        expect(app.location, '/welcome');
+      },
+    );
+
+    testWidgets(
+      'staff see their second step but cannot remove it or open the parent set-up',
+      (tester) async {
+        auth.enrolledFactors.add(
+          const EnrolledSecondFactor(phoneNumber: '+15555550124'),
+        );
+        backend.on(
+          'GET',
+          _me,
+          FakeResponse.json(
+            200,
+            meBody(
+              accountType: 'therapist',
+              mfaRequired: true,
+              mfaSatisfied: true,
+              fullName: 'Sample Therapist',
+              email: 'sample.therapist@example.com',
+            ),
+          ),
+        );
+        auth.emit(_verified);
+        final app = await _start(tester, auth, backend);
+        expect(app.location, '/therapist');
+        await app.go('/therapist/more/settings');
+        expect(
+          find.text(l10n.settingsSecondFactorOn(ending: '0124')),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.settingsSecondFactorStaff), findsOneWidget);
+        expect(find.text(l10n.settingsSecondFactorRemove), findsNothing);
+        expect(find.text(l10n.settingsSecondFactorAdd), findsNothing);
+
+        for (final location in <String>[
+          '/therapist/more/settings/second-factor',
+          '/parent/more/settings/second-factor',
+        ]) {
+          await app.go(location);
+          expect(find.text(l10n.secondFactorOptionalBody), findsNothing);
+          expect(find.text(l10n.mobileNumberLabel), findsNothing);
+        }
+      },
+    );
+
+    testWidgets('when the second step cannot be read, Settings says so', (
+      tester,
+    ) async {
+      auth.failNext['secondFactors'] = const AuthFailure(
+        AuthFailureReason.network,
+      );
+      await openSettings(tester);
+      expect(find.text(l10n.authFailureNetwork), findsOneWidget);
+      expect(find.text(l10n.settingsSecondFactorAdd), findsNothing);
+      expect(find.text(l10n.settingsSecondFactorRemove), findsNothing);
+    });
   });
 }

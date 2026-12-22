@@ -1231,6 +1231,12 @@ abstract class AppLocalizations {
   /// **'Use another number'**
   String get secondFactorOtherNumber;
 
+  /// Parent's optional second factor set-up, opened from Settings: what it does.
+  ///
+  /// In en, this message translates to:
+  /// **'Each time you sign in, a code will also be sent by text message to this number, so that your password alone does not open your account. Enter the mobile number that should receive it.'**
+  String get secondFactorOptionalBody;
+
   /// Heading of the screen that shows new versions of documents to accept.
   ///
   /// In en, this message translates to:
@@ -1308,6 +1314,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other settings will be added in a later version of the app.'**
   String get settingsLater;
+
+  /// Settings: heading of the section about the code sent by text message at sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Second step at sign-in'**
+  String get settingsSecondFactorHeading;
+
+  /// Settings: the account has a second factor. The placeholder is the last four digits of the number.
+  ///
+  /// In en, this message translates to:
+  /// **'Each sign-in also needs a code sent by text message to the number ending in {ending}.'**
+  String settingsSecondFactorOn({required String ending});
+
+  /// Settings: a parent account without a second factor.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with your password only. You can add a code sent by text message to each sign-in.'**
+  String get settingsSecondFactorOff;
+
+  /// Settings: note for staff, who cannot remove their second factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff accounts always need this second step.'**
+  String get settingsSecondFactorStaff;
+
+  /// Settings: button that opens the second factor set-up (parents).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second step'**
+  String get settingsSecondFactorAdd;
+
+  /// Settings: button that removes the second factor (parents).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the second step'**
+  String get settingsSecondFactorRemove;
+
+  /// Title of the dialog that confirms removing the second factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the second step?'**
+  String get settingsSecondFactorRemoveTitle;
+
+  /// Message of the dialog that confirms removing the second factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password alone will then open your account. You may have to sign in again.'**
+  String get settingsSecondFactorRemoveMessage;
+
+  /// Confirm button of the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get settingsSecondFactorRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

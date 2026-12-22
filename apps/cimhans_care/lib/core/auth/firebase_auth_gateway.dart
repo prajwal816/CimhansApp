@@ -197,6 +197,27 @@ final class FirebaseAuthGateway implements AuthGateway {
   );
 
   @override
+  Future<List<EnrolledSecondFactor>> secondFactors() => _guard(() async {
+    final factors = await _signedInUser().multiFactor.getEnrolledFactors();
+    return <EnrolledSecondFactor>[
+      for (final factor in factors.whereType<PhoneMultiFactorInfo>())
+        EnrolledSecondFactor(phoneNumber: factor.phoneNumber),
+    ];
+  });
+
+  @override
+  Future<void> removeSecondFactors() => _guard(() async {
+    final user = _signedInUser();
+    for (final factor in await user.multiFactor.getEnrolledFactors()) {
+      // Firebase may end the sign-in when a factor is removed; then nothing more can be done.
+      if (_auth.currentUser == null) {
+        break;
+      }
+      await user.multiFactor.unenroll(multiFactorInfo: factor);
+    }
+  });
+
+  @override
   Future<String?> idToken() =>
       _guard(() async => _auth.currentUser?.getIdToken());
 

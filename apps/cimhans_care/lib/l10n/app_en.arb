@@ -421,6 +421,8 @@
   "@secondFactorConfirm": {"description": "Button that checks the code and finishes the second factor set-up."},
   "secondFactorOtherNumber": "Use another number",
   "@secondFactorOtherNumber": {"description": "Button that goes back to entering the mobile number."},
+  "secondFactorOptionalBody": "Each time you sign in, a code will also be sent by text message to this number, so that your password alone does not open your account. Enter the mobile number that should receive it.",
+  "@secondFactorOptionalBody": {"description": "Parent's optional second factor set-up, opened from Settings: what it does."},
 
   "consentsTitle": "Updated documents",
   "@consentsTitle": {"description": "Heading of the screen that shows new versions of documents to accept."},
@@ -452,5 +454,26 @@
   "settingsSignOutEverywhereConfirm": "Sign out everywhere",
   "@settingsSignOutEverywhereConfirm": {"description": "Confirm button of the dialog."},
   "settingsLater": "Other settings will be added in a later version of the app.",
-  "@settingsLater": {"description": "Settings: note that more settings come later."}
+  "@settingsLater": {"description": "Settings: note that more settings come later."},
+  "settingsSecondFactorHeading": "Second step at sign-in",
+  "@settingsSecondFactorHeading": {"description": "Settings: heading of the section about the code sent by text message at sign-in."},
+  "settingsSecondFactorOn": "Each sign-in also needs a code sent by text message to the number ending in {ending}.",
+  "@settingsSecondFactorOn": {
+    "description": "Settings: the account has a second factor. The placeholder is the last four digits of the number.",
+    "placeholders": {"ending": {"type": "String", "example": "0100"}}
+  },
+  "settingsSecondFactorOff": "You sign in with your password only. You can add a code sent by text message to each sign-in.",
+  "@settingsSecondFactorOff": {"description": "Settings: a parent account without a second factor."},
+  "settingsSecondFactorStaff": "Staff accounts always need this second step.",
+  "@settingsSecondFactorStaff": {"description": "Settings: note for staff, who cannot remove their second factor."},
+  "settingsSecondFactorAdd": "Add a second step",
+  "@settingsSecondFactorAdd": {"description": "Settings: button that opens the second factor set-up (parents)."},
+  "settingsSecondFactorRemove": "Remove the second step",
+  "@settingsSecondFactorRemove": {"description": "Settings: button that removes the second factor (parents)."},
+  "settingsSecondFactorRemoveTitle": "Remove the second step?",
+  "@settingsSecondFactorRemoveTitle": {"description": "Title of the dialog that confirms removing the second factor."},
+  "settingsSecondFactorRemoveMessage": "Your password alone will then open your account. You may have to sign in again.",
+  "@settingsSecondFactorRemoveMessage": {"description": "Message of the dialog that confirms removing the second factor."},
+  "settingsSecondFactorRemoveConfirm": "Remove",
+  "@settingsSecondFactorRemoveConfirm": {"description": "Confirm button of the dialog."}
 }

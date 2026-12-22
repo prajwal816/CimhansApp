@@ -19,6 +19,7 @@ labelled.
 |---|---|
 | `parent` | Create a sign-in, open the verification link from the emulator, register (name, mobile number, documents), open Settings, sign out of all devices, a wrong password (message), sign in, open the app again (still signed in) |
 | `staff` | Sign in as the seeded Sample Speech Therapist, set up the text-message second factor (a wrong code first), sign out, sign in with a code, open the app again |
+| `security` | Sample Parent One adds the optional text-message second factor in Settings (AUTH-04), signs out, signs in with a code, removes it again (the emulator then ends the sign-in) and signs in with the password alone |
 | `invitation` | A link without a token; a token the API does not know, through sign-up and email verification to the "no longer valid" message; then* a real invitation from the super admin, accepted with the documents, the second factor set up, the therapist area, open the app again |
 | `consent` | Sample Parent Two signs in to the updated-documents screen (NOT LEGAL TEXT placeholders shown), submits without accepting (message), accepts, reaches the parent area, opens the app again* |
 | `password` | Sample Parent One asks for a password reset, chooses a new password through the emulator, the old password is refused (message), the new one works |
