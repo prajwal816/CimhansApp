@@ -1717,6 +1717,388 @@
           "me"
         ]
       }
+    },
+    "/api/v1/clinic": {
+      "get": {
+        "operationId": "clinicInformation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Please wait and try again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service is temporarily unavailable. Please try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "clinic"
+        ]
+      }
+    },
+    "/api/v1/announcements": {
+      "get": {
+        "operationId": "announcementsList",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first, for the caller’s audience",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Please sign in to continue.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some of the information is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Please wait and try again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "tags": [
+          "announcements"
+        ]
+      }
+    },
+    "/api/v1/parent/dashboard": {
+      "get": {
+        "operationId": "parentDashboardGet",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": false,
+            "in": "query",
+            "description": "The child to show; the first verified child when left out. Not the caller’s verified child → 404.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentDashboardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Please sign in to continue.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some of the information is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Please wait and try again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/therapist/dashboard": {
+      "get": {
+        "operationId": "therapistDashboardGet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TherapistDashboardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Please sign in to continue.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Please wait and try again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "adminDashboardGet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Please sign in to continue.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Please wait and try again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "tags": [
+          "dashboards"
+        ]
+      }
     }
   },
   "info": {
@@ -2016,6 +2398,13 @@
             "type": "boolean",
             "description": "This sign-in used a second factor"
           },
+          "idleLockMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 5,
+            "maximum": 240,
+            "description": "Staff: minutes without activity after which the web app ends the session (AUTH-11, setting security.staff_idle_lock_minutes). Parents: null"
+          },
           "pendingConsents": {
             "description": "Documents to review and accept before anything but /me… can be used",
             "type": "array",
@@ -2037,6 +2426,7 @@
           "permissions",
           "mfaRequired",
           "mfaSatisfied",
+          "idleLockMinutes",
           "pendingConsents"
         ]
       },
@@ -2556,6 +2946,1084 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ConsultationMode": {
+        "type": "string",
+        "enum": [
+          "in_person",
+          "online"
+        ]
+      },
+      "OpeningHoursDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "ISO 8601: 1 = Monday … 7 = Sunday"
+          },
+          "opensAt": {
+            "type": "string",
+            "example": "09:00",
+            "description": "Clinic time (the branch time zone)"
+          },
+          "closesAt": {
+            "type": "string",
+            "example": "18:00"
+          }
+        },
+        "required": [
+          "weekday",
+          "opensAt",
+          "closesAt"
+        ]
+      },
+      "ClinicBranchDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "nizampet"
+          },
+          "name": {
+            "type": "string",
+            "example": "CIMHANS Nizampet"
+          },
+          "addressLines": {
+            "description": "Street address lines, without city, state and PIN code",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "PIN code; empty until the clinic confirms it"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "IN"
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "description": "The clinic’s public phone number (E.164)"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "The clinic’s public email address"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Kolkata"
+          },
+          "hours": {
+            "description": "Open days only; a day not listed is closed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningHoursDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "addressLines",
+          "city",
+          "state",
+          "postalCode",
+          "countryCode",
+          "phoneE164",
+          "email",
+          "timezone",
+          "hours"
+        ]
+      },
+      "ServiceDivision": {
+        "type": "string",
+        "enum": [
+          "child_development_centre",
+          "psychology_memory_clinic",
+          "training_internships",
+          "research_csr"
+        ]
+      },
+      "ClinicServiceDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "speech_language_therapy"
+          },
+          "division": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDivision"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Speech and Language Therapy"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "division",
+          "name",
+          "description"
+        ]
+      },
+      "UrgentHelpNumberDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "National emergency number"
+          },
+          "phone": {
+            "type": "string",
+            "example": "112",
+            "description": "As dialled"
+          }
+        },
+        "required": [
+          "label",
+          "phone"
+        ]
+      },
+      "SupportInformationDto": {
+        "type": "object",
+        "properties": {
+          "urgentHelp": {
+            "description": "Setting support.urgent_help",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UrgentHelpNumberDto"
+            }
+          },
+          "messagingNotice": {
+            "type": "string",
+            "description": "Setting messaging.notice; shown on the support screen and in every conversation"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "CIMHANS has confirmed the urgent-help numbers and the notice (decision D12)"
+          }
+        },
+        "required": [
+          "urgentHelp",
+          "messagingNotice",
+          "confirmed"
+        ]
+      },
+      "ClinicDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Setting clinic.name"
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "description": "Setting clinic.website"
+          },
+          "consultationModes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsultationMode"
+            }
+          },
+          "languages": {
+            "type": "array",
+            "description": "Languages the clinic works in",
+            "items": {
+              "$ref": "#/components/schemas/Language"
+            }
+          },
+          "detailsConfirmed": {
+            "type": "boolean",
+            "description": "CIMHANS has confirmed the name, address, phone, email, website and hours (decision D15). Until then apps mark them as not yet confirmed."
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicBranchDto"
+            }
+          },
+          "services": {
+            "description": "Active services; durations and fees are not part of it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicServiceDto"
+            }
+          },
+          "support": {
+            "$ref": "#/components/schemas/SupportInformationDto"
+          }
+        },
+        "required": [
+          "name",
+          "website",
+          "consultationModes",
+          "languages",
+          "detailsConfirmed",
+          "branches",
+          "services",
+          "support"
+        ]
+      },
+      "AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Sample announcement"
+          },
+          "body": {
+            "type": "string",
+            "description": "Plain text"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "publishedAt",
+          "expiresAt"
+        ]
+      },
+      "AnnouncementPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "GuardianLinkState": {
+        "type": "string",
+        "enum": [
+          "verified",
+          "pending"
+        ],
+        "description": "pending: the clinic has not verified the relationship yet; nothing else is shown"
+      },
+      "LinkedChildDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Sample Child One",
+            "description": "The name the family registered"
+          },
+          "linkStatus": {
+            "description": "pending: the clinic has not verified the relationship yet; nothing else is shown",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuardianLinkState"
+              }
+            ]
+          }
+        },
+        "required": [
+          "patientId",
+          "displayName",
+          "linkStatus"
+        ]
+      },
+      "ActivityCountsDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-21",
+            "description": "Monday, clinic time"
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-27",
+            "description": "Sunday, clinic time"
+          },
+          "toDo": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Assigned, past due or asked to be done again"
+          },
+          "awaitingFeedback": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Submitted; the therapist has not responded yet"
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Reviewed by the therapist, or done where no review is needed"
+          }
+        },
+        "required": [
+          "weekStart",
+          "weekEnd",
+          "toDo",
+          "awaitingFeedback",
+          "done"
+        ]
+      },
+      "AppointmentStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "confirmed",
+          "checked_in",
+          "in_progress",
+          "completed",
+          "rescheduled",
+          "cancelled",
+          "no_show"
+        ]
+      },
+      "ParentAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppointmentStatus"
+              }
+            ]
+          },
+          "mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConsultationMode"
+              }
+            ]
+          },
+          "serviceName": {
+            "type": "string",
+            "example": "Speech and Language Therapy"
+          },
+          "therapistName": {
+            "type": "string",
+            "example": "Sample Speech Therapist"
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "endsAt",
+          "status",
+          "mode",
+          "serviceName",
+          "therapistName"
+        ]
+      },
+      "OccurrenceStatus": {
+        "type": "string",
+        "enum": [
+          "assigned",
+          "submitted",
+          "reviewed",
+          "needs_revision",
+          "completed",
+          "overdue",
+          "cancelled"
+        ]
+      },
+      "DueActivityDto": {
+        "type": "object",
+        "properties": {
+          "occurrenceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The occurrence (one day’s activity)"
+          },
+          "title": {
+            "type": "string",
+            "example": "Sample picture naming practice"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccurrenceStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "occurrenceId",
+          "title",
+          "dueAt",
+          "status"
+        ]
+      },
+      "FeedbackKind": {
+        "type": "string",
+        "enum": [
+          "acknowledgement",
+          "revision_request",
+          "clarification_request",
+          "comment"
+        ]
+      },
+      "ActivityFeedbackDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackKind"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "The therapist’s words; may be empty for an acknowledgement"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "activityTitle": {
+            "type": "string",
+            "example": "Sample picture naming practice"
+          },
+          "authorName": {
+            "type": "string",
+            "example": "Sample Speech Therapist"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "createdAt",
+          "activityTitle",
+          "authorName"
+        ]
+      },
+      "CareTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Sample Speech Therapist"
+          },
+          "designation": {
+            "type": "string",
+            "example": "Speech-Language Pathologist"
+          },
+          "serviceName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Speech and Language Therapy"
+          }
+        },
+        "required": [
+          "name",
+          "designation",
+          "serviceName"
+        ]
+      },
+      "ChildSummaryDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Sample Child One"
+          },
+          "activities": {
+            "$ref": "#/components/schemas/ActivityCountsDto"
+          },
+          "nextAppointment": {
+            "nullable": true,
+            "description": "The next confirmed appointment or open request, or the one under way",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParentAppointmentDto"
+              }
+            ]
+          },
+          "dueToday": {
+            "description": "Activities due today (clinic date), in due order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DueActivityDto"
+            }
+          },
+          "recentFeedback": {
+            "description": "The latest three, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityFeedbackDto"
+            }
+          },
+          "careTeam": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareTeamMemberDto"
+            }
+          }
+        },
+        "required": [
+          "patientId",
+          "displayName",
+          "activities",
+          "nextAppointment",
+          "dueToday",
+          "recentFeedback",
+          "careTeam"
+        ]
+      },
+      "ParentDashboardDto": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "description": "Verified and pending links of the caller, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkedChildDto"
+            }
+          },
+          "selected": {
+            "nullable": true,
+            "description": "The selected verified child; null when the caller has none",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChildSummaryDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "children",
+          "selected"
+        ]
+      },
+      "ClinicalAccessState": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "pending",
+          "revoked"
+        ],
+        "description": "Patients appear only while it is approved (by the clinical director)"
+      },
+      "AssignedPatientDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Sample Child One"
+          },
+          "patientNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "CIM-2026-000001"
+          },
+          "services": {
+            "description": "Services of the caller’s current assignments to the patient",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "patientId",
+          "displayName",
+          "patientNumber",
+          "services"
+        ]
+      },
+      "TherapistAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppointmentStatus"
+              }
+            ]
+          },
+          "mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConsultationMode"
+              }
+            ]
+          },
+          "serviceName": {
+            "type": "string",
+            "example": "Speech and Language Therapy"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string",
+            "example": "Sample Child One"
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "endsAt",
+          "status",
+          "mode",
+          "serviceName",
+          "patientId",
+          "patientName"
+        ]
+      },
+      "SubmittedActivityDto": {
+        "type": "object",
+        "properties": {
+          "occurrenceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The occurrence (one day’s activity)"
+          },
+          "title": {
+            "type": "string",
+            "example": "Sample picture naming practice"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string",
+            "example": "Sample Child One"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The latest submission"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccurrenceStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "occurrenceId",
+          "title",
+          "patientId",
+          "patientName",
+          "submittedAt",
+          "status"
+        ]
+      },
+      "TherapistDashboardDto": {
+        "type": "object",
+        "properties": {
+          "clinicalAccess": {
+            "description": "Patients appear only while it is approved (by the clinical director)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClinicalAccessState"
+              }
+            ]
+          },
+          "assignedPatientCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assignedPatients": {
+            "description": "By name; at most 100",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignedPatientDto"
+            }
+          },
+          "today": {
+            "description": "Today (clinic date), in time order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapistAppointmentDto"
+            }
+          },
+          "upcoming": {
+            "description": "Confirmed appointments and open requests of the next seven days after today; at most 10",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapistAppointmentDto"
+            }
+          },
+          "activeTaskCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The caller’s activities that are assigned or in progress"
+          },
+          "awaitingReviewCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "awaitingReview": {
+            "description": "Waiting for the caller’s review, oldest first; at most 5",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmittedActivityDto"
+            }
+          },
+          "recentSubmissions": {
+            "description": "The latest submissions on the caller’s activities; at most 5",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmittedActivityDto"
+            }
+          }
+        },
+        "required": [
+          "clinicalAccess",
+          "assignedPatientCount",
+          "assignedPatients",
+          "today",
+          "upcoming",
+          "activeTaskCount",
+          "awaitingReviewCount",
+          "awaitingReview",
+          "recentSubmissions"
+        ]
+      },
+      "AdminPatientCountsDto": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Every patient record that is not archived"
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "prospective": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Registered by a family, not yet activated by the clinic"
+          }
+        },
+        "required": [
+          "registered",
+          "active",
+          "prospective"
+        ]
+      },
+      "AdminEmployeeCountsDto": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "onLeave": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "therapistsWithClinicalAccess": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Therapists whose clinical access is approved and not revoked"
+          }
+        },
+        "required": [
+          "active",
+          "onLeave",
+          "therapistsWithClinicalAccess"
+        ]
+      },
+      "AdminAppointmentTodayDto": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Confirmed for today, including those already attended or missed"
+          },
+          "completed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "noShow": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancelled": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "scheduled",
+          "completed",
+          "noShow",
+          "cancelled"
+        ]
+      },
+      "AppointmentDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-21"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Confirmed, including those since attended or missed"
+          },
+          "cancelled": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "date",
+          "confirmed",
+          "cancelled"
+        ]
+      },
+      "AdminAppointmentsDto": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "$ref": "#/components/schemas/AdminAppointmentTodayDto"
+          },
+          "thisWeek": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Confirmed this week, Monday to Sunday"
+          },
+          "pendingRequests": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Requests waiting for confirmation, hold not lapsed"
+          },
+          "week": {
+            "description": "Monday to Saturday of this week, for the chart",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentDayDto"
+            }
+          }
+        },
+        "required": [
+          "today",
+          "thisWeek",
+          "pendingRequests",
+          "week"
+        ]
+      },
+      "AdminTherapyActivityDto": {
+        "type": "object",
+        "properties": {
+          "activeTasks": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Activities assigned or in progress"
+          },
+          "awaitingReview": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Submissions waiting for the therapist’s review"
+          },
+          "overdue": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Occurrences past their due time without a submission"
+          }
+        },
+        "required": [
+          "activeTasks",
+          "awaitingReview",
+          "overdue"
+        ]
+      },
+      "AdminQueueKind": {
+        "type": "string",
+        "enum": [
+          "booking_requests",
+          "guardian_verifications",
+          "escalations",
+          "privacy_requests",
+          "invitations"
+        ]
+      },
+      "AdminQueueDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminQueueKind"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "kind",
+          "count"
+        ]
+      },
+      "AdminDashboardDto": {
+        "type": "object",
+        "properties": {
+          "patients": {
+            "nullable": true,
+            "description": "patients.view_admin",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminPatientCountsDto"
+              }
+            ]
+          },
+          "employees": {
+            "nullable": true,
+            "description": "employees.manage",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminEmployeeCountsDto"
+              }
+            ]
+          },
+          "appointments": {
+            "nullable": true,
+            "description": "appointments.manage_all",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminAppointmentsDto"
+              }
+            ]
+          },
+          "therapyActivity": {
+            "nullable": true,
+            "description": "tasks.view_aggregates",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminTherapyActivityDto"
+              }
+            ]
+          },
+          "queues": {
+            "description": "Work waiting for action, each kind by its permission: booking requests (appointments.manage_all), guardian verifications (guardians.verify), administrative and technical escalations (escalations.handle_admin), privacy requests (privacy_requests.manage), open invitations (invitations.manage)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminQueueDto"
+            }
+          }
+        },
+        "required": [
+          "patients",
+          "employees",
+          "appointments",
+          "therapyActivity",
+          "queues"
         ]
       },
       "FieldErrorDto": {

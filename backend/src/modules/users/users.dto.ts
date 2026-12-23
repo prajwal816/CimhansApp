@@ -49,6 +49,17 @@ export class MeDto {
   readonly mfaSatisfied!: boolean;
 
   @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    minimum: 5,
+    maximum: 240,
+    description:
+      'Staff: minutes without activity after which the web app ends the session (AUTH-11, setting ' +
+      'security.staff_idle_lock_minutes). Parents: null',
+  })
+  readonly idleLockMinutes!: number | null;
+
+  @ApiProperty({
     type: [ConsentDocumentSummaryDto],
     description: 'Documents to review and accept before anything but /me… can be used',
   })

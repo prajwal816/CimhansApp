@@ -13,14 +13,17 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 
 | Method | Path | Policy | Before MFA | Consents pending | Step-up | Rate limit |
 |---|---|---|---|---|---|---|
+| GET | `/admin/dashboard` | Authenticated |  |  |  |  |
 | GET | `/admin/invitations` | `invitations.manage` |  |  |  |  |
 | POST | `/admin/invitations` | `invitations.manage` |  |  | yes |  |
 | POST | `/admin/invitations/:invitationId/revoke` | `invitations.manage` |  |  | yes |  |
 | GET | `/admin/roles` | `roles.view` |  |  |  |  |
 | POST | `/admin/users/:userId/roles` | `roles.manage` |  |  | yes |  |
 | DELETE | `/admin/users/:userId/roles/:roleKey` | `roles.manage` |  |  | yes |  |
+| GET | `/announcements` | Authenticated |  |  |  |  |
 | POST | `/auth/accept-invitation` | Identity token only |  |  |  | strict |
 | POST | `/auth/register-parent` | Identity token only |  |  |  | strict |
+| GET | `/clinic` | Public |  |  |  |  |
 | GET | `/consent-documents/current` | Public |  |  |  |  |
 | GET | `/health/live` | Public |  |  |  |  |
 | GET | `/health/ready` | Public |  |  |  |  |
@@ -30,5 +33,7 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | GET | `/me/privacy-requests` | `privacy.submit_own` |  | yes |  |  |
 | POST | `/me/privacy-requests` | `privacy.submit_own` |  | yes |  |  |
 | POST | `/me/sign-out-everywhere` | Authenticated | yes | yes |  |  |
+| GET | `/parent/dashboard` | `children.view_own` |  |  |  |  |
+| GET | `/therapist/dashboard` | `patients.view_assigned` |  |  |  |  |
 | POST | `/therapist/staff/:userId/clinical-roles` | `roles.grant_clinical` |  |  | yes |  |
 | DELETE | `/therapist/staff/:userId/clinical-roles/:roleKey` | `roles.grant_clinical` |  |  | yes |  |
