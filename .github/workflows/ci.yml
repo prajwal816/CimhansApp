@@ -73,6 +73,40 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  postgres-logging:
+    name: PostgreSQL 17 — what the server log keeps (synthetic values)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install the backend (for its PostgreSQL client)
+        working-directory: backend
+        run: npm ci
+      # Its own throwaway server rather than a service container, so that its log can be read.
+      # Trust authentication: no password is needed or stored anywhere.
+      - name: Start PostgreSQL 17
+        run: |
+          docker run -d --name logging-check -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=UTC postgres:17-alpine
+          for attempt in $(seq 1 30); do
+            docker exec logging-check pg_isready -h 127.0.0.1 -U postgres && break
+            sleep 2
+          done
+      - name: Statements with synthetic values, PostgreSQL's defaults and the recommended settings
+        run: >-
+          node infrastructure/local/postgres-logging/check-logging.mjs run
+          --url postgres://postgres@127.0.0.1:5432/postgres --manifest "$RUNNER_TEMP/logging-check.json"
+      - name: Compare the server log with docs/operations/postgresql-logging.md
+        run: |
+          docker logs logging-check > "$RUNNER_TEMP/postgres.log" 2>&1
+          node infrastructure/local/postgres-logging/check-logging.mjs verify \
+            --manifest "$RUNNER_TEMP/logging-check.json" --log "$RUNNER_TEMP/postgres.log"
+
   backend-auth-emulator:
     name: Backend — real ID tokens from the Firebase Auth emulator, on PostgreSQL 17
     runs-on: ubuntu-latest
