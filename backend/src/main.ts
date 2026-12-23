@@ -14,7 +14,7 @@ async function bootstrap(): Promise<void> {
   });
   configureApp(app, config);
   app.enableShutdownHooks();
-  await app.listen(config.PORT);
+  await app.listen(config.PORT, config.LISTEN_ADDRESS);
 }
 
 bootstrap().catch((error: unknown) => {
