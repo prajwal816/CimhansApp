@@ -214,8 +214,10 @@ table), the support screen, the staff idle lock, and the clinic clock. Deviation
 The development build on a physical Android phone over USB (`adb reverse`; nothing opened on the
 network), against the local API and the Auth emulator: parent, therapist and clinic admin signed
 in and their dashboards observed. The browser check ran in full on PostgreSQL 17 (real
-invitation, renewed consent, deactivated account). Two fixes with regression tests and a rule
-test for the Android network rules. How to test on a phone:
+invitation, renewed consent, deactivated account). Fixes with regression tests: sign-in on a
+phone, the back button, and the development API, which listened on every network interface
+and now listens on `127.0.0.1` by default (`LISTEN_ADDRESS`; staging and production unchanged).
+A rule test for the Android network rules. How to test on a phone:
 `docs/operations/android-device-testing.md`. Findings, evidence and the M04 entry criteria:
 `docs/reports/M03_5_PHYSICAL_ANDROID_VERIFICATION_REPORT.md`.
 

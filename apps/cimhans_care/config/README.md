@@ -41,7 +41,8 @@ flutter build web --release --dart-define-from-file=config/staging.json   # or u
   `flutter run -d chrome --dart-define-from-file=config/dev.json`.
 - An Android phone connected by USB uses `dev.json` unchanged. First forward the phone's two ports
   to the computer: `adb reverse tcp:3000 tcp:3000` and `adb reverse tcp:9099 tcp:9099` (again
-  after every reconnection; `adb reverse --list` shows them). Nothing is opened on the network.
+  after every reconnection; `adb reverse --list` shows them). Nothing is opened on the network:
+  the API and the emulator listen on `127.0.0.1` only (the API's `LISTEN_ADDRESS`).
   The app uses the configured addresses exactly as written: FlutterFire would replace the Auth
   emulator's `127.0.0.1` with `10.0.2.2` on Android, which a phone cannot reach, so the app turns
   that off (`connectAuthEmulator`).

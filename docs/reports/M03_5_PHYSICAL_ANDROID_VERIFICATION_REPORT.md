@@ -12,9 +12,11 @@ security) is still required before any production use (M09/M10).
 - The `dev` build ran on a physical **Samsung Galaxy A34 (Android 16)** over USB, against the
   local API and Auth emulator. A parent, a therapist and a clinic admin each signed in, and their
   dashboards were observed on the phone (sections H–K).
-- **Two defects** showed up only on a phone, and both are fixed with regression tests:
+- **Defects fixed**, each with a regression test:
   - a phone could not sign in at all (D-1);
-  - Android's back button closed the app from another tab's first screen (D-2).
+  - Android's back button closed the app from another tab's first screen (D-2);
+  - the development API listened on every network interface, so other devices on the same
+    network could reach it (D-4).
 - **Browser gaps closed:** on PostgreSQL 17, all 12 browser-check flows passed and none was
   skipped. These include a real invitation, renewed consent and a deactivated account
   (section L).
@@ -32,7 +34,7 @@ Status words used below: **Verified** (observed or tested), **Partially verified
 |---|---|
 | Android toolchain on Windows (SDK 36, NDK 28.2, Java 25, Gradle 9.5) | Verified, no project change needed (D) |
 | Debug APK of the `dev` flavor: build, install, start | Verified (F) |
-| Phone ↔ API and Auth emulator over USB (`adb reverse`), nothing opened on the network | Verified after fixing D-1 (G) |
+| Phone ↔ API and Auth emulator over USB (`adb reverse`), nothing opened on the network | Verified after fixing D-1 and D-4 (G) |
 | Parent: home, two children, support, settings, privacy requests, optional second step, registration | Verified on the phone (H) |
 | Therapist: sign-in with a code, "Today", own patient only | Verified on the phone (I) |
 | Clinic admin: sign-in with a code, overview, chart and table, no child names | Verified on the phone (J) |
@@ -134,10 +136,10 @@ flutter run --flavor dev --dart-define-from-file=config/dev.json -d <device>
 |---|---|
 | `flutter pub get`, `flutter analyze` | OK; "No issues found!" |
 | First build | 5 min 42 s on this machine (of which Gradle 340 s, including the Platform 34 download). Later builds: Gradle about 47 s |
-| APK | `com.example.cimhans_care.dev` "CIMHANS Care Dev", version 0.1.0-dev (1), minSdk 24, targetSdk 36. Permissions: INTERNET and ACCESS_NETWORK_STATE, plus two that Firebase and AndroidX declare (READ_GSERVICES, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). Native code for arm64-v8a, armeabi-v7a and x86_64; 166 MB (a debug build) |
+| APK | `com.example.cimhans_care.dev` "CIMHANS Care Dev", version 0.1.0-dev (1), minSdk 24, targetSdk 36. Permissions: INTERNET and ACCESS_NETWORK_STATE, plus two that Firebase and AndroidX declare (READ_GSERVICES, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). Native code for arm64-v8a, armeabi-v7a and x86_64; 233 MB (a debug build for three ABIs) |
 | Install | "Success" (streamed install). `install -r` keeps the app's data and sign-in. `flutter run` installs and attaches (Impeller on Vulkan) |
 | Start | Debug build: 2–3.5 s to the first screen, 5.5 s on the first start after reinstalling |
-| Left installed | Yes: the development app, built from this branch, for the owner's own testing |
+| Left installed | Yes: the development app, built from this branch (the app's code as in its last commit), for the owner's own testing |
 | APK in Git | No: `build/` is ignored |
 
 A release build was not attempted, by design: release builds stop until the official logo files
@@ -150,8 +152,8 @@ exist (D1), and the release signing key does not exist yet (M10).
   `adb reverse tcp:9099 tcp:9099`; `adb reverse --list` shows both.
 - The app then uses `config/dev.json` unchanged: the API at `http://localhost:3000` and the
   emulator at `127.0.0.1:9099`.
-- Both services listen on `127.0.0.1` on the computer, so nothing is reachable from the network.
-  No address of the local network appears anywhere.
+- The Auth emulator listens on `127.0.0.1` only. The API did not until D-4 (below) was fixed;
+  now it does too. No address of the local network appears anywhere in the configuration.
 
 **Defect D-1 (fixed): a phone could not sign in at all.**
 - **What happened:**
@@ -168,6 +170,30 @@ exist (D1), and the release signing key does not exist yet (M10).
 - **Android emulator:** it keeps working with the same `adb reverse`, or with a `10.0.2.2`
   configuration of its own (`config/README.md`).
 - **Web:** this code path is not used on the web.
+
+**Defect D-4 (fixed): other devices on the network could reach the development API.**
+- **What happened:**
+  - Since M01-A, `app.listen(PORT)` has listened on every interface (`0.0.0.0:3000` and
+    `[::]:3000`).
+  - Whether other devices can connect depends on the computer's firewall. On the development
+    computer used here, they could.
+  - With the Auth emulator, the API accepts the emulator's unsigned tokens. A device on the same
+    network could therefore have acted as any seeded synthetic person.
+  - Only synthetic data was held. The request log does not record client addresses, so whether
+    any other device connected before the fix is not known.
+- **How it was found:** a check of the listening ports (`netstat`), after the phone and browser
+  checks in this report.
+- **Fix:** a new backend setting, `LISTEN_ADDRESS`. It defaults to `127.0.0.1` in `local` and
+  `test`, and stays `0.0.0.0` in `staging` and `production` (a container must listen on its own
+  interface). Only IP addresses are accepted.
+- **Tests:** `backend/src/core/config/env.spec.ts` covers the defaults for each environment,
+  explicit values, and refused values (refused without printing them). With the old default,
+  the test fails.
+- **After the fix:**
+  - the API listens on `127.0.0.1:3000` only;
+  - `localhost` works, while `::1` and network addresses get no answer;
+  - the browser flow `home` passed;
+  - the phone signed in and loaded the parent home through `adb reverse`.
 
 **Network rules, unchanged:**
 - Plain HTTP exists only in the `dev` flavor, and only to `localhost`, `127.0.0.1` and
@@ -326,6 +352,7 @@ message, with "Try again" working once the API is back, as in the network-loss t
 | D-1 | Phone sign-in | No sign-in possible on a physical phone: FlutterFire's `10.0.2.2` mapping | `automaticHostMapping: false` (`connectAuthEmulator`) | `auth_gateway_test.dart` (3; fail without the fix) | Verified |
 | D-2 | Phone back button | The app closed from another destination's first screen | `PopScope` in `RoleShell` | `app_router_test.dart` (4 fail without the fix) | Verified |
 | D-3 | Build | The Kotlin Gradle plugin's `android/.kotlin/` session data was not ignored | `android/.gitignore` | (none needed) | Verified |
+| D-4 | Port check | The development API listened on every interface; other devices on the network could reach it | `LISTEN_ADDRESS`, default `127.0.0.1` for `local` and `test` | `env.spec.ts` (fails with the old default) | Verified |
 | Docs | Set-up | `config/README.md` described only the Android emulator. Nothing mentioned Platform 34 | `config/README.md`, `docs/operations/android-device-testing.md`, `apps/cimhans_care/README.md` | Android network rule test | Verified |
 
 **Observations, not changed (decisions or later milestones):**
@@ -346,7 +373,7 @@ message, with "Try again" working once the API is back, as in the network-loss t
 | `flutter analyze` | No issues found |
 | `flutter test --concurrency=1` | **541 passed** (528 at M03; 13 new: 3 D-1, 4 D-2, 6 network rules), 0 failed. Golden images unchanged |
 | Mutation checks | D-1: 3 fail without the fix. D-2: 4 fail. Network rules: 4 fail with broken rules. All restored |
-| Backend | No file under `backend/` or `database/` changed in M03.5. Its tests run in CI on this branch (O) |
+| Backend | Changed only for D-4 (configuration and `main.ts`; `database/` unchanged). `format:check`, `lint` and `typecheck` clean; `env.spec.ts` 11 passed. Complete suite (`npm test`, PGlite, one worker): 30 files passed, 2 skipped (the emulator suites, which run in their own CI job); **262 passed** (261 at M03, plus 1), 14 skipped |
 | Browser check | Section L |
 
 Coverage thresholds, tests and golden images were not lowered, disabled or regenerated.
@@ -360,12 +387,19 @@ Coverage thresholds, tests and golden images were not lowered, disabled or regen
   - D-2;
   - the network rule test;
   - `.gitignore`;
-  - the documents.
+  - the documents;
+  - D-4.
 - **Before pushing,** every outgoing commit was scanned for credentials, tokens, private keys,
   `.env` files, signing keys, database dumps, device identifiers, personal contact details,
   real patient information, screenshots and machine-specific paths. Nothing was found.
-- **CI:** to be added when the run for these commits on GitHub has completed; until then this
-  report claims no CI result for M03.5.
+- **CI:** run 51411849366 for the first six commits (`a48260d`) passed all 7 jobs:
+  - Flutter, with its Android and iOS builds;
+  - the backend on PGlite and on PostgreSQL 17;
+  - real emulator tokens;
+  - the PostgreSQL 17 logging check.
+
+  The run for the later commits (D-4 and this report) is shown in the pull request; this report
+  claims no result for it.
 - **Merge order** (none merged in this assignment): #1 → #2 → #3 → #4 → #5 → #6 → #7, each
   after review. #7 contains only M03.5 changes on top of #6.
 
