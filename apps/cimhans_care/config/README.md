@@ -39,10 +39,16 @@ flutter build web --release --dart-define-from-file=config/staging.json   # or u
 - `dev` expects the backend on `http://localhost:3000` (`npm run start:dev` in `backend/`). Its
   CORS allow-list contains `http://localhost:8080`, the port that `web_dev_config.yaml` gives
   `flutter run -d chrome --dart-define-from-file=config/dev.json`.
-  The Android emulator reaches the computer at `10.0.2.2`: copy `dev.json` to an ignored
-  `dev.local.json` with `http://10.0.2.2:3000` for that (FlutterFire maps the Auth emulator's
-  `127.0.0.1` to `10.0.2.2` itself). Only the `dev` flavor may use plain HTTP, and only to
-  `localhost` and `10.0.2.2`.
+- An Android phone connected by USB uses `dev.json` unchanged. First forward the phone's two ports
+  to the computer: `adb reverse tcp:3000 tcp:3000` and `adb reverse tcp:9099 tcp:9099` (again
+  after every reconnection; `adb reverse --list` shows them). Nothing is opened on the network.
+  The app uses the configured addresses exactly as written: FlutterFire would replace the Auth
+  emulator's `127.0.0.1` with `10.0.2.2` on Android, which a phone cannot reach, so the app turns
+  that off (`connectAuthEmulator`).
+- The Android emulator can use the same `adb reverse` commands. Without them it reaches the
+  computer at `10.0.2.2`: copy `dev.json` to an ignored `dev.local.json` with
+  `http://10.0.2.2:3000` and `10.0.2.2:9099`. Only the `dev` flavor may use plain HTTP, and only
+  to `localhost`, `127.0.0.1` and `10.0.2.2`.
 - Android also has product flavors `dev`, `staging` and `prod` (different application ids, so
   the three can be installed side by side): add `--flavor <environment>` on Android. The app
   refuses to start when the flavor and `CIMHANS_ENV` name different environments.
