@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- dev flavor only. The local API runs on http://localhost:3000, which the Android emulator
-     reaches as 10.0.2.2 (apps/cimhans_care/config/README.md). Everything else needs HTTPS. -->
+<!-- dev flavor only. The local API runs on http://localhost:3000 and the Auth emulator on
+     127.0.0.1:9099. A phone on USB reaches both there through adb reverse; the Android emulator
+     the same way or at 10.0.2.2 (apps/cimhans_care/config/README.md). Everything else needs
+     HTTPS. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">
