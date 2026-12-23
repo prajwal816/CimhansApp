@@ -160,7 +160,8 @@ Future<void> pumpAuthScreen(
     location: screen.location,
     brightness: brightness,
     textScale: textScale,
-    overrides: authAndApiOverrides(auth, backend),
+    auth: auth,
+    api: backend,
     settle: screen.settles,
   );
 }

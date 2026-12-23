@@ -5,6 +5,7 @@ import 'package:cimhans_care/core/auth/auth_gateway.dart';
 import 'package:cimhans_care/core/routing/app_router.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/l10n/generated/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,9 @@ final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
 const String _me = '/api/v1/me';
 const String _requests = '/api/v1/me/privacy-requests';
 const String _privacy = 'privacy.submit_own';
+final String _reference = l10n.privacyRequestReference(
+  reference: '00000000-0000-4000-8000-0000000000e3',
+);
 
 const AuthAccount _verified = AuthAccount(
   uid: 'synthetic-uid',
@@ -114,6 +118,23 @@ void main() {
     );
     await app.go(location ?? '/$accountType/more/settings/privacy-requests');
     return app;
+  }
+
+  /// Stands in for the device clipboard: records what is copied, or refuses as a browser may.
+  List<Object?> clipboard(WidgetTester tester, {bool refuse = false}) {
+    final copied = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        if (refuse) throw PlatformException(code: 'copy_fail');
+        copied.add(call.arguments);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    return copied;
   }
 
   void history(List<Map<String, Object?>> items, {String? nextCursor}) =>
@@ -216,6 +237,59 @@ void main() {
         );
       },
     );
+
+    testWidgets('screen readers get each line of a request, as text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      history(<Map<String, Object?>>[samplePrivacyRequests.first]);
+      await start(tester);
+      // Each line on its own, the reference too: merged into the card, a selectable reference made
+      // the card a text field, which the web exposes without the reference in it.
+      for (final line in <String>[
+        l10n.privacyKindCorrection,
+        l10n.privacyStatusSubmitted,
+        l10n.privacyRequestSentAt(date: '22 Dec 2026, 4:30 PM'),
+        'Synthetic: the spelling of my name is wrong.',
+        _reference,
+      ]) {
+        expect(
+          tester.getSemantics(find.text(line)),
+          isSemantics(label: line, isTextField: false),
+          reason: line,
+        );
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('the reference can be copied, and the app says so', (
+      tester,
+    ) async {
+      final copied = clipboard(tester);
+      history(<Map<String, Object?>>[samplePrivacyRequests.first]);
+      final app = await start(tester);
+      await app.tap(
+        find.widgetWithText(TextButton, l10n.privacyRequestCopyReference),
+      );
+      expect(copied, <Object?>[
+        <String, Object?>{'text': '00000000-0000-4000-8000-0000000000e3'},
+      ]);
+      expect(find.text(l10n.privacyRequestReferenceCopied), findsOneWidget);
+    });
+
+    testWidgets('a copy the device refuses is not reported as done', (
+      tester,
+    ) async {
+      clipboard(tester, refuse: true);
+      history(<Map<String, Object?>>[samplePrivacyRequests.first]);
+      final app = await start(tester);
+      await app.tap(
+        find.widgetWithText(TextButton, l10n.privacyRequestCopyReference),
+      );
+      expect(find.text(l10n.privacyRequestReferenceNotCopied), findsOneWidget);
+      expect(find.text(l10n.privacyRequestReferenceCopied), findsNothing);
+      expect(find.text(_reference), findsOneWidget);
+    });
 
     testWidgets('kinds the form does not offer are still listed', (
       tester,
