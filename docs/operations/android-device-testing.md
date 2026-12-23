@@ -13,11 +13,13 @@ Android 16 (`docs/reports/M03_5_PHYSICAL_ANDROID_VERIFICATION_REPORT.md`).
 | API with the development database | `backend/` | `npm run start:dev` | `http://localhost:3000` |
 
 The phone needs both while the app is used: sign-in goes to the emulator, everything else to
-the API. Both listen on `127.0.0.1` only (the API's `LISTEN_ADDRESS` default for `local`), so no
-other device on the network can reach them. Keep it that way: the emulator's tokens are
-unsigned, and the phone does not need more than `adb reverse`. The emulator keeps accounts in memory only: when it stops, every sign-in it knows is
+the API. The emulator keeps accounts in memory only: when it stops, every sign-in it knows is
 gone (the database keeps its people). The phone must stay connected by USB, because the
 forwarded ports go through the cable.
+
+Both listen on `127.0.0.1` only (for the API, the `LISTEN_ADDRESS` default in `local`), so no
+other device on the network can reach them. Keep it that way: the emulator's tokens are
+unsigned, and the phone needs nothing more than `adb reverse`.
 
 `backend/.env` (from `.env.example`) must point the API at the emulator. If it has no Firebase
 lines, start the API with them in the environment instead (bash):
