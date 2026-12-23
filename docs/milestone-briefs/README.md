@@ -8,7 +8,8 @@ acceptance criteria in `../08-milestones.md`, and is followed by whoever builds 
 |---|---|---|
 | M01-B | [m01b-flutter-shell.md](m01b-flutter-shell.md) | Logo files (D1) before any release build; application id before M10 |
 | M02 | [m02-authentication.md](m02-authentication.md) | D3 sign-in provider; D9 draft consent texts (placeholders allowed outside production) |
-| M03–M10 | Written when each milestone starts | See the decision column of `../08-milestones.md` |
+| M03 | [m03-dashboards.md](m03-dashboards.md) | D15 clinic details, D12 support content and the staff idle-lock time (marked as unconfirmed until then) |
+| M04–M10 | Written when each milestone starts | See the decision column of `../08-milestones.md` |
 
 Rules for using a brief:
 

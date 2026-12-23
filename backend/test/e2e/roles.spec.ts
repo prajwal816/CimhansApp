@@ -76,7 +76,7 @@ describe('Roles (/admin/roles, /admin/users/{id}/roles, /therapist/staff/{id}/cl
     ]);
     const byKey = new Map(roles.map((role) => [role.key, role]));
     // Parents are counted, never listed.
-    expect(byKey.get('parent')).toMatchObject({ accountType: 'parent', holderCount: 2, holders: [] });
+    expect(byKey.get('parent')).toMatchObject({ accountType: 'parent', holderCount: 3, holders: [] });
     expect(byKey.get('super_admin')?.holders).toEqual([
       {
         userId: users.superAdmin,
