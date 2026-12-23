@@ -6,6 +6,7 @@ import 'package:cimhans_care/core/session/permissions.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/features/auth/welcome_page.dart';
 import 'package:cimhans_care/features/shells/role_shell.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -212,6 +213,78 @@ void main() {
       await tester.pumpAndSettle();
       expect(currentLocation(router), '/therapist/review');
       expect(find.byType(RoleShell), findsOneWidget);
+    });
+  });
+
+  group("Android's back button", () {
+    /// Records the app asking the system to close it (what the back button does on the
+    /// first screen).
+    List<String> recordSystemPops(WidgetTester tester) {
+      final pops = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.pop') {
+            pops.add(call.method);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return pops;
+    }
+
+    Future<void> pressBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    for (final type in AccountType.values) {
+      final spec = RoleShellSpec.of(type);
+      testWidgets(
+        '${type.name}: a page closes, then the destination returns to the first, '
+        'then the app closes',
+        (tester) async {
+          final pops = recordSystemPops(tester);
+          final settings = spec.more.firstWhere(
+            (destination) => destination.item == NavItem.settings,
+          );
+          final router = await pumpRouterApp(
+            tester,
+            session: SignedIn(accountType: type),
+            location: settings.path,
+          );
+
+          await pressBack(tester);
+          expect(currentLocation(router), spec.morePath);
+          await pressBack(tester);
+          expect(currentLocation(router), spec.homePath);
+          expect(pops, isEmpty);
+
+          await pressBack(tester);
+          expect(currentLocation(router), spec.homePath);
+          expect(pops, <String>['SystemNavigator.pop']);
+        },
+      );
+    }
+
+    testWidgets('a second destination returns to the first one', (
+      tester,
+    ) async {
+      final pops = recordSystemPops(tester);
+      final router = await pumpRouterApp(
+        tester,
+        session: const SignedIn(accountType: AccountType.therapist),
+        location: '/therapist/review',
+      );
+      await pressBack(tester);
+      expect(currentLocation(router), AppPaths.therapistHome);
+      expect(pops, isEmpty);
     });
   });
 }

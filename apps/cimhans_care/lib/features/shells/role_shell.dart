@@ -24,20 +24,32 @@ class RoleShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     final signedIn = session is SignedIn ? session : null;
-    return IdleLock(
-      minutes: signedIn?.idleLockMinutes,
-      child: AdaptiveShellScaffold(
-        spec: spec,
-        permissions: signedIn?.permissions ?? const <String>{},
-        currentPath: location,
-        selectedIndex: navigationShell.currentIndex,
-        // Choosing the current destination again returns to its first screen.
-        onSelectIndex: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
+    return PopScope(
+      // Android's back button: pages inside a destination close first (their own navigator);
+      // on the first screen of another destination it returns to the first destination, and
+      // only there does the app close (Android's fixed start destination). The web's browser
+      // history does not come through here.
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          navigationShell.goBranch(0);
+        }
+      },
+      child: IdleLock(
+        minutes: signedIn?.idleLockMinutes,
+        child: AdaptiveShellScaffold(
+          spec: spec,
+          permissions: signedIn?.permissions ?? const <String>{},
+          currentPath: location,
+          selectedIndex: navigationShell.currentIndex,
+          // Choosing the current destination again returns to its first screen.
+          onSelectIndex: (index) => navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          ),
+          onSelectPath: (path) => GoRouter.of(context).go(path),
+          body: navigationShell,
         ),
-        onSelectPath: (path) => GoRouter.of(context).go(path),
-        body: navigationShell,
       ),
     );
   }
