@@ -85,4 +85,4 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | 10 API client | done |
 | 11–14 App | done: shared parts, the three dashboards, Support, idle lock (web), tests (unit, widget, routing, accessibility, widths 320–1440 at 100 % and 200 % text, goldens); `06-ui-spec.md` "as built" notes |
 | 15 Web check, Android | web check done: flows `home`, `today`, `overview`, all earlier flows re-run (the privacy flow led to the screen reader fix of the request card and the support screen); Android not run: no Android SDK or connected phone on the development machine (`docs/reports/M03_INTEGRATION_AND_DASHBOARD_IMPLEMENTATION_REPORT.md`, section C) |
-| 16 Report, pull request | in progress: PostgreSQL logging review (`docs/operations/postgresql-logging.md`), decision status, final report, pull request and CI |
+| 16 Report, pull request | done: PostgreSQL logging review (`docs/operations/postgresql-logging.md`), decision status, final report (`docs/reports/M03_INTEGRATION_AND_DASHBOARD_IMPLEMENTATION_REPORT.md`, verdict M03 CONDITIONALLY COMPLETE), pull request #6 with CI passing |

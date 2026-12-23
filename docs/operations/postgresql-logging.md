@@ -51,8 +51,8 @@ Verified in the code on 2026-12-23. The tests named here run in CI.
   DETAIL is not part of the message (node-postgres keeps it in `error.detail`), so it is never
   logged. Request bodies, query strings and headers are not logged at all. `redact()` is a last
   line of defence: it does not recognise names or free text.
-- **Our own database errors carry ids and codes only.** Every `raise` in migrations 0001–0008 was
-  reviewed. The values they put into messages are ids, statuses, role and permission keys,
+- **Our own database errors carry ids and codes only.** Every `raise` in the migrations was
+  reviewed (0001–0008; 0009 and 0010 have none). The values they put into messages are ids, statuses, role and permission keys,
   service codes, account types, table names and operation names. None is a name, contact detail
   or clinical text. New migrations must keep to this.
 - **Connections name themselves:** `cimhans-care-api` (default), `-migrate`, `-seed`,

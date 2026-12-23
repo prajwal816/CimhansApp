@@ -9,7 +9,7 @@ documents are updated, and the work is committed. Screens that look right are no
 | M01-A Backend and database foundation | ✅ Done: verified locally on PGlite and in CI on PostgreSQL 17 (first run on GitHub: 51127988042, pre-M03 integration) |
 | M01-B Flutter shell and design system | 🟡 Implemented; web verified locally and in CI. Android (debug APKs of the three flavors) and iOS (debug, unsigned, no flavors) build in CI but have not run on a device (B1); release builds wait for the logo files (D1) |
 | M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check) and in CI (PostgreSQL 17, Auth emulator). Open: running on Android and iOS devices (as B1), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
-| M03 Dashboards | 🟡 Implemented on branch `m03-role-dashboards`; verified locally (backend on PGlite, Flutter tests, browser check). Open: Android and iOS devices, the clinic's confirmation of the support details (D12, D15); see the M03 section |
+| M03 Dashboards | 🟡 Conditionally complete on branch `m03-role-dashboards`: verified locally (backend on PGlite, Flutter tests, browser check) and in CI on PostgreSQL 17. Open: Android and iOS devices, the clinic's confirmation of the support details (D12, D15), review and merge; see the M03 section |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
 | M05 Appointments | ⏳ (D4, D5, D6) |
 | M06 Therapy tasks and clinical records | ⏳ (D13) |
@@ -198,6 +198,9 @@ table), the support screen, the staff idle lock, and the clinic clock. Deviation
 - Clinic details (D15) are the supplied development reference, marked "Not yet confirmed by
   CIMHANS"; the PIN code is left empty while the two published codes disagree. Urgent-help
   numbers and the messaging notice wait for the clinic's approval (D12).
+- Report: `docs/reports/M03_INTEGRATION_AND_DASHBOARD_IMPLEMENTATION_REPORT.md`, verdict
+  **M03 CONDITIONALLY COMPLETE**. Remaining: the device runs, the clinic's confirmation of the
+  support details, and review and merge of pull requests #1–#6.
 
 ## M04 · Clinic management ⏳
 
