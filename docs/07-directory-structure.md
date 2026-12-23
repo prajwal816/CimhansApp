@@ -18,7 +18,8 @@ milestone.
 │   ├── 00-plan-review.md … 08-milestones.md
 │   ├── milestone-briefs/          ✅ implementation checklists, written when a milestone starts
 │   ├── decisions/                 ✅ decision records too long for the log (02-architecture §12)
-│   └── reports/                   ✅ verification reports (M02.5)
+│   ├── operations/                ✅ operating and testing safely (PostgreSQL logging, Android phone)
+│   └── reports/                   ✅ verification reports (M02.5, M03, M03.5)
 │
 ├── contracts/
 │   ├── openapi.json               ✅ generated API contract (never edit by hand)

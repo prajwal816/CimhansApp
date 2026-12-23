@@ -32,13 +32,7 @@ Future<AuthGateway> createAuthGateway(AppConfig config) async {
     );
     final auth = FirebaseAuth.instanceFor(app: app);
     if (emulator != null) {
-      final separator = emulator.lastIndexOf(':');
-      await auth.useAuthEmulator(
-        emulator.substring(0, separator),
-        int.parse(emulator.substring(separator + 1)),
-      );
-      // The emulator accepts SMS codes without reCAPTCHA; nothing is loaded from Google.
-      await auth.setSettings(appVerificationDisabledForTesting: true);
+      await connectAuthEmulator(auth, emulator);
     }
     return FirebaseAuthGateway(auth);
   } on Object catch (error) {
@@ -51,6 +45,24 @@ Future<AuthGateway> createAuthGateway(AppConfig config) async {
     );
     return const UnavailableAuthGateway();
   }
+}
+
+/// Points [auth] at the Auth emulator at [hostPort] (`CIMHANS_AUTH_EMULATOR_HOST`), exactly that
+/// address. FlutterFire would replace `localhost` and `127.0.0.1` with `10.0.2.2` on Android: the
+/// address at which only the Android emulator reaches the computer. A phone on USB reaches the
+/// computer's Auth emulator at `127.0.0.1` through `adb reverse`, and with the replaced address
+/// sign-in failed as "no connection". The Android emulator can use `adb reverse` too, or a
+/// configuration that names `10.0.2.2` itself (`config/README.md`).
+@visibleForTesting
+Future<void> connectAuthEmulator(FirebaseAuth auth, String hostPort) async {
+  final separator = hostPort.lastIndexOf(':');
+  await auth.useAuthEmulator(
+    hostPort.substring(0, separator),
+    int.parse(hostPort.substring(separator + 1)),
+    automaticHostMapping: false,
+  );
+  // The emulator accepts SMS codes without reCAPTCHA; nothing is loaded from Google.
+  await auth.setSettings(appVerificationDisabledForTesting: true);
 }
 
 /// [AuthGateway] on Firebase Authentication. The Firebase SDK keeps the tokens (Keychain or

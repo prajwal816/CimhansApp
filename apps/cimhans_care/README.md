@@ -5,9 +5,11 @@ Rules for every change: [`AGENTS.md`](../../AGENTS.md). Status and acceptance cr
 [`docs/08-milestones.md`](../../docs/08-milestones.md) (M01-B).
 
 **Not production-ready.** Sign-in (M02) works in `dev` against the Firebase Auth emulator and is
-verified on the web only. `staging` and `prod` builds cannot sign in until CIMHANS has its
-Firebase projects (D3). After sign-in the server decides the shell; its pages are placeholders
-until M03. `dev` builds also have a design gallery and a diagnostics screen.
+verified on the web and on an Android phone (M03.5); iOS has not run on a device yet. `staging`
+and `prod` builds cannot sign in until CIMHANS has its Firebase projects (D3). After sign-in the
+server decides the shell; each shell opens on its dashboard (M03), and most other pages are
+placeholders for later milestones. `dev` builds also have a design gallery and a diagnostics
+screen.
 
 ## Requirements
 
@@ -15,17 +17,21 @@ until M03. `dev` builds also have a design gallery and a diagnostics screen.
   (ADR-013 in `docs/02-architecture.md`).
 - For sign-in in `dev`: the Firebase Auth emulator and the backend on `http://localhost:3000`
   (`config/README.md`). The diagnostics screen needs the backend too.
+- For Android: the Android SDK with Platform 36 (the Firebase plugins also need Platform 34; the
+  first build downloads it), Build-Tools 36.0.0 and NDK 28.2.13676358. Gradle runs on Java 17
+  (CI) or on Android Studio's bundled JDK 25 (verified on Windows).
 
 ## Run
 
 ```bash
 flutter pub get                                              # also generates the localisations
 flutter run -d chrome --dart-define-from-file=config/dev.json   # web, on http://localhost:8080
-flutter run --flavor dev --dart-define-from-file=config/dev.json # Android (emulator: config/README.md)
+flutter run --flavor dev --dart-define-from-file=config/dev.json # Android: phone or emulator, see below
 ```
 
 Every run and build gets one configuration file (`config/README.md`). Android builds also need
-the matching `--flavor`. iOS flavors are not set up yet (they need Xcode on macOS).
+the matching `--flavor`. A phone on USB first needs `adb reverse` for the API and the Auth
+emulator: `docs/operations/android-device-testing.md`. iOS flavors are not set up yet (they need Xcode on macOS).
 
 ## Test
 

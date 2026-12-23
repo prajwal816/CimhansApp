@@ -45,6 +45,20 @@ describe('loadConfig', () => {
     expect(configErrorOf({ ...base, RATE_LIMIT_AUTH_PER_IP: '20000' })).toContain('RATE_LIMIT_AUTH_PER_IP');
   });
 
+  it('listens on this computer only in local development and tests, on every interface when deployed', () => {
+    expect(loadConfig(base).LISTEN_ADDRESS).toBe('127.0.0.1');
+    expect(loadConfig({ ...base, APP_ENV: 'test' }).LISTEN_ADDRESS).toBe('127.0.0.1');
+    expect(loadConfig(deployed).LISTEN_ADDRESS).toBe('0.0.0.0');
+    expect(loadConfig({ ...deployed, APP_ENV: 'staging' }).LISTEN_ADDRESS).toBe('0.0.0.0');
+    expect(loadConfig({ ...base, LISTEN_ADDRESS: '::1' }).LISTEN_ADDRESS).toBe('::1');
+    expect(loadConfig({ ...deployed, LISTEN_ADDRESS: '::' }).LISTEN_ADDRESS).toBe('::');
+    for (const value of ['localhost', '192.168.1', 'every-interface', '127.0.0.1:3000']) {
+      const message = configErrorOf({ ...base, LISTEN_ADDRESS: value });
+      expect(message).toContain('LISTEN_ADDRESS');
+      expect(message).not.toContain(value);
+    }
+  });
+
   it('requires the environment name and the database URL', () => {
     const message = configErrorOf({});
     expect(message).toContain('APP_ENV');

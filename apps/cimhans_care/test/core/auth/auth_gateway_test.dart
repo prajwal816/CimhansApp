@@ -60,6 +60,26 @@ void main() {
     );
   });
 
+  group('connectAuthEmulator', () {
+    // FlutterFire replaces localhost and 127.0.0.1 with 10.0.2.2 on Android unless told not to.
+    // A phone on USB reaches the emulator only at the configured address (adb reverse); an
+    // Android emulator configured with 10.0.2.2 keeps that address too.
+    for (final (configured, host) in <(String, String)>[
+      ('127.0.0.1:9099', '127.0.0.1'),
+      ('localhost:9099', 'localhost'),
+      ('10.0.2.2:9099', '10.0.2.2'),
+    ]) {
+      test('uses $configured exactly as configured', () async {
+        final auth = _RecordingAuth();
+        await connectAuthEmulator(auth, configured);
+        expect(auth.calls, <String>[
+          'useAuthEmulator($host, 9099, automaticHostMapping: false)',
+          'setSettings(appVerificationDisabledForTesting: true)',
+        ]);
+      });
+    }
+  });
+
   group('UnavailableAuthGateway', () {
     const gateway = UnavailableAuthGateway();
     final unavailable = isA<AuthFailure>().having(
@@ -137,4 +157,34 @@ void main() {
       expect(FirebaseAuthGateway.reasonFor(code), reason, reason: code);
     });
   });
+}
+
+/// Records how the app points Firebase Auth at the emulator; no other member is used here.
+final class _RecordingAuth extends Fake implements FirebaseAuth {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<void> useAuthEmulator(
+    String host,
+    int port, {
+    bool automaticHostMapping = true,
+  }) async {
+    calls.add(
+      'useAuthEmulator($host, $port, automaticHostMapping: $automaticHostMapping)',
+    );
+  }
+
+  @override
+  Future<void> setSettings({
+    bool appVerificationDisabledForTesting = false,
+    String? userAccessGroup,
+    bool migrateCurrentUser = false,
+    String? phoneNumber,
+    String? smsCode,
+    bool? forceRecaptchaFlow,
+  }) async {
+    calls.add(
+      'setSettings(appVerificationDisabledForTesting: $appVerificationDisabledForTesting)',
+    );
+  }
 }

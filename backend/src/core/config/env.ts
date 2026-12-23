@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 import { z } from 'zod';
 
 /**
@@ -13,6 +15,16 @@ const envSchema = z
   .object({
     APP_ENV: z.enum(APP_ENVIRONMENTS),
     PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+    /**
+     * The address the API listens on. Default in local development and tests: 127.0.0.1, this
+     * computer only. The web app reaches it at localhost and a phone on USB through adb reverse;
+     * nothing else on the network can, which matters because the Auth emulator's tokens are
+     * unsigned. Default in staging and production: 0.0.0.0, every interface of the container.
+     */
+    LISTEN_ADDRESS: z
+      .string()
+      .refine((value) => isIP(value) !== 0, 'must be an IP address such as 127.0.0.1')
+      .optional(),
     DATABASE_URL: z
       .string()
       .regex(/^(postgres(ql)?:\/\/|pglite:)/, 'must start with postgres://, postgresql:// or pglite:'),
@@ -104,7 +116,13 @@ const envSchema = z
         message: 'API documentation is not served in production',
       });
     }
-  });
+  })
+  .transform((env) => ({
+    ...env,
+    LISTEN_ADDRESS:
+      env.LISTEN_ADDRESS ??
+      (env.APP_ENV === 'staging' || env.APP_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'),
+  }));
 
 export type AppConfig = Readonly<z.infer<typeof envSchema>>;
 

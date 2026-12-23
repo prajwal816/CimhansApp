@@ -7,9 +7,9 @@ documents are updated, and the work is committed. Screens that look right are no
 | Milestone | Status |
 |---|---|
 | M01-A Backend and database foundation | ✅ Done: verified locally on PGlite and in CI on PostgreSQL 17 (first run on GitHub: 51127988042, pre-M03 integration) |
-| M01-B Flutter shell and design system | 🟡 Implemented; web verified locally and in CI. Android (debug APKs of the three flavors) and iOS (debug, unsigned, no flavors) build in CI but have not run on a device (B1); release builds wait for the logo files (D1) |
-| M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check) and in CI (PostgreSQL 17, Auth emulator). Open: running on Android and iOS devices (as B1), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
-| M03 Dashboards | 🟡 Conditionally complete on branch `m03-role-dashboards`: verified locally (backend on PGlite, Flutter tests, browser check) and in CI on PostgreSQL 17. Open: Android and iOS devices, the clinic's confirmation of the support details (D12, D15), review and merge; see the M03 section |
+| M01-B Flutter shell and design system | 🟡 Implemented; web verified locally and in CI. Android: the three flavors build in CI and the `dev` build ran on an Android phone (M03.5). iOS (debug, unsigned, no flavors) builds in CI but has not run on a device (B1); release builds wait for the logo files (D1) |
+| M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check) and in CI (PostgreSQL 17, Auth emulator). Android: sign-in ran on a phone (M03.5). Open: iOS devices (as B1), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
+| M03 Dashboards | 🟡 Conditionally complete on branch `m03-role-dashboards`: verified locally (backend on PGlite, Flutter tests, browser check), in CI on PostgreSQL 17, and on an Android phone with the browser check in full on PostgreSQL 17 (M03.5, branch `m03-5-android-verification`). Open: an iOS device, the clinic's confirmation of the support details (D12, D15), review and merge; see the M03 section |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
 | M05 Appointments | ⏳ (D4, D5, D6) |
 | M06 Therapy tasks and clinical records | ⏳ (D13) |
@@ -72,11 +72,12 @@ and dark themes and components; the three role shells with adaptive navigation; 
 account-type guard; `dev`-only design gallery and diagnostics screen; English ARB strings; the
 generated API client `packages/cimhans_api`; Android product flavors; a web build that loads
 nothing from third-party servers; golden, accessibility and rule tests; the branding check; CI
-jobs. Not done yet: Android and iOS build in CI but have not run on a device (see B1).
+jobs. Not done yet: iOS builds in CI but has not run on a device (see B1). Android ran on a phone in
+M03.5.
 
 | # | Acceptance criterion | Verified by | Result |
 |---|---|---|---|
-| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. | Web: `flutter build web` with `config/dev.json` and with `config/staging.json` (local). Android: flavors in `android/app/build.gradle.kts`, CI job `flutter-android`. iOS: CI job `flutter-ios` (without flavors) | 🟡 web ✅; Android: the three flavors build in CI (debug APKs), not yet installed on a phone (no Android SDK on the development machine); iOS: builds in CI (debug, unsigned), flavors need Xcode on macOS |
+| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. | Web: `flutter build web` with `config/dev.json` and with `config/staging.json` (local). Android: flavors in `android/app/build.gradle.kts`, CI job `flutter-android`. iOS: CI job `flutter-ios` (without flavors) | 🟡 web ✅; Android ✅: the three flavors build in CI (debug APKs); the `dev` debug APK was built on Windows, installed and run on a Samsung Galaxy A34 with Android 16 (M03.5 report); iOS: builds in CI (debug, unsigned), flavors need Xcode on macOS |
 | B2 | Design tokens and light/dark themes exactly as `06-ui-spec.md` §3–4; no colour or font-size literals outside `lib/core/design_system/`. | `components_test.dart` (themes, type scale, fonts of every component style), `contrast_test.dart`, `source_rules_test.dart` | ✅ |
 | B3 | Three role shells with the navigation of `06-ui-spec.md` §5 and responsive layouts at 360, 768, 1024 and 1440 dp (golden tests, light and dark, text scale 1.0 and 2.0). | `shells_golden_test.dart` (48 images), `components_golden_test.dart` (8), `screens_golden_test.dart` (4), `adaptive_shell_scaffold_test.dart`, `accessibility_test.dart` (Flutter's tap-target, label and contrast guidelines) | ✅ goldens made on Windows; elsewhere they are rendered without pixel comparison |
 | B4 | Router: `/parent`, `/therapist`, `/admin` trees; a guard sends any route of another account type to the user's own home (unit-tested); no role switcher exists anywhere. Until M02 the session is "signed out" and the shells are reachable only in widget tests and a `dev`-only design gallery that is excluded from `staging` and `prod` builds. | `redirect_test.dart`, `app_router_test.dart`, `source_rules_test.dart`; the staging web build contains none of the developer-tool code and answers `/#/dev/gallery` with "not found" (checked in Edge) | ✅ |
@@ -135,7 +136,7 @@ against the emulator and the local API.
 | C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. | `rate-limit.spec.ts` | ✅ (per API instance, ADR-019) |
 | C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. | `bootstrap.spec.ts` (every guard checked by mutation), `test/emulator` | ✅ |
 | C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. | `test/database/audit.spec.ts` and the audit rows asserted in each endpoint's tests; `privacy-requests.spec.ts` for a denied patient | ✅ |
-| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` on the web build against the emulator and the API (M02.5: parent, staff, parents' optional second factor, a real invitation accepted, consent review, password reset, API unreachable, deactivated account; only the app, the API and the emulator contacted) | 🟡 web ✅; Android and iOS build in CI but have not run on a device (as B1) |
+| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` on the web build against the emulator and the API (M02.5: parent, staff, parents' optional second factor, a real invitation accepted, consent review, password reset, API unreachable, deactivated account; only the app, the API and the emulator contacted) | 🟡 web ✅; Android on a phone (M03.5): sign-in, registration with email verification, the second factor (a parent's optional one, staff sign-in with a code), sign out and sign out everywhere; invitation acceptance, renewed consent and password reset on the web only; iOS builds in CI but has not run on a device (as B1) |
 | C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. | `backend-auth-emulator` job; the same command passed locally (`infrastructure/local/firebase-emulator`: `npm run test:backend`) | ✅ (first GitHub run 51127988042) |
 
 - The browser check found two faults that the tests with the fake identity provider cannot see.
@@ -194,13 +195,31 @@ table), the support screen, the staff idle lock, and the clinic clock. Deviation
   widget tests had not: selectable text on the privacy request card and the support screen
   became a text field, which the web gives screen readers without its value, so the reference
   and the urgent-help numbers were not read. Fixed, with tests that fail on the old code.
-- Not run yet: Android and iOS devices (as B1). CI on the M03 branch (pull request #6) passes; the run numbers are in the M03 report.
+- Android: sign-in, the three dashboards and the support screen ran on a Samsung Galaxy A34
+  (Android 16) in M03.5. Two defects that only a phone shows are fixed there: a phone could not
+  sign in (the Auth emulator address) and the back button closed the app from another
+  destination. iOS: not run (no Mac). CI on the M03 branch (pull request #6) passes; the run
+  numbers are in the M03 report.
 - Clinic details (D15) are the supplied development reference, marked "Not yet confirmed by
   CIMHANS"; the PIN code is left empty while the two published codes disagree. Urgent-help
   numbers and the messaging notice wait for the clinic's approval (D12).
-- Report: `docs/reports/M03_INTEGRATION_AND_DASHBOARD_IMPLEMENTATION_REPORT.md`, verdict
-  **M03 CONDITIONALLY COMPLETE**. Remaining: the device runs, the clinic's confirmation of the
-  support details, and review and merge of pull requests #1–#6.
+- Reports: `docs/reports/M03_INTEGRATION_AND_DASHBOARD_IMPLEMENTATION_REPORT.md` and
+  `docs/reports/M03_5_PHYSICAL_ANDROID_VERIFICATION_REPORT.md`, verdict **M03 CONDITIONALLY
+  COMPLETE — REMAINING ITEMS DOCUMENTED**. Remaining: an iOS device run, the clinic's
+  confirmation of the support details and the idle time, and review and merge of pull requests
+  #1–#7.
+
+## M03.5 · Physical Android verification ✅ (checkpoint, no new milestone scope)
+
+The development build on a physical Android phone over USB (`adb reverse`; nothing opened on the
+network), against the local API and the Auth emulator: parent, therapist and clinic admin signed
+in and their dashboards observed. The browser check ran in full on PostgreSQL 17 (real
+invitation, renewed consent, deactivated account). Fixes with regression tests: sign-in on a
+phone, the back button, and the development API, which listened on every network interface
+and now listens on `127.0.0.1` by default (`LISTEN_ADDRESS`; staging and production unchanged).
+A rule test for the Android network rules. How to test on a phone:
+`docs/operations/android-device-testing.md`. Findings, evidence and the M04 entry criteria:
+`docs/reports/M03_5_PHYSICAL_ANDROID_VERIFICATION_REPORT.md`.
 
 ## M04 · Clinic management ⏳
 
