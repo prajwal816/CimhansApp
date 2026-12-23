@@ -7,8 +7,11 @@ It uses synthetic values only. Each value carries a marker (`synthetic-<profile>
 so the check can tell whether the value reached the log.
 
 It runs in CI as the job `postgres-logging`, against a throwaway `postgres:17-alpine` container
-that the job starts and the runner discards. It changes settings for its own sessions only, never
-the server's configuration.
+that the job starts and the runner discards. It changes settings for its own sessions only, with
+one exception: a session cannot turn connection logging on for itself (`-c log_connections=on` at
+session start is applied after the connection is logged), so the `connection` case turns it on
+for the whole server with `ALTER SYSTEM` for a moment and resets it. That is one more reason to
+use only a throwaway server.
 
 ## Running it yourself
 
@@ -41,7 +44,7 @@ If the server needs a moment to start, `run` keeps trying to connect for up to 3
 | `cast` | the error message itself (`invalid input syntax for type uuid: "…"`) | logged | **still logged**: no setting removes it; the API validates input before it reaches SQL |
 | `slow` | bind parameters of a statement logged for its duration | logged | not logged (`log_parameter_max_length = 0`, and `terse`) |
 | `password` | the statement itself, when `log_statement = ddl` logs `CREATE ROLE … PASSWORD '…'` | logged (the case turns on `ddl`) | **still logged** with `ddl`: hence `log_statement = none`, and passwords never set with SQL |
-| `connection` | the session's application name when `log_connections` is on | not logged (off) | logged (on): user, database, application name; no values |
+| `connection` | a new session's application name when `log_connections` is on (a server setting) | not logged (off) | logged (on): user, database, application name; no values |
 
 `verify` exits with 1 if any case differs from this table, or if the log does not contain the
 check's own errors (the wrong server's log).

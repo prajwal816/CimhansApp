@@ -9,8 +9,10 @@
 //   node check-logging.mjs verify --manifest run.json --log server.log
 //
 // Use a throwaway PostgreSQL 17 server whose log you can read (CI job postgres-logging starts
-// one), never a database with real data. The connection must be a superuser's: the settings are
-// changed for each session only, and the server's configuration is left alone.
+// one), never a database with real data. The connection must be a superuser's. Settings are
+// changed for each session only, except connection logging: a session cannot turn that on for
+// itself, so the connection case turns it on for the whole server for a moment (ALTER SYSTEM)
+// and resets it afterwards.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -43,7 +45,7 @@ const SETTINGS = [
 ];
 
 const PROFILES = {
-  defaults: { settings: {}, startup: undefined },
+  defaults: { settings: {}, server: {} },
   production: {
     settings: {
       log_error_verbosity: 'terse',
@@ -52,8 +54,9 @@ const PROFILES = {
       log_parameter_max_length_on_error: '0',
       log_statement: 'none',
     },
-    // Connection logging can only be chosen when a session starts.
-    startup: '-c log_connections=on -c log_disconnections=on',
+    // Server settings: "-c log_connections=on" at session start does not log that session's own
+    // connection, because the option is applied after the connection is logged (first CI run).
+    server: { log_connections: 'on', log_disconnections: 'on' },
   },
 };
 
@@ -122,12 +125,50 @@ const CASES = [
   },
   {
     name: 'connection',
-    what: 'session start (log_connections): the application name, no values',
+    what: 'new session while log_connections is on: user, database, application name; no values',
     expect: { defaults: false, production: true },
-    // The marker is this session's application name.
-    async run() {},
+    async run(client, marker, profile) {
+      const server = PROFILES[profile].server;
+      await setServer(client, server);
+      try {
+        // The marker is the new session's application name.
+        const session = await connect({ connectionString: options.url, application_name: marker });
+        await session.end();
+      } finally {
+        await setServer(client, Object.fromEntries(Object.keys(server).map((name) => [name, null])));
+      }
+    },
   },
 ];
+
+/**
+ * Changes server settings (null: back to the default) and waits until new sessions have them.
+ * ALTER SYSTEM takes no parameters; the names and values are this file's own constants.
+ */
+async function setServer(client, settings) {
+  const entries = Object.entries(settings);
+  if (entries.length === 0) return;
+  for (const [name, value] of entries) {
+    await client.query(value === null ? `alter system reset ${name}` : `alter system set ${name} = '${value}'`);
+  }
+  await client.query('select pg_reload_conf()');
+  for (let attempt = 1; ; attempt++) {
+    const probe = await connect({ connectionString: options.url, application_name: 'cimhans-logging-check' });
+    try {
+      const values = await Promise.all(
+        entries.map(async ([name]) => (await probe.query('select current_setting($1) as v', [name])).rows[0].v),
+      );
+      const reset = await Promise.all(
+        entries.map(async ([name]) => (await probe.query('select boot_val from pg_settings where name = $1', [name])).rows[0].boot_val),
+      );
+      if (entries.every(([, value], index) => values[index] === (value ?? reset[index]))) return;
+    } finally {
+      await probe.end();
+    }
+    if (attempt >= 50) throw new Error('the server did not take the new settings');
+    await new Promise((done) => setTimeout(done, 200));
+  }
+}
 
 async function expectError(statement, sqlState) {
   try {
@@ -159,14 +200,10 @@ async function run() {
   const runId = Date.now().toString(36);
   const markers = [];
   let serverDefaults;
-  for (const [profile, { settings, startup }] of Object.entries(PROFILES)) {
+  for (const [profile, { settings }] of Object.entries(PROFILES)) {
     for (const testCase of CASES) {
       const marker = `synthetic-${profile}-${testCase.name}-${runId}`;
-      const client = await connect({
-        connectionString: options.url,
-        application_name: testCase.name === 'connection' ? marker : 'cimhans-logging-check',
-        options: startup,
-      });
+      const client = await connect({ connectionString: options.url, application_name: 'cimhans-logging-check' });
       try {
         const version = await client.query("select current_setting('server_version_num')::int as v");
         if (version.rows[0].v < 170000 || version.rows[0].v >= 180000) {
@@ -185,7 +222,7 @@ async function run() {
         for (const [name, value] of Object.entries(settings)) {
           await client.query('select set_config($1, $2, false)', [name, value]);
         }
-        await testCase.run(client, marker);
+        await testCase.run(client, marker, profile);
       } finally {
         await client.end();
       }
@@ -204,11 +241,16 @@ function verify() {
   for (const [name, value] of Object.entries(serverDefaults)) console.log(`  ${name} = ${value}`);
   console.log('the "production" profile set:');
   for (const [name, value] of Object.entries(profiles.production.settings)) console.log(`  ${name} = ${value}`);
-  console.log(`  and at session start: ${profiles.production.startup}`);
+  const server = Object.entries(profiles.production.server).map(([name, value]) => `${name} = ${value}`);
+  console.log(`  and for the server, during the connection case only: ${server.join(', ')}`);
   // The check's own errors must be in the log, or it is not this server's log.
   if (!log.includes('logging_check_unique_email_key')) {
     throw new Error("the log does not hold the check's errors: is it this server's log?");
   }
+  // Evidence for the connection case (a throwaway server's synthetic names only).
+  const connections = log.split('\n').filter((line) => line.includes('connection authorized'));
+  console.log(`"connection authorized" lines in the log: ${connections.length}`);
+  for (const line of connections.slice(-3)) console.log(`  ${line.trim()}`);
   let differences = 0;
   for (const entry of markers) {
     const found = log.includes(entry.marker);
