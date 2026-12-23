@@ -5,11 +5,11 @@ Institute of Mental Health and Neurosciences, Hyderabad): parents, therapists an
 around each child's care. It will hold children's health information. Work accordingly.
 
 **Status: not production-ready.** Milestone M01-A (database and backend foundation) is done;
-M01-B (Flutter shell and design system) is implemented and verified for web only; M02
-(authentication) is implemented and verified locally, the app for web only; the M02.5 engineering
-verification checked it again, also on PostgreSQL 17; M03 (role dashboards) is conditionally
-complete: verified on the web and in CI, not yet on devices (`docs/reports/`); see
-`docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
+M01-B (Flutter shell and design system) and M02 (authentication) are implemented and verified
+locally, the app on the web and, since M03.5, on an Android phone (iOS not yet); the M02.5
+engineering verification checked them again, also on PostgreSQL 17; M03 (role dashboards) is
+conditionally complete: verified on the web, in CI and on an Android phone, not yet on iOS
+(`docs/reports/`); see `docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
 unless the milestone's acceptance criteria were verified and, for production, the M10 sign-offs
 exist.
 
