@@ -20,30 +20,35 @@ class MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final padding = CimhansSpacing.pagePadding(context);
-    return ListView(
-      padding: EdgeInsets.symmetric(vertical: padding.top),
-      children: <Widget>[
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: padding.left),
-          child: Semantics(
-            header: true,
-            child: Text(
-              l10n.navMore,
-              style: Theme.of(context).textTheme.headlineMedium,
+    // The list tiles' own Material: during a page transition the route paints a background
+    // between the page and the scaffold, which would otherwise hide their ink.
+    return Material(
+      type: MaterialType.transparency,
+      child: ListView(
+        padding: EdgeInsets.symmetric(vertical: padding.top),
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: padding.left),
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.navMore,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: CimhansSpacing.xs),
-        for (final destination in spec.more)
-          if (destination.visibleWith(permissions))
-            ListTile(
-              contentPadding: EdgeInsets.symmetric(horizontal: padding.left),
-              leading: Icon(destination.item.icon),
-              title: Text(destination.item.label(l10n)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => onOpen(destination.path),
-            ),
-      ],
+          const SizedBox(height: CimhansSpacing.xs),
+          for (final destination in spec.more)
+            if (destination.visibleWith(permissions))
+              ListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: padding.left),
+                leading: Icon(destination.item.icon),
+                title: Text(destination.item.label(l10n)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => onOpen(destination.path),
+              ),
+        ],
+      ),
     );
   }
 }

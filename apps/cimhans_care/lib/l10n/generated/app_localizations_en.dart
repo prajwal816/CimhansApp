@@ -775,6 +775,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get privacyRequestCopyReference => 'Copy reference';
+
+  @override
+  String get privacyRequestReferenceCopied => 'Reference copied';
+
+  @override
+  String get privacyRequestReferenceNotCopied =>
+      'The reference could not be copied. It is shown on the request.';
+
+  @override
   String get privacyKindAccess => 'A copy of my information';
 
   @override
@@ -872,4 +882,414 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyRequestBackToList => 'Back to privacy requests';
+
+  @override
+  String get actionRefresh => 'Refresh';
+
+  @override
+  String dashboardGreeting({required String name}) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get dashboardGreetingNoName => 'Hello';
+
+  @override
+  String dashboardTimeRange({required String start, required String end}) {
+    return '$start – $end';
+  }
+
+  @override
+  String dashboardDayTimeRange({
+    required String day,
+    required String start,
+    required String end,
+  }) {
+    return '$day, $start – $end';
+  }
+
+  @override
+  String dashboardDateRange({required String start, required String end}) {
+    return '$start – $end';
+  }
+
+  @override
+  String get dashboardNotConfirmed => 'Not yet confirmed by CIMHANS';
+
+  @override
+  String get appointmentStatusPending => 'Waiting for the clinic to confirm';
+
+  @override
+  String get appointmentStatusConfirmed => 'Confirmed';
+
+  @override
+  String get appointmentStatusCheckedIn => 'Checked in';
+
+  @override
+  String get appointmentStatusInProgress => 'In progress';
+
+  @override
+  String get appointmentStatusCompleted => 'Completed';
+
+  @override
+  String get appointmentStatusRescheduled => 'Rescheduled';
+
+  @override
+  String get appointmentStatusCancelled => 'Cancelled';
+
+  @override
+  String get appointmentStatusNoShow => 'Did not attend';
+
+  @override
+  String get consultationModeInPerson => 'In person';
+
+  @override
+  String get consultationModeOnline => 'Online';
+
+  @override
+  String get announcementsHeading => 'Clinic announcements';
+
+  @override
+  String get announcementsNone => 'Announcements from the clinic appear here.';
+
+  @override
+  String announcementPublished({required String date}) {
+    return 'Published $date';
+  }
+
+  @override
+  String get announcementsUnavailable => 'Announcements could not be loaded.';
+
+  @override
+  String get parentChildChoice => 'Showing';
+
+  @override
+  String parentChildPending({required String name}) {
+    return '$name: the clinic has not verified your relationship yet. Their details appear here once it has.';
+  }
+
+  @override
+  String get parentNoVerifiedChild =>
+      'Your child\'s details appear here once the clinic has linked them to your account and verified your relationship.';
+
+  @override
+  String get parentNextAppointmentHeading => 'Next appointment';
+
+  @override
+  String get parentNextAppointmentNone => 'No appointment is booked.';
+
+  @override
+  String parentAppointmentWith({
+    required String service,
+    required String therapist,
+  }) {
+    return '$service with $therapist';
+  }
+
+  @override
+  String get parentDueTodayHeading => 'Due today';
+
+  @override
+  String get parentDueTodayNone => 'Nothing is due today.';
+
+  @override
+  String parentDueAt({required String time}) {
+    return 'Due $time';
+  }
+
+  @override
+  String get parentActivitiesHeading => 'Activities this week';
+
+  @override
+  String parentActivitiesToDo({required int count}) {
+    return '$count to do';
+  }
+
+  @override
+  String parentActivitiesWaiting({required int count}) {
+    return '$count waiting for feedback';
+  }
+
+  @override
+  String parentActivitiesDone({required int count}) {
+    return '$count done';
+  }
+
+  @override
+  String get parentFeedbackHeading => 'Recent feedback';
+
+  @override
+  String get parentFeedbackNone =>
+      'Feedback from the care team on your activities appears here.';
+
+  @override
+  String parentFeedbackByline({
+    required String kind,
+    required String author,
+    required String date,
+  }) {
+    return '$kind · $author · $date';
+  }
+
+  @override
+  String get feedbackKindAcknowledgement => 'Acknowledged';
+
+  @override
+  String get feedbackKindRevisionRequest => 'Asked for changes';
+
+  @override
+  String get feedbackKindClarificationRequest => 'Asked a question';
+
+  @override
+  String get feedbackKindComment => 'Comment';
+
+  @override
+  String get parentCareTeamHeading => 'Care team';
+
+  @override
+  String get parentCareTeamNone =>
+      'The clinic assigns your child\'s care team.';
+
+  @override
+  String parentCareTeamRole({
+    required String designation,
+    required String service,
+  }) {
+    return '$designation, $service';
+  }
+
+  @override
+  String get parentUrgentHelp => 'Need urgent help?';
+
+  @override
+  String get therapistAccessPending =>
+      'Your clinical access is waiting for approval. Patient information appears here once it is approved.';
+
+  @override
+  String get therapistAccessRevoked =>
+      'Your clinical access is not active, so patient information is not shown. Please speak to the clinic administration.';
+
+  @override
+  String get therapistAssignedPatients => 'Assigned patients';
+
+  @override
+  String get therapistActiveTasks => 'Active home activities';
+
+  @override
+  String get therapistAwaitingReview => 'Waiting for your review';
+
+  @override
+  String get therapistScheduleHeading => 'Today\'s appointments';
+
+  @override
+  String get therapistScheduleNone => 'No appointments today.';
+
+  @override
+  String get therapistUpcomingHeading => 'Next seven days';
+
+  @override
+  String get therapistUpcomingNone => 'No appointments in the next seven days.';
+
+  @override
+  String get therapistReviewNone =>
+      'No submissions are waiting for your review.';
+
+  @override
+  String get therapistRecentHeading => 'Recent submissions';
+
+  @override
+  String get therapistRecentNone => 'Submissions from families appear here.';
+
+  @override
+  String therapistSubmittedBy({required String patient, required String date}) {
+    return '$patient · sent $date';
+  }
+
+  @override
+  String get therapistPatientsNone => 'No patients are assigned to you yet.';
+
+  @override
+  String therapistPatientNumber({required String number}) {
+    return 'Patient number $number';
+  }
+
+  @override
+  String therapistPatientsShown({required int shown, required int total}) {
+    return '$shown of $total shown';
+  }
+
+  @override
+  String get adminOverviewTitle => 'Clinic overview';
+
+  @override
+  String get adminNothingToShow =>
+      'Nothing on this overview applies to your role.';
+
+  @override
+  String get adminPatientsHeading => 'Patients';
+
+  @override
+  String get adminPatientsRegistered => 'Registered';
+
+  @override
+  String get adminPatientsActive => 'Active';
+
+  @override
+  String get adminPatientsProspective => 'Prospective';
+
+  @override
+  String get adminEmployeesHeading => 'Employees';
+
+  @override
+  String get adminEmployeesActive => 'Active';
+
+  @override
+  String get adminEmployeesOnLeave => 'On leave';
+
+  @override
+  String get adminTherapistsWithAccess => 'Therapists with clinical access';
+
+  @override
+  String get adminAppointmentsHeading => 'Appointments';
+
+  @override
+  String get adminAppointmentsToday => 'Today';
+
+  @override
+  String get adminAppointmentsWeek => 'This week';
+
+  @override
+  String adminTodayBreakdown({
+    required int completed,
+    required int noShow,
+    required int cancelled,
+  }) {
+    return 'Today: $completed completed · $noShow did not attend · $cancelled cancelled';
+  }
+
+  @override
+  String get adminTherapyHeading => 'Home activities';
+
+  @override
+  String get adminTherapyActive => 'Active';
+
+  @override
+  String get adminTherapyAwaitingReview => 'Waiting for review';
+
+  @override
+  String get adminTherapyOverdue => 'Past due';
+
+  @override
+  String get adminQueuesHeading => 'Needs attention';
+
+  @override
+  String get queueBookingRequests => 'Booking requests';
+
+  @override
+  String get queueGuardianVerifications => 'Guardian verifications';
+
+  @override
+  String get queueEscalations => 'Escalations';
+
+  @override
+  String get queuePrivacyRequests => 'Privacy requests';
+
+  @override
+  String get queueInvitations => 'Open staff invitations';
+
+  @override
+  String get chartWeekTitle => 'This week, Monday to Sunday';
+
+  @override
+  String get chartConfirmed => 'Confirmed';
+
+  @override
+  String get chartCancelled => 'Cancelled';
+
+  @override
+  String get chartDay => 'Day';
+
+  @override
+  String get chartShowTable => 'Show as table';
+
+  @override
+  String get chartShowChart => 'Show as chart';
+
+  @override
+  String chartDaySummary({
+    required String day,
+    required int confirmed,
+    required int cancelled,
+  }) {
+    return '$day: $confirmed confirmed, $cancelled cancelled';
+  }
+
+  @override
+  String get chartNoAppointments => 'No appointments this week yet.';
+
+  @override
+  String get supportUrgentHeading => 'Urgent help';
+
+  @override
+  String get supportUrgentNone =>
+      'Urgent-help numbers have not been set up yet.';
+
+  @override
+  String get supportClinicHeading => 'Clinic';
+
+  @override
+  String get supportAddress => 'Address';
+
+  @override
+  String get supportPhone => 'Phone';
+
+  @override
+  String get supportEmail => 'Email';
+
+  @override
+  String get supportWebsite => 'Website';
+
+  @override
+  String get supportHours => 'Opening hours';
+
+  @override
+  String get supportClosed => 'Closed';
+
+  @override
+  String get supportTimezone => 'Times are India Standard Time.';
+
+  @override
+  String get supportConsultations => 'Appointments';
+
+  @override
+  String get supportLanguages => 'Languages';
+
+  @override
+  String get supportNoBranch =>
+      'The clinic\'s contact details are not available yet.';
+
+  @override
+  String get supportUnavailable =>
+      'This app is not monitored for emergencies. The clinic\'s contact details and urgent-help numbers could not be loaded.';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageTelugu => 'Telugu';
+
+  @override
+  String get languageHindi => 'Hindi';
+
+  @override
+  String signInIdleEnded({required int minutes}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other:
+          'You were signed out after $minutes minutes without activity. Please sign in again.',
+      one: 'You were signed out after 1 minute without activity. Please sign in again.',
+    );
+    return '$_temp0';
+  }
 }

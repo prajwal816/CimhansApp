@@ -29,6 +29,9 @@ abstract final class AppPaths {
   static const String parentSettings = '/parent/more/settings';
   static const String parentSecondFactor = '$parentSettings/second-factor';
 
+  /// The parents' support screen: clinic contact details and urgent-help numbers (PAR-14).
+  static const String parentSupport = '/parent/more/support';
+
   /// Settings in each account type's shell, and the privacy requests in it (AUTH-13).
   static String settingsOf(AccountType type) => '${homeOf(type)}/more/settings';
 

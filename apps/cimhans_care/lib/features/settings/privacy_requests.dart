@@ -9,6 +9,7 @@ import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/core/time/clinic_time.dart';
 import 'package:cimhans_care/features/auth/auth_widgets.dart';
 import 'package:cimhans_care/l10n/generated/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -394,57 +395,93 @@ class PrivacyRequestCard extends StatelessWidget {
     final details = request.details;
     final closedAt = request.closedAt;
     return CimhansCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Wrap(
-            spacing: CimhansSpacing.sm,
-            runSpacing: CimhansSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              Text(
-                privacyRequestKindLabel(l10n, request.kind),
-                style: textTheme.titleMedium,
-              ),
-              StatusChip(
-                label: privacyRequestStatusLabel(l10n, request.status),
-                tone: _statusTone(request.status),
-              ),
-            ],
-          ),
-          const SizedBox(height: CimhansSpacing.xs),
-          Text(
-            l10n.privacyRequestSentAt(
-              date: ClinicTime.dateTime(request.createdAt, locale),
+      // Each line is read on its own, in the order shown. Merged into the card, the lines took on
+      // the text field of a selectable reference, which the web exposes without its value.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Wrap(
+              spacing: CimhansSpacing.sm,
+              runSpacing: CimhansSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(
+                  privacyRequestKindLabel(l10n, request.kind),
+                  style: textTheme.titleMedium,
+                ),
+                StatusChip(
+                  label: privacyRequestStatusLabel(l10n, request.status),
+                  tone: _statusTone(request.status),
+                ),
+              ],
             ),
-            style: secondary,
-          ),
-          if (closedAt != null)
+            const SizedBox(height: CimhansSpacing.xs),
             Text(
-              l10n.privacyRequestClosedAt(
-                date: ClinicTime.dateTime(closedAt, locale),
+              l10n.privacyRequestSentAt(
+                date: ClinicTime.dateTime(request.createdAt, locale),
               ),
               style: secondary,
             ),
-          if (details != null && details.isNotEmpty) ...<Widget>[
+            if (closedAt != null)
+              Text(
+                l10n.privacyRequestClosedAt(
+                  date: ClinicTime.dateTime(closedAt, locale),
+                ),
+                style: secondary,
+              ),
+            if (details != null && details.isNotEmpty) ...<Widget>[
+              const SizedBox(height: CimhansSpacing.xs),
+              Text(
+                details,
+                style: textTheme.bodyMedium,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
             const SizedBox(height: CimhansSpacing.xs),
             Text(
-              details,
-              style: textTheme.bodyMedium,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+              l10n.privacyRequestReference(reference: request.id),
+              style: textTheme.labelMedium?.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _copyReference(context),
+                icon: const Icon(Icons.copy_outlined),
+                label: Text(l10n.privacyRequestCopyReference),
+              ),
             ),
           ],
-          const SizedBox(height: CimhansSpacing.xs),
-          SelectableText(
-            l10n.privacyRequestReference(reference: request.id),
-            style: textTheme.labelMedium?.copyWith(
-              color: palette.textSecondary,
-            ),
-          ),
-        ],
+        ),
       ),
     );
+  }
+
+  /// Puts the reference on the clipboard, to quote to the clinic, and says whether that worked.
+  Future<void> _copyReference(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    var copied = true;
+    try {
+      await Clipboard.setData(ClipboardData(text: request.id));
+    } on PlatformException {
+      copied = false;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            copied
+                ? l10n.privacyRequestReferenceCopied
+                : l10n.privacyRequestReferenceNotCopied,
+          ),
+        ),
+      );
   }
 }
 

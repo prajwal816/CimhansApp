@@ -29,11 +29,15 @@ final class SessionLoading extends Session {
 
 /// Nobody is signed in.
 final class SignedOut extends Session {
-  const SignedOut({this.ended = false});
+  const SignedOut({this.ended = false, this.idleMinutes});
 
   /// The sign-in ended without the person signing out on this device, for example after
   /// "sign out of all devices" elsewhere.
   final bool ended;
+
+  /// Set when a staff web session was signed out after this many minutes without activity
+  /// (AUTH-11); [ended] is then true as well.
+  final int? idleMinutes;
 }
 
 /// Signed in with an email address that is not verified yet (AUTH-02).
@@ -87,6 +91,7 @@ final class SignedIn extends Session {
     this.permissions = const <String>{},
     this.fullName = '',
     this.email = '',
+    this.idleLockMinutes,
   });
 
   final AccountType accountType;
@@ -97,6 +102,10 @@ final class SignedIn extends Session {
 
   final String fullName;
   final String email;
+
+  /// Staff web sessions sign out after this many minutes without activity (AUTH-11; the
+  /// setting `security.staff_idle_lock_minutes`). Null for parents.
+  final int? idleLockMinutes;
 
   bool can(String permission) => permissions.contains(permission);
 }
@@ -138,6 +147,7 @@ Session sessionFor(api.MeDto me) {
     },
     fullName: me.fullName,
     email: me.email,
+    idleLockMinutes: me.idleLockMinutes,
   );
 }
 
@@ -203,7 +213,14 @@ class SessionController extends Notifier<Session> {
     state = sessionFor(me);
   }
 
-  Future<void> signOut() async {
+  Future<void> signOut() => _signOutTo(const SignedOut());
+
+  /// The idle lock (AUTH-11): signs out after [minutes] without activity, and the sign-in
+  /// screen says why.
+  Future<void> signOutAfterIdle(int minutes) =>
+      _signOutTo(SignedOut(ended: true, idleMinutes: minutes));
+
+  Future<void> _signOutTo(SignedOut signedOut) async {
     ref.read(pendingInvitationProvider.notifier).clear();
     try {
       await _auth.signOut();
@@ -212,7 +229,7 @@ class SessionController extends Notifier<Session> {
     }
     _lookup++;
     _account = null;
-    state = const SignedOut();
+    state = signedOut;
   }
 
   /// "Sign out of all devices" (AUTH-07): the API rejects every earlier sign-in, then this

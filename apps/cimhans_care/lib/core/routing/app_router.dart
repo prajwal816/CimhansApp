@@ -14,6 +14,9 @@ import 'package:cimhans_care/features/auth/sign_in_page.dart';
 import 'package:cimhans_care/features/auth/sign_up_page.dart';
 import 'package:cimhans_care/features/auth/verify_email_page.dart';
 import 'package:cimhans_care/features/auth/welcome_page.dart';
+import 'package:cimhans_care/features/dashboards/admin_overview_page.dart';
+import 'package:cimhans_care/features/dashboards/parent_home_page.dart';
+import 'package:cimhans_care/features/dashboards/therapist_today_page.dart';
 import 'package:cimhans_care/features/dev/dev_routes.dart';
 import 'package:cimhans_care/features/settings/privacy_requests.dart';
 import 'package:cimhans_care/features/settings/second_factor_settings.dart';
@@ -22,6 +25,7 @@ import 'package:cimhans_care/features/shared/not_found_page.dart';
 import 'package:cimhans_care/features/shells/more_page.dart';
 import 'package:cimhans_care/features/shells/placeholder_page.dart';
 import 'package:cimhans_care/features/shells/role_shell.dart';
+import 'package:cimhans_care/features/support/support_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -132,8 +136,7 @@ StatefulShellRoute _shellRoute(
         routes: <RouteBase>[
           GoRoute(
             path: destination.path,
-            builder: (context, state) =>
-                PlaceholderPage(item: destination.item),
+            builder: (context, state) => _primaryPage(destination.item),
           ),
         ],
       ),
@@ -149,10 +152,11 @@ StatefulShellRoute _shellRoute(
                 // Sections that need a permission the user lacks lead back to "More".
                 redirect: (context, state) =>
                     destination.visibleTo(session()) ? null : spec.morePath,
-                builder: (context, state) =>
-                    destination.item == NavItem.settings
-                    ? const SettingsPage()
-                    : PlaceholderPage(item: destination.item),
+                builder: (context, state) => switch (destination.item) {
+                  NavItem.settings => const SettingsPage(),
+                  NavItem.support => const SupportPage(),
+                  _ => PlaceholderPage(item: destination.item),
+                },
                 routes: <RouteBase>[
                   if (destination.item == NavItem.settings)
                     ..._settingsRoutes(spec, session),
@@ -164,6 +168,15 @@ StatefulShellRoute _shellRoute(
     ),
   ],
 );
+
+/// The first screen of each shell (M03), or the stand-in for a destination a later milestone
+/// builds.
+Widget _primaryPage(NavItem item) => switch (item) {
+  NavItem.home => const ParentHomePage(),
+  NavItem.today => const TherapistTodayPage(),
+  NavItem.overview => const AdminOverviewPage(),
+  _ => PlaceholderPage(item: item),
+};
 
 /// Pages inside Settings.
 List<RouteBase> _settingsRoutes(

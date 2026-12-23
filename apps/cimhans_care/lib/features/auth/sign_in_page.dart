@@ -138,8 +138,12 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       onBack: _back,
       children: challenge == null
           ? <Widget>[
-              if (session is SignedOut && session.ended)
-                FormNotice.info(l10n.signInEnded),
+              if (session case SignedOut(ended: true, :final idleMinutes))
+                FormNotice.info(
+                  idleMinutes == null
+                      ? l10n.signInEnded
+                      : l10n.signInIdleEnded(minutes: idleMinutes),
+                ),
               if (_failure != null) FormNotice.error(_failure!),
               AutofillGroup(
                 child: Column(
