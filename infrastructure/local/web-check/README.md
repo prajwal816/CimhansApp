@@ -26,6 +26,9 @@ labelled.
 | `offline` | Sample Parent One signs in; with the API unreachable the reopened app says so; "Try again" works once the API is back |
 | `account` | * A parent account the clinic deactivated signs in: the account screen says the account is not active; signing out works |
 | `privacy` | A new parent opens Settings → Privacy requests (AUTH-13): the empty list and the NOT LEGAL TEXT notice; sending without a kind (message); asking to delete the account opens a confirmation, cancelled; a correction with details is sent and confirmed; the API holds exactly that one request; the list shows it with its reference |
+| `home` | Sample Parent Three (M03): the greeting; one child, then the other, without the first one's activity or care team staying on screen; "Need urgent help?" → Support (the notice, the urgent-help numbers marked not confirmed, the clinic's details and hours); three hours "later" still signed in (parents have no idle lock); open the app again; sign out; Sample Parent One then sees their own child and nothing of the other family |
+| `today` | Sample Speech Therapist (sets up the second factor): the counts and their own patient, none of another therapist's; the idle lock (AUTH-11): a click on the accessibility tree, as a screen reader sends it, counts as activity; 31 minutes "later" without input the sign-in screen says why the session ended |
+| `overview` | Sample Clinic Admin (sets up the second factor): every section of the overview, the weekly chart and "Show as table", no child's name anywhere; open the app again |
 
 \* Needs `WEB_CHECK_DATABASE_URL` (below); without it these parts are skipped and reported as
 skipped, never as passed. `consent` runs without it only while Sample Parent Two has not yet
@@ -33,6 +36,12 @@ accepted the documents (a fresh development database).
 
 Opening the app again matters: a browser that kept a sign-in restores it while Firebase starts,
 before the app could point Firebase at the emulator. Each flow starts with a new browser profile.
+
+The dashboard flows make the window 412 × 3200 pixels: Flutter puts only what is on screen into
+the accessibility tree, and a "not shown" check must cover the whole page. Their idle-lock steps
+set the page's own clock (`Date.now`) ahead instead of waiting half an hour; reloading the page
+undoes it. When a step times out, the flow's folder also gets `timeout-semantics.txt`, the
+accessibility tree's labels at that moment.
 
 ## Run
 
@@ -77,9 +86,10 @@ flows and parts are listed in the last line.
 ## What it changes
 
 - Emulator accounts (in memory, gone when the emulator stops). The seeded accounts it signs in
-  with (Sample Speech Therapist, Sample Super Admin, Sample Parent One and Two) get a fresh
-  emulator sign-in with the dev seed's uid on every run; the super admin also gets a text-message
-  factor, as creating invitations requires.
+  with (Sample Speech Therapist, Sample Super Admin, Sample Clinic Admin, Sample Parent One, Two
+  and Three) get a fresh emulator sign-in with the dev seed's uid on every run; the super admin
+  also gets a text-message factor, as creating invitations requires, and the staff flows set one
+  up in the app.
 - The local development database, per run: one more synthetic parent ("Sample Web Check
   Parent"). With `WEB_CHECK_DATABASE_URL` also: a synthetic employee "Sample Web Check Invitee
   <run>" with its invitation and therapist account; "withdrawn" consent records that make the
