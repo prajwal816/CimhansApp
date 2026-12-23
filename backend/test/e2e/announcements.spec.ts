@@ -15,7 +15,9 @@ describe('Announcements (GET /announcements)', () => {
   let api: Api;
 
   const titles = async (subject: string, query = '') =>
-    ((await api.get(`/announcements${query}`, api.token(subject))).body as Page).items.map((item) => item.title);
+    ((await api.get(`/announcements${query}`, api.token(subject))).body as Page).items.map(
+      (item) => item.title,
+    );
 
   let published = 0;
 
@@ -47,7 +49,9 @@ describe('Announcements (GET /announcements)', () => {
     t = await createTestDatabase({ seeds: ['reference', 'dev'] });
     testApp = await createTestApp(t.db);
     api = new Api(testApp);
-    await t.db.exec(`insert into clinic_branches (code, name) values ('sample-other', 'Sample Other Branch')`);
+    await t.db.exec(
+      `insert into clinic_branches (code, name) values ('sample-other', 'Sample Other Branch')`,
+    );
   });
   afterAll(async () => {
     await testApp?.close();
@@ -128,9 +132,20 @@ describe('Announcements (GET /announcements)', () => {
     const second = (
       await api.get(`/announcements?limit=2&cursor=${first.nextCursor}`, api.token(subjects.parentOne))
     ).body as Page;
-    expect(second).toEqual({ items: [expect.objectContaining({ title: 'Sample announcement' })], nextCursor: null });
-    expectProblem(await api.get('/announcements?cursor=sample', api.token(subjects.parentOne)), 400, 'bad_request');
-    expectProblem(await api.get('/announcements?limit=0', api.token(subjects.parentOne)), 422, 'validation_failed');
+    expect(second).toEqual({
+      items: [expect.objectContaining({ title: 'Sample announcement' })],
+      nextCursor: null,
+    });
+    expectProblem(
+      await api.get('/announcements?cursor=sample', api.token(subjects.parentOne)),
+      400,
+      'bad_request',
+    );
+    expectProblem(
+      await api.get('/announcements?limit=0', api.token(subjects.parentOne)),
+      422,
+      'validation_failed',
+    );
   });
 
   it('needs a signed-in account that has accepted the current documents', async () => {

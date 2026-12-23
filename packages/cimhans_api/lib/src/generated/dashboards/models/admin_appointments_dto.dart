@@ -13,7 +13,7 @@ class AdminAppointmentsDto {
     /// Requests waiting for confirmation, hold not lapsed
     required this.pendingRequests,
 
-    /// Monday to Saturday of this week, for the chart
+    /// Every day of this week, Monday to Sunday, for the chart
     required this.week,
     this.additionalProperties = const {},
   });
@@ -39,7 +39,7 @@ class AdminAppointmentsDto {
   /// Requests waiting for confirmation, hold not lapsed
   final int pendingRequests;
 
-  /// Monday to Saturday of this week, for the chart
+  /// Every day of this week, Monday to Sunday, for the chart
   final List<AppointmentDayDto> week;
 
   static const _knownKeys = <String>{"today", "thisWeek", "pendingRequests", "week"};

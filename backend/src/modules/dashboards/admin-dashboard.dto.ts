@@ -78,7 +78,10 @@ export class AdminAppointmentsDto {
   })
   readonly pendingRequests!: number;
 
-  @ApiProperty({ type: [AppointmentDayDto], description: 'Monday to Saturday of this week, for the chart' })
+  @ApiProperty({
+    type: [AppointmentDayDto],
+    description: 'Every day of this week, Monday to Sunday, for the chart',
+  })
   readonly week!: AppointmentDayDto[];
 }
 

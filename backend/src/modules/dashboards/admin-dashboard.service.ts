@@ -45,12 +45,13 @@ const APPOINTMENTS_THIS_WEEK = `
     from appointments
    where ${confirmedStatus('status')} and ${onClinicDates('starts_at', WEEK_START, WEEK_END)}`;
 
-// Monday to Saturday, one row per day even without appointments.
+// Monday to Sunday, one row per day even without appointments: the whole week, never only the
+// days the opening hours list, so the chart always adds up to the week's counts.
 const APPOINTMENT_WEEK = `
   select d.day::date as date,
          count(a.id) filter (where ${confirmedStatus('a.status')})::int as confirmed,
          count(a.id) filter (where a.status = 'cancelled')::int as cancelled
-    from generate_series(${WEEK_START}::timestamp, (${WEEK_START} + 5)::timestamp, interval '1 day') as d (day)
+    from generate_series(${WEEK_START}::timestamp, ${WEEK_END}::timestamp, interval '1 day') as d (day)
     left join appointments a on ${onClinicDates('a.starts_at', 'd.day::date')}
    group by d.day
    order by d.day`;

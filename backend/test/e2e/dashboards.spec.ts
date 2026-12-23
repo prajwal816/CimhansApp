@@ -411,7 +411,7 @@ describe('Dashboards (/parent/dashboard, /therapist/dashboard, /admin/dashboard)
 
   describe('admin overview', () => {
     const week = () =>
-      [0, 1, 2, 3, 4, 5].map((offset) => {
+      [0, 1, 2, 3, 4, 5, 6].map((offset) => {
         const date = addDays(clock.monday, offset);
         return { date, confirmed: date === clock.today ? 1 : 0, cancelled: offset === 2 ? 1 : 0 };
       });

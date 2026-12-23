@@ -3898,7 +3898,7 @@
             "description": "Requests waiting for confirmation, hold not lapsed"
           },
           "week": {
-            "description": "Monday to Saturday of this week, for the chart",
+            "description": "Every day of this week, Monday to Sunday, for the chart",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AppointmentDayDto"
