@@ -84,6 +84,8 @@ milestone.
 │   │                                 development and tests (demo- project, no credentials)
 │   ├── local/web-check/           ✅ drives the web build through the sign-in flows in a browser
 │   │                                 (development only; refuses every other server)
+│   ├── local/postgres-logging/    ✅ what a PostgreSQL 17 server log keeps, with synthetic values
+│   │                                 (CI job postgres-logging; docs/operations/postgresql-logging.md)
 │   └── gcp/                       ⏳ M10 infrastructure as code (proposed: Terraform)
 │
 └── prototypes/
