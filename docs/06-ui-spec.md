@@ -111,6 +111,16 @@ therapist, in person/online, "Open session link" when available) · **Due today*
 activities, never a percentage or a judgement) · **Book an appointment** · clinic announcements ·
 footer link "Need urgent help?".
 
+*As built in M03:* greeting and a refresh button · the child choice for two or more verified
+children (kept in memory for the session, never in browser storage), children still waiting for
+verification as a notice, and with no verified child an explanation that the clinic links and
+verifies the relationship · **Next appointment** (day and time in IST, service, therapist, in
+person or online, status) · **Due today** (activity, due time, status) · this week's counts,
+Monday–Sunday: "2 to do · 1 waiting for feedback · 3 done" · **Recent feedback** (kind, author,
+date, text) · **Care team** (name, designation, service; never personal contact details) · clinic
+announcements · "Need urgent help?" → Support. Not yet, because the screens behind them do not
+exist: "Open session link" and **Book an appointment** (M05), **Submit** (M06).
+
 ### 6.2 Activity workflow (PAR-05, THR-05, THR-06)
 
 1. Therapist creates a task: title, category, instructions, start and due dates, frequency,
@@ -131,19 +141,66 @@ Today's schedule (time, patient, service, status, check-in/start/complete action
 awaiting review · active tasks count · assigned patients (search). Supervisors also see items
 awaiting their approval.
 
+*As built in M03:* the clinic date · counts of assigned patients, active home activities and
+submissions waiting for review · today's appointments (time, patient, service, mode, status) ·
+**Waiting for your review** (activity, patient, when sent) · the next seven days · recent
+submissions · assigned patients (name, patient number, services; "10 of 14 shown" when there are
+more). Without approved clinical access the screen shows a notice and no patient information. Not
+yet: check-in/start/complete (M05), reviewing (M06), supervisor approvals (M06), patient search
+(M04, with the patient list).
+
 ### 6.4 Admin clinic overview (ADM-01)
 
 KPI tiles: registered patients, employees, appointments today, appointments this week, active
-tasks (counts only) · **weekly appointment chart**: Monday–Saturday bars, confirmed and cancelled
+tasks (counts only) · **weekly appointment chart**: Monday–Sunday bars (the whole week, never only
+the days the opening hours list, so the bars add up to the week's count), confirmed and cancelled
 side by side, values labelled on the bars, with a "Show as table" alternative · queues needing
 action: pending booking requests, guardian verifications, escalations, privacy requests.
 No patient names or clinical information on this screen.
+
+*As built in M03:* every section depends on a permission, so each admin sees only their own work
+(a super admin, for example, sees escalations, privacy requests and invitations but no patient
+counts): **Patients** (registered, active, prospective) · **Appointments** (today, this week,
+today's outcomes, the weekly chart) · **Employees** (active, on leave, therapists with clinical
+access) · **Home activities** (active, waiting for review, past due) · **Needs attention**: one
+count per queue (booking requests, guardian verifications, escalations, privacy requests, open
+staff invitations). Pending booking requests appear only there, not also as a tile. The queue rows
+are counts, not links, until the queue screens exist (M04, M05). With no section and no queue:
+"Nothing on this overview applies to your role."
 
 ### 6.5 Support (PAR-14)
 
 Clinic address, phone and hours (from settings), urgent-help numbers (setting
 `support.urgent_help`), and: "Messages are answered during clinic hours. This app is not
 monitored for emergencies." The same notice appears at the top of every conversation.
+
+*As built in M03:* under the parent's More (staff have their own channels to the clinic), and
+from the home's "Need urgent help?" link. The notice (setting `messaging.notice`) comes
+first; then the urgent-help numbers, marked "Not yet confirmed by CIMHANS" while
+`support.details_confirmed` is false; then per branch the address, phone, email, website,
+consultation modes, languages and opening hours (Monday to Sunday, IST). Details are plain text,
+not links, each read together with its label. They are not selectable text: on the web a
+selectable text is a text field, which screen readers get without its value, so the numbers
+would not be read. Tap-to-call and copy buttons for the contacts are not built yet. When the
+clinic information cannot be loaded, the screen still says that the app is not monitored for
+emergencies.
+
+### 6.5a Staff idle lock (AUTH-11)
+
+On the web, a staff session ends after `security.staff_idle_lock_minutes` without activity
+(`GET /me` → `idleLockMinutes`; development value 30, not a clinic-approved policy). Activity is
+any pointer, touch, scroll, key, typing, click or focus on the page, including the clicks a screen
+reader sends to the accessibility tree and typing through an on-screen keyboard, which reach no
+Flutter pointer or key handler (the web build listens on the page itself). The sign-in belongs
+to the whole browser, so activity does too: each tab of the app tells the others when it is in
+use (a BroadcastChannel, at most every 10 seconds; the message carries no data and nothing is
+stored), and a tab signs out only when no tab has been used for the whole period. The app signs
+out and the sign-in screen says why: "You were signed out after 30 minutes without activity." It
+is a sign-out rather than a lock screen over the page, so the previous page and its data are
+closed. Parents and the phone apps are not affected. Known limits (follow-ups): there is no
+warning before the sign-out; browsers without BroadcastChannel count each tab on its own; typing
+on a real phone's keyboard is not yet tried. The browser check covers a click on the
+accessibility tree and activity in another tab.
 
 ### 6.6 Sign-in and accounts (AUTH-01…09, AUTH-14)
 
@@ -174,8 +231,9 @@ sign in again).
 
 **Privacy and data** (AUTH-13; every account with `privacy.submit_own`) opens **Privacy
 requests**: the person's own requests, newest first (kind, status chip, sent and closed date and
-time in Asia/Kolkata, their own text, the reference), **Show earlier requests**, and **New
-request**. The form offers the five kinds of AUTH-13 (a copy of my information, correct my
+time in Asia/Kolkata, their own text, the reference with **Copy reference**), **Show earlier
+requests**, and **New request**. Each line of a request is read on its own by screen readers;
+copying says "Reference copied" only once the device has accepted it. The form offers the five kinds of AUTH-13 (a copy of my information, correct my
 information, delete my account, withdraw a consent, a complaint) and optional details of at most
 4,000 characters, with the advice to leave out health and therapy details because administrators
 read the requests. Asking to delete the account is confirmed in a dialog; nothing is deleted

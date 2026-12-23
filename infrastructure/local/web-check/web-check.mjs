@@ -85,6 +85,18 @@ const PRIVACY_PARENT = {
   password: 'synthetic-password-8',
   name: 'Sample Web Check Privacy Parent',
 };
+// M03 dashboards: Sample Parent Three has two verified children (dev seed 0003); Sample Clinic
+// Admin holds every permission the admin overview has sections for.
+const PARENT_THREE = {
+  uid: 'dev-parent-three',
+  email: 'parent.three@example.com',
+  password: 'synthetic-password-9',
+};
+const CLINIC_ADMIN = {
+  uid: 'dev-clinic-admin',
+  email: 'clinic.admin@example.com',
+  password: 'synthetic-password-10',
+};
 const WRONG_PASSWORD = 'synthetic-wrong-password';
 // The 555-01xx range is reserved for fiction.
 const PHONE_TYPED = '+1 555 555 0100';
@@ -407,6 +419,11 @@ class Browser {
       await sleep(250);
     }
     await this.screenshot('timeout');
+    // What the accessibility tree held instead (synthetic data only).
+    const labels = await this.evaluate(
+      `__all(__NODES).map((node) => (node.getAttribute('role') || node.tagName.toLowerCase()) + ' | ' + __label(node))`,
+    );
+    writeFileSync(join(this.outDir, 'timeout-semantics.txt'), labels.join('\n'));
     throw new Error(`timed out waiting for ${description}`);
   }
 
@@ -416,7 +433,7 @@ class Browser {
   }
 
   shows(prefix) {
-    return `__all('flt-semantics').some((node) => __label(node).startsWith(${JSON.stringify(prefix)}))`;
+    return `__all(__NODES).some((node) => __label(node).startsWith(${JSON.stringify(prefix)}))`;
   }
 
   /** Loads the app afresh and turns on Flutter's accessibility tree, which the steps use. */
@@ -498,8 +515,10 @@ function isAllowed(url) {
   return ['http:', 'https:', 'ws:', 'wss:'].includes(parsed.protocol) && ALLOWED_HOSTS.has(parsed.host);
 }
 
-// Finds elements in the page, including inside open shadow roots.
+// Finds elements in the page, including inside open shadow roots. __NODES: the accessibility
+// tree's nodes; headings are h1…h6 elements rather than flt-semantics.
 const DOM_HELPERS = `
+  const __NODES = 'flt-semantics, h1, h2, h3, h4, h5, h6, header';
   const __all = (selector) => {
     const found = [];
     const visit = (root) => {
@@ -586,6 +605,50 @@ async function enrolTextMessages(page, { wrongCodeFirst = false } = {}) {
 async function returnLater(page, home) {
   await page.open();
   await page.at(home);
+}
+
+/**
+ * A viewport tall enough for a whole dashboard: Flutter puts only what is on screen into the
+ * accessibility tree, so that "not shown" really means not on the page.
+ */
+async function wholePage(page) {
+  await page.send('Emulation.setDeviceMetricsOverride', {
+    width: 412,
+    height: 3200,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await sleep(1000);
+}
+
+/** Fails when any of these texts is anywhere in the page's accessibility tree. */
+async function expectNotShown(page, texts) {
+  for (const text of texts) {
+    const anywhere = `__all(__NODES).some((node) => __label(node).includes(${JSON.stringify(text)}))`;
+    if (await page.evaluate(anywhere)) throw new Error(`the page shows "${text}"`);
+  }
+}
+
+/**
+ * Sets the page's clock (Date.now, which the app's clock reads) [minutes] ahead of the real
+ * time, as if that time had passed without input. Gone when the page is loaded again.
+ */
+async function clockAhead(page, minutes) {
+  await page.evaluate(`(() => {
+    if (!window.__webCheckRealNow) {
+      window.__webCheckRealNow = Date.now.bind(Date);
+      Date.now = () => window.__webCheckRealNow() + (window.__webCheckOffset || 0);
+    }
+    window.__webCheckOffset = ${Number(minutes)} * 60000;
+    return true;
+  })()`);
+}
+
+/** Waits [ms] and fails if the app left [path] meanwhile (for example signed out). */
+async function stillAt(page, path, ms) {
+  await sleep(ms);
+  const hash = (await page.evaluate('location.hash')).split('?')[0];
+  if (hash !== `#${path}`) throw new Error(`the app left ${path} for ${hash}`);
 }
 
 /**
@@ -822,7 +885,120 @@ const FLOWS = {
     await page.at('/parent');
   },
 
-  /** An account the clinic deactivated: the account screen says so, and signing out works. */
+  /**
+   * Parent home (PAR-01, PAR-02) and Support (PAR-14): two children never mixed, no idle lock
+   * for parents, and no trace of this family once another parent signs in on the same browser.
+   */
+  async home(page) {
+    await resetSeededSignIn(PARENT_THREE);
+    await resetSeededSignIn(PARENT_ONE);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, PARENT_THREE);
+    await page.at('/parent');
+    await wholePage(page);
+    await page.waitFor('the greeting', page.shows('Hello, Sample Parent Three'));
+    await page.tap('Sample Child Three', 'checkbox');
+    await page.waitFor('the activity due today', page.shows('Sample calm-down routine'));
+    await page.waitFor('the care team', page.shows('Sample Trainee Therapist'));
+    await page.screenshot('parent-home');
+    await page.tap('Sample Child Four', 'checkbox');
+    await page.waitFor('no appointment', page.shows('No appointment is booked.'));
+    await page.waitFor('no care team yet', page.shows("The clinic assigns your child's care team."));
+    await expectNotShown(page, ['Sample calm-down routine', 'Sample Trainee Therapist']);
+    await page.screenshot('parent-home-second-child');
+    await page.tap('Need urgent help?');
+    await page.at('/parent/more/support');
+    await page.waitFor('the notice', page.shows('Messages are answered during clinic hours'));
+    await page.waitFor('the urgent help', page.shows('Urgent help'));
+    // The numbers themselves reach screen readers: as a text field they were only a value, which
+    // the web does not expose.
+    await page.waitFor('the emergency number', page.shows('National emergency number 112'));
+    await page.waitFor('the helpline', page.shows('Tele-MANAS national mental health helpline 14416'));
+    await page.waitFor('the clinic phone', page.shows('Phone +91 95156 90010'));
+    await page.waitFor('the unconfirmed marking', page.shows('Not yet confirmed by CIMHANS'));
+    await page.waitFor('the clinic', page.shows('CIMHANS – Child Development Center and Psychology Clinic'));
+    await page.waitFor('the opening hours', page.shows('Opening hours'));
+    await page.screenshot('support');
+    // Parents have no idle lock: three hours later they are still signed in.
+    await clockAhead(page, 180);
+    await stillAt(page, '/parent/more/support', 20000);
+    await returnLater(page, '/parent');
+    await page.evaluate(`location.hash = '#/parent/more/settings'`);
+    await page.at('/parent/more/settings');
+    await page.tap('Sign out');
+    await page.at('/welcome');
+    await signIn(page, PARENT_ONE);
+    await page.at('/parent');
+    await page.waitFor('the other family', page.shows('Hello, Sample Parent One'));
+    await page.waitFor('their child', page.shows('Sample Child One'));
+    await expectNotShown(page, ['Sample Child Three', 'Sample Child Four', 'Sample calm-down routine']);
+    await page.screenshot('parent-home-other-family');
+  },
+
+  /**
+   * The therapist's "Today" (THR-01) with their own patients only; the idle lock (AUTH-11),
+   * counting a click on the accessibility tree (as a screen reader sends it) as activity.
+   */
+  async today(page) {
+    await resetSeededSignIn(THERAPIST);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, THERAPIST);
+    await enrolTextMessages(page);
+    await page.at('/therapist');
+    await wholePage(page);
+    await page.waitFor('the greeting', page.shows('Hello, Sample Speech Therapist'));
+    await page.waitFor('the counts', page.shows('Assigned patients'));
+    await page.waitFor('their patient', page.shows('Sample Child One'));
+    // Child Three is the trainee therapist's patient, Child Four nobody's yet.
+    await expectNotShown(page, ['Sample Child Three', 'Sample Child Four', 'Sample calm-down routine']);
+    await page.screenshot('therapist-today');
+    // The app's tabs share the sign-in, so they share activity too (a BroadcastChannel). A second
+    // channel in this page stands in for another tab: the browser delivers between channels of
+    // the same name, only never back to the sender.
+    await page.evaluate(`(() => {
+      window.__webCheckShared = 0;
+      window.__webCheckTab = new BroadcastChannel('cimhans-care-activity');
+      window.__webCheckTab.onmessage = () => window.__webCheckShared++;
+      return true;
+    })()`);
+    await clockAhead(page, 20);
+    await page.tap('Refresh');
+    await page.waitFor('the activity told to the other tabs', 'window.__webCheckShared >= 1');
+    await clockAhead(page, 40);
+    await stillAt(page, '/therapist', 20000);
+    // Someone uses the app in "another tab": the idle time starts again here as well.
+    await page.evaluate(`(window.__webCheckTab.postMessage(null), true)`);
+    await clockAhead(page, 60);
+    await stillAt(page, '/therapist', 20000);
+    await clockAhead(page, 71);
+    await page.waitFor('the idle sign-out', `location.hash.split('?')[0] === '#/sign-in'`, 30000);
+    await page.waitFor('the idle notice', page.shows('You were signed out after 30 minutes without activity'));
+    await page.screenshot('idle-lock-signed-out');
+  },
+
+  /** The admin overview (ADM-01): counts by permission, the week as a chart and a table, no names. */
+  async overview(page) {
+    await resetSeededSignIn(CLINIC_ADMIN);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, CLINIC_ADMIN);
+    await enrolTextMessages(page);
+    await page.at('/admin');
+    await wholePage(page);
+    await page.waitFor('the overview', page.shows('Clinic overview'));
+    await page.waitFor('the patients', page.shows('Registered'));
+    await page.waitFor('the weekly chart', page.shows('This week, Monday to Sunday'));
+    await page.waitFor('the queues', page.shows('Needs attention'));
+    await page.screenshot('admin-overview');
+    await page.tap('Show as table');
+    await page.waitFor('the table', page.shows('Show as chart'));
+    await page.screenshot('admin-overview-table');
+    await expectNotShown(page, ['Sample Child']);
+    await returnLater(page, '/admin');
+  },
+
   /** Privacy requests in Settings (AUTH-13): the empty list, the form's checks, sending one. */
   async privacy(page) {
     await registeredParent(PRIVACY_PARENT, PRIVACY_PARENT_PHONE);
@@ -863,6 +1039,7 @@ const FLOWS = {
     await page.screenshot('privacy-requests');
   },
 
+  /** An account the clinic deactivated: the account screen says so, and signing out works. */
   async account(page) {
     const db = await database();
     if (!db) return page.skip(`a deactivated account ${NEEDS_DATABASE}`);

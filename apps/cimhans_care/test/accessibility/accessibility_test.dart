@@ -83,6 +83,46 @@ void main() {
     });
   }
 
+  // The first screens (M03) and Support as a whole: the window is tall enough for every
+  // section, since the guidelines skip what is not on screen. The admin chart also as a table.
+  for (final (name, type, location) in <(String, AccountType, String)>[
+    ('parent home', AccountType.parent, AppPaths.parentHome),
+    ('therapist today', AccountType.therapist, AppPaths.therapistHome),
+    ('admin overview', AccountType.admin, AppPaths.adminHome),
+    ('support', AccountType.parent, AppPaths.parentSupport),
+  ]) {
+    for (final (width, height) in <(double, double)>[
+      (360, 5000),
+      (1280, 3000),
+    ]) {
+      for (final brightness in Brightness.values) {
+        testWidgets('$name, whole page, $width dp, ${brightness.name}', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          setWindowSize(tester, Size(width, height));
+          await pumpRouterApp(
+            tester,
+            session: _sessionFor(type),
+            location: location,
+            brightness: brightness,
+          );
+          await _expectGuidelines(tester);
+          final table = find.widgetWithText(
+            TextButton,
+            lookupAppLocalizations(const Locale('en')).chartShowTable,
+          );
+          if (table.evaluate().isNotEmpty) {
+            await tester.tap(table);
+            await tester.pumpAndSettle();
+            await _expectGuidelines(tester);
+          }
+          handle.dispose();
+        });
+      }
+    }
+  }
+
   for (final brightness in Brightness.values) {
     testWidgets('welcome screen, ${brightness.name}', (tester) async {
       final handle = tester.ensureSemantics();

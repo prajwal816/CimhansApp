@@ -91,6 +91,7 @@ describe('Parent registration (POST /auth/register-parent) and the documents it 
       permissions: expect.arrayContaining(['children.register', 'privacy.submit_own']) as unknown,
       mfaRequired: false,
       mfaSatisfied: false,
+      idleLockMinutes: null,
       pendingConsents: [],
     });
 

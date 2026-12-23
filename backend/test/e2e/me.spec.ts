@@ -53,6 +53,7 @@ describe('/me: own account, consents, sign-out everywhere', () => {
       permissions: expect.arrayContaining(['profile.manage_own', 'children.view_own']) as unknown,
       mfaRequired: false,
       mfaSatisfied: false,
+      idleLockMinutes: null,
       pendingConsents: [],
     });
     expect((response.body as { permissions: string[] }).permissions).not.toContain('patients.view_assigned');
@@ -69,6 +70,29 @@ describe('/me: own account, consents, sign-out everywhere', () => {
     });
     const after = await api.get('/me', api.token(subjects.speechTherapist));
     expect(after.body).toMatchObject({ mfaRequired: true, mfaSatisfied: true });
+  });
+
+  it('gives staff the idle time after which the web app ends their session (AUTH-11)', async () => {
+    for (const subject of [subjects.speechTherapist, subjects.frontDesk, subjects.superAdmin]) {
+      // security.staff_idle_lock_minutes: 30, a development value until CIMHANS sets one.
+      expect((await api.get('/me', api.token(subject))).body).toMatchObject({ idleLockMinutes: 30 });
+    }
+    expect((await api.get('/me', api.token(subjects.parentThree))).body).toMatchObject({
+      idleLockMinutes: null,
+    });
+
+    // A value outside 5–240 minutes is a configuration error, not a lock that never or always fires.
+    for (const minutes of ['4', '241', '"30"']) {
+      await t.db.query(
+        "update system_settings set value = $1::jsonb where key = 'security.staff_idle_lock_minutes'",
+        [minutes],
+      );
+      expectProblem(await api.get('/me', api.token(subjects.speechTherapist)), 500, 'internal_error');
+    }
+    await t.db.exec("update system_settings set value = '30' where key = 'security.staff_idle_lock_minutes'");
+    expect((await api.get('/me', api.token(subjects.speechTherapist))).body).toMatchObject({
+      idleLockMinutes: 30,
+    });
   });
 
   it('lists the documents a user still has to accept', async () => {

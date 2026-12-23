@@ -7,7 +7,8 @@ around each child's care. It will hold children's health information. Work accor
 **Status: not production-ready.** Milestone M01-A (database and backend foundation) is done;
 M01-B (Flutter shell and design system) is implemented and verified for web only; M02
 (authentication) is implemented and verified locally, the app for web only; the M02.5 engineering
-verification checked it again, also on PostgreSQL 17 (`docs/reports/`); see
+verification checked it again, also on PostgreSQL 17; M03 (role dashboards) is conditionally
+complete: verified on the web and in CI, not yet on devices (`docs/reports/`); see
 `docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
 unless the milestone's acceptance criteria were verified and, for production, the M10 sign-offs
 exist.

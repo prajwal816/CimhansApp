@@ -10,7 +10,10 @@ import { ProblemDetailsFilter } from './core/errors/problem-details.filter';
 import { createValidationPipe } from './core/errors/validation';
 import { ClientRateLimitGuard, RateLimitModule, UserRateLimitGuard } from './core/http/rate-limit';
 import { AccountsModule } from './modules/accounts/accounts.module';
+import { AnnouncementsModule } from './modules/announcements/announcements.module';
+import { ClinicModule } from './modules/clinic/clinic.module';
 import { ConsentsModule } from './modules/consents/consents.module';
+import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { PrivacyRequestsModule } from './modules/privacy-requests/privacy-requests.module';
@@ -37,6 +40,9 @@ export class AppModule {
         AccountsModule,
         PermissionsModule,
         PrivacyRequestsModule,
+        ClinicModule,
+        AnnouncementsModule,
+        DashboardsModule,
       ],
       providers: [
         // Global guards run in this order: client rate limit, access, user rate limit.

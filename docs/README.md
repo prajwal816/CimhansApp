@@ -16,6 +16,7 @@ authoritative where a document describes something already implemented.
 | 08 | [Milestones](08-milestones.md) | Everyone | Status, acceptance criteria, definition of done, Git workflow |
 | — | [Milestone briefs](milestone-briefs/README.md) | Developers | Step-by-step implementation checklists, written when each milestone starts |
 | — | [Decisions](decisions/) | CIMHANS, developers | Decision records too long for the log in `02-architecture.md` §12 (ADR-020: second factor and App Check) |
-| — | [Reports](reports/) | Everyone | Verification reports, e.g. the M02.5 engineering verification with the M03 recommendation |
+| — | [Operations](operations/) | Developers, whoever runs the deployment | How to operate the system safely, e.g. [PostgreSQL logging and privacy](operations/postgresql-logging.md) (recommended settings, verified with synthetic values) |
+| — | [Reports](reports/) | Everyone | Verification reports, e.g. the M02.5 engineering verification with the M03 recommendation, and the M03 integration and dashboard report |
 
 Rules for changing the code: [`../AGENTS.md`](../AGENTS.md).

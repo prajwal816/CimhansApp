@@ -157,19 +157,26 @@ List<Override> authAndApiOverrides(
   AuthGateway auth,
   FakeApi api, {
   AppConfig? config,
-}) {
+}) => <Override>[
+  authGatewayProvider.overrideWithValue(auth),
+  apiOverride(api, config: config),
+];
+
+/// The API client against [api], with the real token interceptor of whatever identity provider
+/// the app has (by default none: requests then carry no token).
+Override apiOverride(FakeApi api, {AppConfig? config}) {
   final appConfig = config ?? devConfig;
-  return <Override>[
-    authGatewayProvider.overrideWithValue(auth),
-    dioProvider.overrideWith((ref) {
-      final dio = Dio(BaseOptions(baseUrl: appConfig.apiBaseUrl.toString()))
-        ..httpClientAdapter = api;
-      dio.interceptors.add(
-        BearerTokenInterceptor(auth, apiOrigin: appConfig.apiBaseUrl),
-      );
-      return dio;
-    }),
-  ];
+  return dioProvider.overrideWith((ref) {
+    final dio = Dio(BaseOptions(baseUrl: appConfig.apiBaseUrl.toString()))
+      ..httpClientAdapter = api;
+    dio.interceptors.add(
+      BearerTokenInterceptor(
+        ref.watch(authGatewayProvider),
+        apiOrigin: appConfig.apiBaseUrl,
+      ),
+    );
+    return dio;
+  });
 }
 
 // Synthetic API bodies (docs/04-api-spec.md M02 table). Fictional people only.
@@ -182,6 +189,7 @@ Map<String, Object?> meBody({
   List<Map<String, Object?>> pendingConsents = const <Map<String, Object?>>[],
   String fullName = 'Sample Parent',
   String email = 'sample.parent@example.com',
+  int? idleLockMinutes,
 }) => <String, Object?>{
   'id': '00000000-0000-4000-8000-0000000000aa',
   'accountType': accountType,
@@ -196,6 +204,7 @@ Map<String, Object?> meBody({
   'mfaRequired': mfaRequired,
   'mfaSatisfied': mfaSatisfied,
   'pendingConsents': pendingConsents,
+  'idleLockMinutes': idleLockMinutes,
 };
 
 Map<String, Object?> documentBody(
@@ -278,3 +287,343 @@ final List<Map<String, Object?>> samplePrivacyRequests = <Map<String, Object?>>[
     closedAt: '2026-12-02T06:30:00.000Z',
   ),
 ];
+
+// M03: the first screens and the support screen (docs/04-api-spec.md § M03). Synthetic bodies
+// for a fixed "now": Wednesday 23 December 2026, 10:00 in the clinic ([sampleNow]).
+
+/// The instant the tests treat as now: 23 Dec 2026, 10:00 IST.
+final DateTime sampleNow = DateTime.utc(2026, 12, 23, 4, 30);
+
+const String sampleChildOneId = '00000000-0000-4000-8000-0000000000c1';
+const String sampleChildTwoId = '00000000-0000-4000-8000-0000000000c2';
+const String sampleChildThreeId = '00000000-0000-4000-8000-0000000000c3';
+
+Map<String, Object?> linkedChild(
+  String id,
+  String name, {
+  String status = 'verified',
+}) => <String, Object?>{
+  'patientId': id,
+  'displayName': name,
+  'linkStatus': status,
+};
+
+/// The summary of one child, as `GET /parent/dashboard` sends it.
+Map<String, Object?> childSummary(
+  String id,
+  String name, {
+  Map<String, Object?>? nextAppointment = const <String, Object?>{
+    'id': '00000000-0000-4000-8000-0000000000a1',
+    'startsAt': '2026-12-23T09:30:00.000Z',
+    'endsAt': '2026-12-23T10:30:00.000Z',
+    'status': 'confirmed',
+    'mode': 'in_person',
+    'serviceName': 'Sample speech therapy',
+    'therapistName': 'Sample Speech Therapist',
+  },
+  int toDo = 2,
+  int awaitingFeedback = 1,
+  int done = 3,
+  String activityTitle = 'Sample picture-naming practice',
+  bool empty = false,
+}) => <String, Object?>{
+  'patientId': id,
+  'displayName': name,
+  'activities': <String, Object?>{
+    'weekStart': '2026-12-21',
+    'weekEnd': '2026-12-27',
+    'toDo': empty ? 0 : toDo,
+    'awaitingFeedback': empty ? 0 : awaitingFeedback,
+    'done': empty ? 0 : done,
+  },
+  'nextAppointment': empty ? null : nextAppointment,
+  'dueToday': empty
+      ? <Object?>[]
+      : <Object?>[
+          <String, Object?>{
+            'occurrenceId': '00000000-0000-4000-8000-0000000000b1',
+            'title': activityTitle,
+            'dueAt': '2026-12-23T14:30:00.000Z',
+            'status': 'assigned',
+          },
+        ],
+  'recentFeedback': empty
+      ? <Object?>[]
+      : <Object?>[
+          <String, Object?>{
+            'id': '00000000-0000-4000-8000-0000000000b2',
+            'kind': 'comment',
+            'body': 'Synthetic feedback text for $name.',
+            'createdAt': '2026-12-22T12:00:00.000Z',
+            'activityTitle': activityTitle,
+            'authorName': 'Sample Speech Therapist',
+          },
+        ],
+  'careTeam': empty
+      ? <Object?>[]
+      : <Object?>[
+          <String, Object?>{
+            'name': 'Sample Speech Therapist',
+            'designation': 'Speech therapist',
+            'serviceName': 'Sample speech therapy',
+          },
+        ],
+};
+
+/// Two verified children and one the clinic has not verified yet; Sample Child One selected.
+Map<String, Object?> parentDashboardBody({
+  List<Map<String, Object?>>? children,
+  Map<String, Object?>? selected,
+  bool noSelection = false,
+}) => <String, Object?>{
+  'children':
+      children ??
+      <Map<String, Object?>>[
+        linkedChild(sampleChildOneId, 'Sample Child One'),
+        linkedChild(sampleChildTwoId, 'Sample Child Two'),
+        linkedChild(
+          sampleChildThreeId,
+          'Sample Child Three',
+          status: 'pending',
+        ),
+      ],
+  'selected': noSelection
+      ? null
+      : selected ?? childSummary(sampleChildOneId, 'Sample Child One'),
+};
+
+Map<String, Object?> therapistAppointment(
+  String id, {
+  required String startsAt,
+  required String endsAt,
+  String status = 'confirmed',
+  String patientName = 'Sample Child One',
+}) => <String, Object?>{
+  'id': id,
+  'startsAt': startsAt,
+  'endsAt': endsAt,
+  'status': status,
+  'mode': 'in_person',
+  'serviceName': 'Sample speech therapy',
+  'patientId': sampleChildOneId,
+  'patientName': patientName,
+};
+
+Map<String, Object?> submittedActivity({
+  String status = 'submitted',
+  String submittedAt = '2026-12-22T13:00:00.000Z',
+}) => <String, Object?>{
+  'occurrenceId': '00000000-0000-4000-8000-0000000000b3',
+  'title': 'Sample picture-naming practice',
+  'patientId': sampleChildOneId,
+  'patientName': 'Sample Child One',
+  'submittedAt': submittedAt,
+  'status': status,
+};
+
+Map<String, Object?> therapistDashboardBody({
+  String clinicalAccess = 'approved',
+  bool empty = false,
+}) {
+  final shown = clinicalAccess == 'approved' && !empty;
+  return <String, Object?>{
+    'clinicalAccess': clinicalAccess,
+    'assignedPatientCount': shown ? 2 : 0,
+    'assignedPatients': shown
+        ? <Object?>[
+            <String, Object?>{
+              'patientId': sampleChildOneId,
+              'displayName': 'Sample Child One',
+              'patientNumber': 'CIM-SAMPLE-0001',
+              'services': <String>['Sample speech therapy'],
+            },
+            <String, Object?>{
+              'patientId': sampleChildTwoId,
+              'displayName': 'Sample Child Two',
+              'patientNumber': null,
+              'services': <String>['Sample speech therapy'],
+            },
+          ]
+        : <Object?>[],
+    'today': shown
+        ? <Object?>[
+            therapistAppointment(
+              '00000000-0000-4000-8000-0000000000a1',
+              startsAt: '2026-12-23T09:30:00.000Z',
+              endsAt: '2026-12-23T10:30:00.000Z',
+            ),
+          ]
+        : <Object?>[],
+    'upcoming': shown
+        ? <Object?>[
+            therapistAppointment(
+              '00000000-0000-4000-8000-0000000000a2',
+              startsAt: '2026-12-28T05:30:00.000Z',
+              endsAt: '2026-12-28T06:15:00.000Z',
+              status: 'pending',
+              patientName: 'Sample Child Two',
+            ),
+          ]
+        : <Object?>[],
+    'activeTaskCount': shown ? 3 : 0,
+    'awaitingReviewCount': shown ? 1 : 0,
+    'awaitingReview': shown ? <Object?>[submittedActivity()] : <Object?>[],
+    'recentSubmissions': shown ? <Object?>[submittedActivity()] : <Object?>[],
+  };
+}
+
+/// Every section and queue, as for a clinic admin. Counts only.
+Map<String, Object?> adminDashboardBody({
+  bool patients = true,
+  bool employees = true,
+  bool appointments = true,
+  bool therapyActivity = true,
+  List<Map<String, Object?>>? queues,
+  bool emptyWeek = false,
+}) => <String, Object?>{
+  'patients': patients
+      ? <String, Object?>{'registered': 4, 'active': 3, 'prospective': 1}
+      : null,
+  'employees': employees
+      ? <String, Object?>{
+          'active': 6,
+          'onLeave': 0,
+          'therapistsWithClinicalAccess': 3,
+        }
+      : null,
+  'appointments': appointments
+      ? <String, Object?>{
+          'today': <String, Object?>{
+            'scheduled': 2,
+            'completed': 0,
+            'noShow': 0,
+            'cancelled': 1,
+          },
+          'thisWeek': emptyWeek ? 0 : 6,
+          'pendingRequests': 1,
+          'week': <Object?>[
+            for (final (day, confirmed, cancelled) in <(int, int, int)>[
+              (21, 1, 0),
+              (22, 2, 1),
+              (23, 2, 1),
+              (24, 0, 0),
+              (25, 1, 0),
+              (26, 0, 0),
+              (27, 0, 0),
+            ])
+              <String, Object?>{
+                'date': '2026-12-$day',
+                'confirmed': emptyWeek ? 0 : confirmed,
+                'cancelled': emptyWeek ? 0 : cancelled,
+              },
+          ],
+        }
+      : null,
+  'therapyActivity': therapyActivity
+      ? <String, Object?>{'activeTasks': 3, 'awaitingReview': 1, 'overdue': 0}
+      : null,
+  'queues':
+      queues ??
+      <Map<String, Object?>>[
+        <String, Object?>{'kind': 'booking_requests', 'count': 1},
+        <String, Object?>{'kind': 'guardian_verifications', 'count': 1},
+        <String, Object?>{'kind': 'escalations', 'count': 1},
+        <String, Object?>{'kind': 'invitations', 'count': 0},
+      ],
+};
+
+Map<String, Object?> announcementPage({bool empty = false}) =>
+    <String, Object?>{
+      'items': empty
+          ? <Object?>[]
+          : <Object?>[
+              <String, Object?>{
+                'id': '00000000-0000-4000-8000-0000000000f1',
+                'title': 'Sample announcement',
+                'body': 'Synthetic text of a clinic announcement.',
+                'publishedAt': '2026-12-21T04:30:00.000Z',
+                'expiresAt': null,
+              },
+            ],
+      'nextCursor': null,
+    };
+
+/// `GET /clinic` with synthetic details (the real clinic's come from the reference seed).
+Map<String, Object?> clinicBody({
+  bool detailsConfirmed = false,
+  bool supportConfirmed = false,
+  List<Map<String, Object?>>? urgentHelp,
+  bool noBranch = false,
+  String? postalCode,
+}) => <String, Object?>{
+  'name': 'Sample Clinic',
+  'website': 'https://clinic.example.com/',
+  'consultationModes': <String>['in_person', 'online'],
+  'languages': <String>['en', 'te', 'hi'],
+  'detailsConfirmed': detailsConfirmed,
+  'branches': noBranch
+      ? <Object?>[]
+      : <Object?>[
+          <String, Object?>{
+            'code': 'sample',
+            'name': 'Sample branch',
+            'addressLines': <String>['Sample Street 1', 'Sample Colony'],
+            'city': 'Sample City',
+            'state': 'Sample State',
+            'postalCode': postalCode,
+            'countryCode': 'IN',
+            'phoneE164': '+15555550100',
+            'email': 'clinic@example.com',
+            'timezone': 'Asia/Kolkata',
+            'hours': <Object?>[
+              for (final weekday in <int>[1, 2, 3, 4, 5])
+                <String, Object?>{
+                  'weekday': weekday,
+                  'opensAt': '09:00',
+                  'closesAt': '18:00',
+                },
+              <String, Object?>{
+                'weekday': 6,
+                'opensAt': '09:00',
+                'closesAt': '16:00',
+              },
+            ],
+          },
+        ],
+  'services': <Object?>[],
+  'support': <String, Object?>{
+    'urgentHelp':
+        urgentHelp ??
+        <Map<String, Object?>>[
+          <String, Object?>{
+            'label': 'Sample urgent-help line',
+            'phone': '5550100',
+          },
+        ],
+    'messagingNotice': 'Messages are answered during clinic hours. This app is not monitored for emergencies.',
+    'confirmed': supportConfirmed,
+  },
+};
+
+const String parentDashboardPath = '/api/v1/parent/dashboard';
+const String therapistDashboardPath = '/api/v1/therapist/dashboard';
+const String adminDashboardPath = '/api/v1/admin/dashboard';
+const String announcementsPath = '/api/v1/announcements';
+const String clinicPath = '/api/v1/clinic';
+
+/// An API that answers the M03 screens with the synthetic bodies above, for tests that show a
+/// shell without caring about its data.
+FakeApi sampleBackend() => FakeApi()
+  ..on(
+    'GET',
+    parentDashboardPath,
+    FakeResponse.json(200, parentDashboardBody()),
+  )
+  ..on(
+    'GET',
+    therapistDashboardPath,
+    FakeResponse.json(200, therapistDashboardBody()),
+  )
+  ..on('GET', adminDashboardPath, FakeResponse.json(200, adminDashboardBody()))
+  ..on('GET', announcementsPath, FakeResponse.json(200, announcementPage()))
+  ..on('GET', clinicPath, FakeResponse.json(200, clinicBody()));

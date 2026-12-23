@@ -40,4 +40,62 @@ void main() {
     expect(ClinicTime.time(DateTime.utc(2026, 6, 1, 18, 30), 'en'), '12:00 AM');
     expect(ClinicTime.time(DateTime.utc(2026, 6, 1, 6, 30), 'en'), '12:00 PM');
   });
+
+  test('calendar dates from the API are read as clinic days, not instants', () {
+    final monday = ClinicTime.calendarDate('2026-12-21');
+    expect(monday, DateTime.utc(2026, 12, 21));
+    expect(ClinicTime.dayMonth(monday, 'en'), '21 Dec');
+    expect(ClinicTime.dayOfMonth(monday, 'en'), '21');
+    expect(ClinicTime.shortWeekday(monday, 'en'), 'Mon');
+    expect(ClinicTime.fullDay(monday, 'en'), 'Monday 21 December');
+  });
+
+  test('anything but a real YYYY-MM-DD date is refused', () {
+    for (final text in <String>[
+      '',
+      '2026-02-30',
+      '2026-13-01',
+      '2026-12-00',
+      '2026-12-32',
+      '21-12-2026',
+      '2026-12-21T00:00:00Z',
+      ' 2026-12-21',
+    ]) {
+      expect(
+        () => ClinicTime.calendarDate(text),
+        throwsFormatException,
+        reason: text,
+      );
+    }
+  });
+
+  test('ISO weekdays are named from Monday (1) to Sunday (7)', () {
+    expect(
+      <String>[
+        for (var day = 1; day <= 7; day++) ClinicTime.weekdayName(day, 'en'),
+      ],
+      <String>[
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+    );
+  });
+
+  test('clinic wall-clock times are shown as 12-hour times', () {
+    expect(ClinicTime.clockTime('09:00', 'en'), '9:00 AM');
+    expect(ClinicTime.clockTime('18:00', 'en'), '6:00 PM');
+    expect(ClinicTime.clockTime('00:00', 'en'), '12:00 AM');
+    for (final text in <String>['24:00', '09:60', '9:00', '09:00:00', 'noon']) {
+      expect(
+        () => ClinicTime.clockTime(text, 'en'),
+        throwsFormatException,
+        reason: text,
+      );
+    }
+  });
 }

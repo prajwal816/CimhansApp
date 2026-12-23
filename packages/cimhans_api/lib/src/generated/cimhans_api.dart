@@ -4,7 +4,16 @@ import 'package:dio/dio.dart' as transport;
 
 import 'exports.dart'
     as clients
-    show AdminClient, AuthClient, ConsentsClient, HealthClient, MeClient, TherapistClient;
+    show
+        AdminClient,
+        AnnouncementsClient,
+        AuthClient,
+        ClinicClient,
+        ConsentsClient,
+        DashboardsClient,
+        HealthClient,
+        MeClient,
+        TherapistClient;
 
 export 'exports.dart';
 
@@ -22,8 +31,11 @@ final class CimhansApi {
   final transport.Dio _client;
 
   late final clients.AdminClient admin = clients.AdminClient(_client);
+  late final clients.AnnouncementsClient announcements = clients.AnnouncementsClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
+  late final clients.ClinicClient clinic = clients.ClinicClient(_client);
   late final clients.ConsentsClient consents = clients.ConsentsClient(_client);
+  late final clients.DashboardsClient dashboards = clients.DashboardsClient(_client);
   late final clients.HealthClient health = clients.HealthClient(_client);
   late final clients.MeClient me = clients.MeClient(_client);
   late final clients.TherapistClient therapist = clients.TherapistClient(_client);

@@ -7,6 +7,7 @@ import { PERMISSIONS, type PermissionKey } from '../../core/auth/permissions';
 import { type AuditOrigin, AuditService } from '../../core/audit/audit.service';
 import { DATABASE, type Database, type SqlExecutor } from '../../core/database/database';
 import { execute, first, qb } from '../../core/database/query';
+import { integerSetting, invalidSetting } from '../../core/database/settings';
 import { UnitOfWork } from '../../core/database/unit-of-work';
 import { AppError } from '../../core/errors/problem-details';
 import { type Language } from '../consents/consents.dto';
@@ -14,6 +15,16 @@ import { ConsentsService } from '../consents/consents.service';
 import { type MeDto, type UpdateMeDto } from './users.dto';
 
 const KNOWN_PERMISSIONS: ReadonlySet<string> = new Set(PERMISSIONS);
+
+/** The idle lock of staff web sessions (AUTH-11), within the bounds the setting documents. */
+async function staffIdleLockMinutes(executor: SqlExecutor): Promise<number> {
+  const key = 'security.staff_idle_lock_minutes';
+  const minutes = await integerSetting(executor, key);
+  if (minutes < 5 || minutes > 240) {
+    throw invalidSetting(key);
+  }
+  return minutes;
+}
 
 export interface NewAccount {
   readonly subject: string;
@@ -57,6 +68,7 @@ export class UsersService {
       permissions: account.permissions.filter((key): key is PermissionKey => KNOWN_PERMISSIONS.has(key)),
       mfaRequired: accountType !== 'parent',
       mfaSatisfied: secondFactor,
+      idleLockMinutes: accountType === 'parent' ? null : await staffIdleLockMinutes(executor),
       pendingConsents: await this.consents.pending(executor, userId),
     };
   }

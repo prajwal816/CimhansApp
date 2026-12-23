@@ -30,6 +30,9 @@ class MeDto {
     /// This sign-in used a second factor
     required this.mfaSatisfied,
 
+    /// Staff: minutes without activity after which the web app ends the session (AUTH-11, setting security.staff_idle_lock_minutes). Parents: null
+    required this.idleLockMinutes,
+
     /// Documents to review and accept before anything but /me… can be used
     required this.pendingConsents,
     this.additionalProperties = const {},
@@ -38,6 +41,9 @@ class MeDto {
   factory MeDto.fromJson(Map<String, Object?> json) {
     if (!json.containsKey("phoneE164")) {
       throw ArgumentError("Missing required property: phoneE164");
+    }
+    if (!json.containsKey("idleLockMinutes")) {
+      throw ArgumentError("Missing required property: idleLockMinutes");
     }
     return MeDto(
       id: json["id"] as String,
@@ -54,6 +60,7 @@ class MeDto {
           .toList(),
       mfaRequired: json["mfaRequired"] as bool,
       mfaSatisfied: json["mfaSatisfied"] as bool,
+      idleLockMinutes: json["idleLockMinutes"] as int?,
       pendingConsents: (json["pendingConsents"] as List<Object?>)
           .map((item) => ConsentDocumentSummaryDto.fromJson(item as Map<String, Object?>))
           .toList(),
@@ -93,6 +100,9 @@ class MeDto {
   /// This sign-in used a second factor
   final bool mfaSatisfied;
 
+  /// Staff: minutes without activity after which the web app ends the session (AUTH-11, setting security.staff_idle_lock_minutes). Parents: null
+  final int? idleLockMinutes;
+
   /// Documents to review and accept before anything but /me… can be used
   final List<ConsentDocumentSummaryDto> pendingConsents;
 
@@ -109,6 +119,7 @@ class MeDto {
     "permissions",
     "mfaRequired",
     "mfaSatisfied",
+    "idleLockMinutes",
     "pendingConsents",
   };
 
@@ -129,6 +140,7 @@ class MeDto {
     "permissions": this.permissions.map((item) => item.toJson()).toList(),
     "mfaRequired": this.mfaRequired,
     "mfaSatisfied": this.mfaSatisfied,
+    "idleLockMinutes": this.idleLockMinutes,
     "pendingConsents": this.pendingConsents.map((item) => item.toJson()).toList(),
   };
 }

@@ -1453,6 +1453,24 @@ abstract class AppLocalizations {
   /// **'Reference: {reference}'**
   String privacyRequestReference({required String reference});
 
+  /// Privacy request: button that copies its reference to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy reference'**
+  String get privacyRequestCopyReference;
+
+  /// Privacy request: short message after the reference was copied to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference copied'**
+  String get privacyRequestReferenceCopied;
+
+  /// Privacy request: short message when the browser or device refused to copy the reference.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference could not be copied. It is shown on the request.'**
+  String get privacyRequestReferenceNotCopied;
+
   /// Kind of privacy request: access to one's data.
   ///
   /// In en, this message translates to:
@@ -1626,6 +1644,694 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to privacy requests'**
   String get privacyRequestBackToList;
+
+  /// Button that loads a dashboard again.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get actionRefresh;
+
+  /// Heading of every account type's first screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String dashboardGreeting({required String name});
+
+  /// Heading of the first screen when the account has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get dashboardGreetingNoName;
+
+  /// A time range, for example of an appointment.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String dashboardTimeRange({required String start, required String end});
+
+  /// An appointment's day and time range in clinic time.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {start} – {end}'**
+  String dashboardDayTimeRange({
+    required String day,
+    required String start,
+    required String end,
+  });
+
+  /// A range of days, for example this week.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String dashboardDateRange({required String start, required String end});
+
+  /// Marks clinic information that CIMHANS has not confirmed yet (development values).
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet confirmed by CIMHANS'**
+  String get dashboardNotConfirmed;
+
+  /// Appointment status: requested, not yet confirmed by the clinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the clinic to confirm'**
+  String get appointmentStatusPending;
+
+  /// Appointment status.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get appointmentStatusConfirmed;
+
+  /// Appointment status.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get appointmentStatusCheckedIn;
+
+  /// Appointment status: the session is under way.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get appointmentStatusInProgress;
+
+  /// Appointment status.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get appointmentStatusCompleted;
+
+  /// Appointment status.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescheduled'**
+  String get appointmentStatusRescheduled;
+
+  /// Appointment status.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get appointmentStatusCancelled;
+
+  /// Appointment status: the patient did not come.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not attend'**
+  String get appointmentStatusNoShow;
+
+  /// How an appointment takes place: at the clinic.
+  ///
+  /// In en, this message translates to:
+  /// **'In person'**
+  String get consultationModeInPerson;
+
+  /// How an appointment takes place: by video.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get consultationModeOnline;
+
+  /// Dashboard section with the clinic's announcements.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic announcements'**
+  String get announcementsHeading;
+
+  /// No current announcements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements from the clinic appear here.'**
+  String get announcementsNone;
+
+  /// When an announcement was published.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {date}'**
+  String announcementPublished({required String date});
+
+  /// The announcements request failed; the rest of the screen still works.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements could not be loaded.'**
+  String get announcementsUnavailable;
+
+  /// Label of the choice of child on Home (parents with several children).
+  ///
+  /// In en, this message translates to:
+  /// **'Showing'**
+  String get parentChildChoice;
+
+  /// Shown for a child whose link to the parent the clinic has not verified yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the clinic has not verified your relationship yet. Their details appear here once it has.'**
+  String parentChildPending({required String name});
+
+  /// Home when the parent has no verified child yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child\'s details appear here once the clinic has linked them to your account and verified your relationship.'**
+  String get parentNoVerifiedChild;
+
+  /// Home section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Next appointment'**
+  String get parentNextAppointmentHeading;
+
+  /// Home: no upcoming appointment.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointment is booked.'**
+  String get parentNextAppointmentNone;
+
+  /// Home: the service and therapist of the next appointment.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} with {therapist}'**
+  String parentAppointmentWith({
+    required String service,
+    required String therapist,
+  });
+
+  /// Home section heading: activities due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get parentDueTodayHeading;
+
+  /// Home: no activity due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due today.'**
+  String get parentDueTodayNone;
+
+  /// Home: when an activity is due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {time}'**
+  String parentDueAt({required String time});
+
+  /// Home section heading. Counts of activities, never a measure of progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities this week'**
+  String get parentActivitiesHeading;
+
+  /// Home: activities to do this week (a count, not a score).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to do'**
+  String parentActivitiesToDo({required int count});
+
+  /// Home: activities sent and waiting for the therapist's feedback (a count, not a score).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for feedback'**
+  String parentActivitiesWaiting({required int count});
+
+  /// Home: activities done this week (a count, not a score).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String parentActivitiesDone({required int count});
+
+  /// Home section heading: the care team's latest feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent feedback'**
+  String get parentFeedbackHeading;
+
+  /// Home: no feedback yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback from the care team on your activities appears here.'**
+  String get parentFeedbackNone;
+
+  /// Home: kind, author and date of a feedback item.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {author} · {date}'**
+  String parentFeedbackByline({
+    required String kind,
+    required String author,
+    required String date,
+  });
+
+  /// Kind of feedback on an activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged'**
+  String get feedbackKindAcknowledgement;
+
+  /// Kind of feedback on an activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for changes'**
+  String get feedbackKindRevisionRequest;
+
+  /// Kind of feedback on an activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked a question'**
+  String get feedbackKindClarificationRequest;
+
+  /// Kind of feedback on an activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get feedbackKindComment;
+
+  /// Home section heading: the child's therapists.
+  ///
+  /// In en, this message translates to:
+  /// **'Care team'**
+  String get parentCareTeamHeading;
+
+  /// Home: no care team yet.
+  ///
+  /// In en, this message translates to:
+  /// **'The clinic assigns your child\'s care team.'**
+  String get parentCareTeamNone;
+
+  /// Home: a care team member's designation and service.
+  ///
+  /// In en, this message translates to:
+  /// **'{designation}, {service}'**
+  String parentCareTeamRole({
+    required String designation,
+    required String service,
+  });
+
+  /// Home: link to the support screen with the urgent-help numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Need urgent help?'**
+  String get parentUrgentHelp;
+
+  /// Therapist Today: clinical access not approved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clinical access is waiting for approval. Patient information appears here once it is approved.'**
+  String get therapistAccessPending;
+
+  /// Therapist Today: clinical access withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clinical access is not active, so patient information is not shown. Please speak to the clinic administration.'**
+  String get therapistAccessRevoked;
+
+  /// Count tile and section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned patients'**
+  String get therapistAssignedPatients;
+
+  /// Count tile: home activities assigned and not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Active home activities'**
+  String get therapistActiveTasks;
+
+  /// Count tile and section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your review'**
+  String get therapistAwaitingReview;
+
+  /// Therapist Today section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s appointments'**
+  String get therapistScheduleHeading;
+
+  /// Therapist Today: no appointments today.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments today.'**
+  String get therapistScheduleNone;
+
+  /// Therapist Today section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Next seven days'**
+  String get therapistUpcomingHeading;
+
+  /// Therapist Today: nothing upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments in the next seven days.'**
+  String get therapistUpcomingNone;
+
+  /// Therapist Today: review queue empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No submissions are waiting for your review.'**
+  String get therapistReviewNone;
+
+  /// Therapist Today section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent submissions'**
+  String get therapistRecentHeading;
+
+  /// Therapist Today: no submissions yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions from families appear here.'**
+  String get therapistRecentNone;
+
+  /// Therapist Today: patient and time of a submission.
+  ///
+  /// In en, this message translates to:
+  /// **'{patient} · sent {date}'**
+  String therapistSubmittedBy({required String patient, required String date});
+
+  /// Therapist Today: no assigned patients.
+  ///
+  /// In en, this message translates to:
+  /// **'No patients are assigned to you yet.'**
+  String get therapistPatientsNone;
+
+  /// Therapist Today: a patient's clinic number.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient number {number}'**
+  String therapistPatientNumber({required String number});
+
+  /// Therapist Today: only part of a long list is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} shown'**
+  String therapistPatientsShown({required int shown, required int total});
+
+  /// Heading of the admin's first screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic overview'**
+  String get adminOverviewTitle;
+
+  /// Admin overview for a role without any of its sections.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this overview applies to your role.'**
+  String get adminNothingToShow;
+
+  /// Admin overview section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients'**
+  String get adminPatientsHeading;
+
+  /// Count tile: patients registered with the clinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get adminPatientsRegistered;
+
+  /// Count tile: active patients.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminPatientsActive;
+
+  /// Count tile: patients registered by families, not yet admitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Prospective'**
+  String get adminPatientsProspective;
+
+  /// Admin overview section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get adminEmployeesHeading;
+
+  /// Count tile: active employees.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminEmployeesActive;
+
+  /// Count tile: employees on leave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get adminEmployeesOnLeave;
+
+  /// Count tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Therapists with clinical access'**
+  String get adminTherapistsWithAccess;
+
+  /// Admin overview section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get adminAppointmentsHeading;
+
+  /// Count tile: appointments scheduled today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get adminAppointmentsToday;
+
+  /// Count tile: appointments this week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get adminAppointmentsWeek;
+
+  /// Admin overview: today's appointments by outcome (counts).
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {completed} completed · {noShow} did not attend · {cancelled} cancelled'**
+  String adminTodayBreakdown({
+    required int completed,
+    required int noShow,
+    required int cancelled,
+  });
+
+  /// Admin overview section heading (totals only).
+  ///
+  /// In en, this message translates to:
+  /// **'Home activities'**
+  String get adminTherapyHeading;
+
+  /// Count tile: home activities assigned and not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminTherapyActive;
+
+  /// Count tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review'**
+  String get adminTherapyAwaitingReview;
+
+  /// Count tile: activity occurrences past their due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due'**
+  String get adminTherapyOverdue;
+
+  /// Admin overview section heading: work queues.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get adminQueuesHeading;
+
+  /// Admin work queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking requests'**
+  String get queueBookingRequests;
+
+  /// Admin work queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian verifications'**
+  String get queueGuardianVerifications;
+
+  /// Admin work queue (administrative and technical).
+  ///
+  /// In en, this message translates to:
+  /// **'Escalations'**
+  String get queueEscalations;
+
+  /// Admin work queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy requests'**
+  String get queuePrivacyRequests;
+
+  /// Admin work queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open staff invitations'**
+  String get queueInvitations;
+
+  /// Heading of the weekly appointment chart.
+  ///
+  /// In en, this message translates to:
+  /// **'This week, Monday to Sunday'**
+  String get chartWeekTitle;
+
+  /// Chart legend and table column: confirmed appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get chartConfirmed;
+
+  /// Chart legend and table column: cancelled appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get chartCancelled;
+
+  /// Table column of the weekly appointment table.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get chartDay;
+
+  /// Switches the weekly chart to a table.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as table'**
+  String get chartShowTable;
+
+  /// Switches the weekly table back to the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as chart'**
+  String get chartShowChart;
+
+  /// Screen-reader label and tooltip of one day in the weekly chart.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {confirmed} confirmed, {cancelled} cancelled'**
+  String chartDaySummary({
+    required String day,
+    required int confirmed,
+    required int cancelled,
+  });
+
+  /// The weekly chart has no appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments this week yet.'**
+  String get chartNoAppointments;
+
+  /// Support screen section heading: urgent-help numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent help'**
+  String get supportUrgentHeading;
+
+  /// Support screen when the clinic has not configured urgent-help numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent-help numbers have not been set up yet.'**
+  String get supportUrgentNone;
+
+  /// Support screen section heading: clinic contact details.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic'**
+  String get supportClinicHeading;
+
+  /// Support screen label.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get supportAddress;
+
+  /// Support screen label.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get supportPhone;
+
+  /// Support screen label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get supportEmail;
+
+  /// Support screen label.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get supportWebsite;
+
+  /// Support screen label.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get supportHours;
+
+  /// Support screen: the clinic is closed that day.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get supportClosed;
+
+  /// Support screen: the time zone of the opening hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are India Standard Time.'**
+  String get supportTimezone;
+
+  /// Support screen label: in person, online.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get supportConsultations;
+
+  /// Support screen label: languages the clinic works in.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get supportLanguages;
+
+  /// Support screen when no clinic branch is configured.
+  ///
+  /// In en, this message translates to:
+  /// **'The clinic\'s contact details are not available yet.'**
+  String get supportNoBranch;
+
+  /// Support screen when the clinic information could not be loaded. Keeps the emergency notice visible.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is not monitored for emergencies. The clinic\'s contact details and urgent-help numbers could not be loaded.'**
+  String get supportUnavailable;
+
+  /// Language name.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Language name.
+  ///
+  /// In en, this message translates to:
+  /// **'Telugu'**
+  String get languageTelugu;
+
+  /// Language name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get languageHindi;
+
+  /// Sign-in screen after a staff web session was signed out for inactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{You were signed out after 1 minute without activity. Please sign in again.} other{You were signed out after {minutes} minutes without activity. Please sign in again.}}'**
+  String signInIdleEnded({required int minutes});
 }
 
 class _AppLocalizationsDelegate

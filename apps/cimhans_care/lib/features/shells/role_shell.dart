@@ -1,4 +1,5 @@
 import 'package:cimhans_care/core/routing/navigation.dart';
+import 'package:cimhans_care/core/session/idle_lock.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/features/shells/adaptive_shell_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,18 +23,22 @@ class RoleShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
-    return AdaptiveShellScaffold(
-      spec: spec,
-      permissions: session is SignedIn ? session.permissions : const <String>{},
-      currentPath: location,
-      selectedIndex: navigationShell.currentIndex,
-      // Choosing the current destination again returns to its first screen.
-      onSelectIndex: (index) => navigationShell.goBranch(
-        index,
-        initialLocation: index == navigationShell.currentIndex,
+    final signedIn = session is SignedIn ? session : null;
+    return IdleLock(
+      minutes: signedIn?.idleLockMinutes,
+      child: AdaptiveShellScaffold(
+        spec: spec,
+        permissions: signedIn?.permissions ?? const <String>{},
+        currentPath: location,
+        selectedIndex: navigationShell.currentIndex,
+        // Choosing the current destination again returns to its first screen.
+        onSelectIndex: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
+        onSelectPath: (path) => GoRouter.of(context).go(path),
+        body: navigationShell,
       ),
-      onSelectPath: (path) => GoRouter.of(context).go(path),
-      body: navigationShell,
     );
   }
 }
