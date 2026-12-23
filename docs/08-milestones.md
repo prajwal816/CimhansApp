@@ -9,7 +9,7 @@ documents are updated, and the work is committed. Screens that look right are no
 | M01-A Backend and database foundation | ✅ Done: verified locally on PGlite and in CI on PostgreSQL 17 (first run on GitHub: 51127988042, pre-M03 integration) |
 | M01-B Flutter shell and design system | 🟡 Implemented; web verified locally and in CI. Android (debug APKs of the three flavors) and iOS (debug, unsigned, no flavors) build in CI but have not run on a device (B1); release builds wait for the logo files (D1) |
 | M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check) and in CI (PostgreSQL 17, Auth emulator). Open: running on Android and iOS devices (as B1), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
-| M03 Dashboards | 🟡 Implemented on branch `m03-role-dashboards`; verified locally (backend on PGlite, Flutter tests, browser check). Open: idle lock across several tabs (D6), Android and iOS devices, CI on the branch; see the M03 section |
+| M03 Dashboards | 🟡 Implemented on branch `m03-role-dashboards`; verified locally (backend on PGlite, Flutter tests, browser check). Open: Android and iOS devices, the clinic's confirmation of the support details (D12, D15); see the M03 section |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
 | M05 Appointments | ⏳ (D4, D5, D6) |
 | M06 Therapy tasks and clinical records | ⏳ (D13) |
@@ -184,18 +184,17 @@ table), the support screen, the staff idle lock, and the clinic clock. Deviation
 | D3 | Dashboard counts are activity counts; no percentages, scores or comparisons appear anywhere (test on response shapes). | `dashboards.spec.ts` (every key and number of the three responses); `parent_home_test.dart` (nothing on Home is a percentage, score or ranking) | ✅ |
 | D4 | Admin overview has the weekly appointment chart with a table alternative; no patient names. | `admin_overview_test.dart`, goldens `dashboards/admin_week*`, web check `overview` (Monday to Sunday, the table, no child's name) | ✅ |
 | D5 | Support screen and the emergency notice exactly as `06-ui-spec.md` §6.5. | `support_page_test.dart` (notice, urgent help and clinic from settings; unconfirmed details marked; the numbers reach screen readers); web check `home` | ✅ the support screen; the notice in every conversation comes with messaging (M07) |
-| D6 | Staff web sessions lock after the configured idle time. | `idle_lock_test.dart` (staff only, the server's minutes, pointer and page-level activity, sign-out with a notice); web check `today` (an accessibility-tree action counts; signed out after the idle time) | 🟡 one tab ✅; see the note on several tabs |
+| D6 | Staff web sessions lock after the configured idle time. | `idle_lock_test.dart` (staff only, the server's minutes, pointer and page-level activity, activity shared between the app's tabs, sign-out with a notice); web check `today` (an accessibility-tree action counts; activity told to and heard from another tab; signed out after the idle time) | ✅ (limits below) |
 
 - Idle lock: a sign-out rather than a lock screen (`06-ui-spec.md` §6.5a). 30 minutes
-  (`security.staff_idle_lock_minutes`) is a development value, not clinic policy. Not done yet:
-  activity is counted per browser tab, while the sign-out applies to every tab of the browser,
-  so someone working in one tab is signed out by another idle tab; there is no warning before
-  the sign-out; the keyboard of a real phone was not tried.
+  (`security.staff_idle_lock_minutes`) is a development value, not clinic policy. The app's tabs
+  share activity, as they share the sign-in. Not done yet: a warning before the sign-out; the
+  keyboard of a real phone was not tried.
 - The browser check (`infrastructure/local/web-check`) found an accessibility fault that the
   widget tests had not: selectable text on the privacy request card and the support screen
   became a text field, which the web gives screen readers without its value, so the reference
   and the urgent-help numbers were not read. Fixed, with tests that fail on the old code.
-- Not run yet: Android and iOS devices (as B1); CI on the M03 branch runs with its pull request.
+- Not run yet: Android and iOS devices (as B1). CI on the M03 branch (pull request #6) passes; the run numbers are in the M03 report.
 - Clinic details (D15) are the supplied development reference, marked "Not yet confirmed by
   CIMHANS"; the PIN code is left empty while the two published codes disagree. Urgent-help
   numbers and the messaging notice wait for the clinic's approval (D12).

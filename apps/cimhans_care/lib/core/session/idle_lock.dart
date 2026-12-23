@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cimhans_care/core/session/activity_channel.dart';
 import 'package:cimhans_care/core/session/page_activity_stub.dart'
     if (dart.library.js_interop) 'package:cimhans_care/core/session/page_activity_web.dart';
 import 'package:cimhans_care/core/session/session.dart';
@@ -26,12 +27,27 @@ final pageActivityProvider = Provider<PageActivityListener>(
   (ref) => listenToPageActivity,
 );
 
+/// Opens the channel to the app's other tabs; [onOtherTab] runs when one of them is in use.
+typedef ActivityChannelOpener = ActivityChannel Function(
+  void Function() onOtherTab,
+);
+
+/// On the web a BroadcastChannel between the app's tabs; elsewhere nothing.
+final activityChannelProvider = Provider<ActivityChannelOpener>(
+  (ref) => openActivityChannel,
+);
+
+/// Activity here is told to the other tabs at most this often: soon enough for an idle time of
+/// minutes, without a message for every movement of the pointer.
+const Duration idleLockShareInterval = Duration(seconds: 10);
+
 /// How often the idle lock looks at the clock. A tab in the background may run timers less
 /// often; the lock then acts at the next check, or when the tab is shown again.
 const Duration idleLockCheckInterval = Duration(seconds: 15);
 
 /// Signs the user out after [minutes] without input: pointer, touch, scrolling, keys, typing or
-/// a screen reader's actions (AUTH-11). Null [minutes] (parents) or another platform than the
+/// a screen reader's actions (AUTH-11), in this tab or in another tab of the app in the same
+/// browser, since they share the sign-in. Null [minutes] (parents) or another platform than the
 /// web: does nothing.
 ///
 /// The time comes from the setting `security.staff_idle_lock_minutes` through `GET /me`; the
@@ -49,6 +65,8 @@ class IdleLock extends ConsumerStatefulWidget {
 class _IdleLockState extends ConsumerState<IdleLock> {
   Timer? _timer;
   void Function()? _stopPageActivity;
+  ActivityChannel? _otherTabs;
+  DateTime? _lastShared;
   late DateTime _lastActivity;
   late final AppLifecycleListener _lifecycle;
   bool _signingOut = false;
@@ -77,12 +95,13 @@ class _IdleLockState extends ConsumerState<IdleLock> {
     }
   }
 
-  /// The timer and the page's own input events, only while the lock applies.
+  /// The timer, the page's own input events and the other tabs, only while the lock applies.
   void _restart() {
     _stop();
     if (_enabled) {
       _timer = Timer.periodic(idleLockCheckInterval, (_) => _check());
       _stopPageActivity = ref.read(pageActivityProvider)(_activity);
+      _otherTabs = ref.read(activityChannelProvider)(_activityElsewhere);
     }
   }
 
@@ -91,6 +110,9 @@ class _IdleLockState extends ConsumerState<IdleLock> {
     _timer = null;
     _stopPageActivity?.call();
     _stopPageActivity = null;
+    _otherTabs?.close();
+    _otherTabs = null;
+    _lastShared = null;
   }
 
   bool _onKey(KeyEvent event) {
@@ -99,7 +121,23 @@ class _IdleLockState extends ConsumerState<IdleLock> {
     return false;
   }
 
-  void _activity() => _lastActivity = _now();
+  /// Input in this tab: counts here and is told to the other tabs, at most every
+  /// [idleLockShareInterval].
+  void _activity() {
+    final now = _now();
+    _lastActivity = now;
+    final otherTabs = _otherTabs;
+    final lastShared = _lastShared;
+    if (otherTabs != null &&
+        (lastShared == null ||
+            now.difference(lastShared) >= idleLockShareInterval)) {
+      _lastShared = now;
+      otherTabs.share();
+    }
+  }
+
+  /// Input in another tab of the app: counts here too, and is not passed on again.
+  void _activityElsewhere() => _lastActivity = _now();
 
   void _check() {
     final minutes = widget.minutes;

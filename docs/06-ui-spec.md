@@ -191,14 +191,16 @@ On the web, a staff session ends after `security.staff_idle_lock_minutes` withou
 (`GET /me` → `idleLockMinutes`; development value 30, not a clinic-approved policy). Activity is
 any pointer, touch, scroll, key, typing, click or focus on the page, including the clicks a screen
 reader sends to the accessibility tree and typing through an on-screen keyboard, which reach no
-Flutter pointer or key handler (the web build listens on the page itself). The app signs out and the sign-in screen says why: "You were signed out after 30 minutes
-without activity." It is a sign-out rather than a lock screen over the page, so the previous page
-and its data are closed. Parents and the phone apps are not affected. Known limits (follow-ups):
-each browser tab counts its own activity while the sign-in belongs to the whole browser, so a tab
-left idle for the full period also signs out a tab that is in use (expected from how the identity
-provider shares sign-ins between tabs; not yet tried in a browser; the fix is to share the last
-activity between tabs); there is no warning before the sign-out. The browser check covers the
-lock with a click on the accessibility tree; typing on a real phone's keyboard is not yet tried.
+Flutter pointer or key handler (the web build listens on the page itself). The sign-in belongs
+to the whole browser, so activity does too: each tab of the app tells the others when it is in
+use (a BroadcastChannel, at most every 10 seconds; the message carries no data and nothing is
+stored), and a tab signs out only when no tab has been used for the whole period. The app signs
+out and the sign-in screen says why: "You were signed out after 30 minutes without activity." It
+is a sign-out rather than a lock screen over the page, so the previous page and its data are
+closed. Parents and the phone apps are not affected. Known limits (follow-ups): there is no
+warning before the sign-out; browsers without BroadcastChannel count each tab on its own; typing
+on a real phone's keyboard is not yet tried. The browser check covers a click on the
+accessibility tree and activity in another tab.
 
 ### 6.6 Sign-in and accounts (AUTH-01…09, AUTH-14)
 

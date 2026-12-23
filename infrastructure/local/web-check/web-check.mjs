@@ -954,11 +954,25 @@ const FLOWS = {
     // Child Three is the trainee therapist's patient, Child Four nobody's yet.
     await expectNotShown(page, ['Sample Child Three', 'Sample Child Four', 'Sample calm-down routine']);
     await page.screenshot('therapist-today');
+    // The app's tabs share the sign-in, so they share activity too (a BroadcastChannel). A second
+    // channel in this page stands in for another tab: the browser delivers between channels of
+    // the same name, only never back to the sender.
+    await page.evaluate(`(() => {
+      window.__webCheckShared = 0;
+      window.__webCheckTab = new BroadcastChannel('cimhans-care-activity');
+      window.__webCheckTab.onmessage = () => window.__webCheckShared++;
+      return true;
+    })()`);
     await clockAhead(page, 20);
     await page.tap('Refresh');
+    await page.waitFor('the activity told to the other tabs', 'window.__webCheckShared >= 1');
     await clockAhead(page, 40);
     await stillAt(page, '/therapist', 20000);
-    await clockAhead(page, 51);
+    // Someone uses the app in "another tab": the idle time starts again here as well.
+    await page.evaluate(`(window.__webCheckTab.postMessage(null), true)`);
+    await clockAhead(page, 60);
+    await stillAt(page, '/therapist', 20000);
+    await clockAhead(page, 71);
     await page.waitFor('the idle sign-out', `location.hash.split('?')[0] === '#/sign-in'`, 30000);
     await page.waitFor('the idle notice', page.shows('You were signed out after 30 minutes without activity'));
     await page.screenshot('idle-lock-signed-out');

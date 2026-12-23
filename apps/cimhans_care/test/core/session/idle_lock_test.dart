@@ -1,6 +1,7 @@
 import 'package:cimhans_care/app.dart';
 import 'package:cimhans_care/core/routing/app_paths.dart';
 import 'package:cimhans_care/core/routing/app_router.dart';
+import 'package:cimhans_care/core/session/activity_channel.dart';
 import 'package:cimhans_care/core/session/idle_lock.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/core/time/clock.dart';
@@ -39,6 +40,31 @@ class FakePageActivity {
   void happens() => _onActivity?.call();
 }
 
+/// Stands in for the app's other tabs in the same browser (a BroadcastChannel on the web).
+class FakeOtherTabs implements ActivityChannel {
+  void Function()? _onOtherTab;
+  int open = 0;
+  int shared = 0;
+
+  ActivityChannel connect(void Function() onOtherTab) {
+    _onOtherTab = onOtherTab;
+    open++;
+    return this;
+  }
+
+  /// Someone uses the app in another tab.
+  void inUse() => _onOtherTab?.call();
+
+  @override
+  void share() => shared++;
+
+  @override
+  void close() {
+    open--;
+    _onOtherTab = null;
+  }
+}
+
 void main() {
   late DateTime now;
   late FakeAuthGateway auth;
@@ -63,6 +89,7 @@ void main() {
     int? minutes = 30,
     bool web = true,
     FakePageActivity? page,
+    FakeOtherTabs? tabs,
   }) async {
     setWindowSize(tester, const Size(1024, 900));
     await tester.pumpWidget(
@@ -79,6 +106,8 @@ void main() {
           clockProvider.overrideWithValue(() => now),
           idleLockOnThisPlatformProvider.overrideWithValue(web),
           if (page != null) pageActivityProvider.overrideWithValue(page.listen),
+          if (tabs != null)
+            activityChannelProvider.overrideWithValue(tabs.connect),
         ],
         child: const CimhansCareApp(),
       ),
@@ -146,6 +175,47 @@ void main() {
     },
   );
 
+  testWidgets('activity in another tab of the app counts here too', (
+    tester,
+  ) async {
+    // The tabs share the sign-in, so an idle tab's sign-out would end the busy one's too.
+    final tabs = FakeOtherTabs();
+    final router = await open(tester, tabs: tabs);
+    expect(tabs.open, 1);
+    await wait(tester, const Duration(minutes: 20));
+    tabs.inUse();
+    await wait(tester, const Duration(minutes: 20));
+    expect(currentLocation(router), AppPaths.therapistHome);
+    await wait(tester, const Duration(minutes: 10));
+    expect(currentLocation(router), AppPaths.signIn);
+    // Signed out: the other tabs are no longer listened to.
+    expect(tabs.open, 0);
+  });
+
+  testWidgets(
+    'activity here is told to the other tabs at most every 10 seconds, theirs not passed back',
+    (tester) async {
+      final tabs = FakeOtherTabs();
+      await open(tester, tabs: tabs);
+      expect(tabs.shared, 0);
+      await tester.tapAt(const Offset(600, 450));
+      await tester.pump();
+      expect(tabs.shared, 1);
+      // Within the interval: noticed here, not told again.
+      now = now.add(const Duration(seconds: 5));
+      await tester.tapAt(const Offset(600, 450));
+      await tester.pump();
+      expect(tabs.shared, 1);
+      now = now.add(const Duration(seconds: 5));
+      await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+      expect(tabs.shared, 2);
+      // What another tab told is not passed on: no echo between tabs.
+      now = now.add(const Duration(minutes: 1));
+      tabs.inUse();
+      expect(tabs.shared, 2);
+    },
+  );
+
   testWidgets('a hidden tab is checked as soon as it is shown again', (
     tester,
   ) async {
@@ -179,25 +249,32 @@ void main() {
     tester,
   ) async {
     final page = FakePageActivity();
+    final tabs = FakeOtherTabs();
     final router = await open(
       tester,
       accountType: AccountType.parent,
       minutes: null,
       page: page,
+      tabs: tabs,
     );
+    await tester.tapAt(const Offset(600, 450));
     await wait(tester, const Duration(hours: 3));
     expect(currentLocation(router), AppPaths.parentHome);
     expect(auth.calls, isNot(contains('signOut')));
     expect(page.listening, 0);
+    expect((tabs.open, tabs.shared), (0, 0));
   });
 
   testWidgets('only on the web: the phone apps use the device lock', (
     tester,
   ) async {
     final page = FakePageActivity();
-    final router = await open(tester, web: false, page: page);
+    final tabs = FakeOtherTabs();
+    final router = await open(tester, web: false, page: page, tabs: tabs);
+    await tester.tapAt(const Offset(600, 450));
     await wait(tester, const Duration(hours: 3));
     expect(currentLocation(router), AppPaths.therapistHome);
     expect(page.listening, 0);
+    expect((tabs.open, tabs.shared), (0, 0));
   });
 }
