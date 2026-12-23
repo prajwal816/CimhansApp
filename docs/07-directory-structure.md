@@ -53,11 +53,14 @@ milestone.
 │       ├── lib/
 │       │   ├── main.dart  app.dart
 │       │   ├── core/              ✅ api/, auth/ (identity provider gateway), branding/, config/,
-│       │   │                         design_system/, routing/, session/ (state from GET /me)
+│       │   │                         design_system/, routing/, session/ (state from GET /me, staff
+│       │   │                         idle lock), time/ (clinic time, clock)
 │       │   ├── features/          ✅ auth/ (welcome, sign-in, sign-up, verification, registration,
 │       │   │                         invitation, second factor, consents), settings/, shells/,
-│       │   │                         shared/, dev/ (gallery, diagnostics);
-│       │   │                         parent/, therapist/, admin/ ⏳ M03–M08
+│       │   │                         shared/, dev/ (gallery, diagnostics), dashboards/ (M03: parent
+│       │   │                         home, therapist "Today", admin overview, their shared parts
+│       │   │                         and data), support/ (clinic details, urgent help);
+│       │   │                         parent/, therapist/, admin/ ⏳ M04–M08
 │       │   └── l10n/              ✅ app_en.arb; generated/ (committed, checked in CI)
 │       ├── config/                ✅ dev.json, staging.json, prod.json (no secrets)
 │       ├── assets/fonts/          ✅ Noto Sans, Telugu, Devanagari (with their OFL licences)
@@ -97,9 +100,10 @@ milestone.
   documents. Synthetic data uses `Sample …` names and `@example.com` addresses.
 - **No secrets in the repository.** `.env` files are ignored; `.env.example` files contain only
   placeholders and safe local defaults.
-- **Feature code goes in the feature's folder** (`backend/src/modules/<domain>/`,
-  `apps/cimhans_care/lib/features/<role>/<feature>/`); shared code moves to `core/` only when a
-  second feature needs it.
+- **Feature code goes in the feature's folder** (`backend/src/modules/<domain>/`;
+  `apps/cimhans_care/lib/features/<feature>/` for a feature of several account types, such as the
+  M03 dashboards, and `lib/features/<role>/<feature>/` for a feature of one account type); shared
+  code moves to `core/` only when a second feature needs it.
 - **Tests sit next to what they test:** unit tests as `*.spec.ts` beside the source file; database
   rule tests in `backend/test/database/`; HTTP tests in `backend/test/e2e/`. Flutter tests mirror
   `lib/` under `apps/cimhans_care/test/` (Dart's convention); golden tests live in `test/golden/`.

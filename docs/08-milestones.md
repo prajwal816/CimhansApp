@@ -6,10 +6,10 @@ documents are updated, and the work is committed. Screens that look right are no
 
 | Milestone | Status |
 |---|---|
-| M01-A Backend and database foundation | ✅ Done: verified locally on PGlite; first CI run on PostgreSQL 17 pending (no remote yet) |
-| M01-B Flutter shell and design system | 🟡 Implemented; verified locally for web. Open: Android and iOS builds (B1) and the first CI run (B8); release builds wait for the logo files (D1) |
-| M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check). Open: Android and iOS (as B1), the first CI run (C11), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
-| M03 Dashboards | ⏳ |
+| M01-A Backend and database foundation | ✅ Done: verified locally on PGlite and in CI on PostgreSQL 17 (first run on GitHub: 51127988042, pre-M03 integration) |
+| M01-B Flutter shell and design system | 🟡 Implemented; web verified locally and in CI. Android (debug APKs of the three flavors) and iOS (debug, unsigned, no flavors) build in CI but have not run on a device (B1); release builds wait for the logo files (D1) |
+| M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check) and in CI (PostgreSQL 17, Auth emulator). Open: running on Android and iOS devices (as B1), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
+| M03 Dashboards | 🟡 Implemented on branch `m03-role-dashboards`; verified locally (backend on PGlite, Flutter tests, browser check). Open: idle lock across several tabs (D6), Android and iOS devices, CI on the branch; see the M03 section |
 | M04 Clinic management | ⏳ (D8, D11, D15) |
 | M05 Appointments | ⏳ (D4, D5, D6) |
 | M06 Therapy tasks and clinical records | ⏳ (D13) |
@@ -61,7 +61,7 @@ CI workflow; local PostgreSQL 17 compose file.
 | A8 | Configuration refuses unsafe production settings and never prints values | `env.spec.ts` | ✅ |
 | A9 | Contract committed and current | `npm run openapi:check` | ✅ |
 | A10 | Lint, format, typecheck, build clean; coverage ≥ 80 % lines | `npm run lint`, `format:check`, `typecheck`, `build`, `test:cov` (86.8 % lines) | ✅ |
-| A11 | The same tests pass on PostgreSQL 17 | CI job `backend-postgres` | ⏳ first push |
+| A11 | The same tests pass on PostgreSQL 17 | CI job `backend-postgres` | ✅ (first GitHub run 51127988042, and every run since) |
 
 ## M01-B · Flutter shell and design system 🟡
 
@@ -72,18 +72,18 @@ and dark themes and components; the three role shells with adaptive navigation; 
 account-type guard; `dev`-only design gallery and diagnostics screen; English ARB strings; the
 generated API client `packages/cimhans_api`; Android product flavors; a web build that loads
 nothing from third-party servers; golden, accessibility and rule tests; the branding check; CI
-jobs. Not done yet: it is verified for web only (see B1 and B8).
+jobs. Not done yet: Android and iOS build in CI but have not run on a device (see B1).
 
 | # | Acceptance criterion | Verified by | Result |
 |---|---|---|---|
-| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. | Web: `flutter build web` with `config/dev.json` and with `config/staging.json` (local). Android: flavors in `android/app/build.gradle.kts`, CI job `flutter-android`. iOS: CI job `flutter-ios` (without flavors) | 🟡 web ✅; Android ⏳ (no Android SDK on the development machine; first CI run); iOS ⏳ flavors need Xcode on macOS |
+| B1 | `apps/cimhans_care` builds for Android, iOS (on macOS) and web in three configurations, `dev`, `staging`, `prod`: values from `--dart-define-from-file=config/<env>.json` on every platform (web has no native flavors), plus Android/iOS flavors so the three can be installed side by side. | Web: `flutter build web` with `config/dev.json` and with `config/staging.json` (local). Android: flavors in `android/app/build.gradle.kts`, CI job `flutter-android`. iOS: CI job `flutter-ios` (without flavors) | 🟡 web ✅; Android: the three flavors build in CI (debug APKs), not yet installed on a phone (no Android SDK on the development machine); iOS: builds in CI (debug, unsigned), flavors need Xcode on macOS |
 | B2 | Design tokens and light/dark themes exactly as `06-ui-spec.md` §3–4; no colour or font-size literals outside `lib/core/design_system/`. | `components_test.dart` (themes, type scale, fonts of every component style), `contrast_test.dart`, `source_rules_test.dart` | ✅ |
 | B3 | Three role shells with the navigation of `06-ui-spec.md` §5 and responsive layouts at 360, 768, 1024 and 1440 dp (golden tests, light and dark, text scale 1.0 and 2.0). | `shells_golden_test.dart` (48 images), `components_golden_test.dart` (8), `screens_golden_test.dart` (4), `adaptive_shell_scaffold_test.dart`, `accessibility_test.dart` (Flutter's tap-target, label and contrast guidelines) | ✅ goldens made on Windows; elsewhere they are rendered without pixel comparison |
 | B4 | Router: `/parent`, `/therapist`, `/admin` trees; a guard sends any route of another account type to the user's own home (unit-tested); no role switcher exists anywhere. Until M02 the session is "signed out" and the shells are reachable only in widget tests and a `dev`-only design gallery that is excluded from `staging` and `prod` builds. | `redirect_test.dart`, `app_router_test.dart`, `source_rules_test.dart`; the staging web build contains none of the developer-tool code and answers `/#/dev/gallery` with "not found" (checked in Edge) | ✅ |
 | B5 | `packages/cimhans_api` generated from `contracts/openapi.json`; the `dev` configuration calls `GET /health/live` and shows the result on a diagnostics screen. | `tool/generate_api_client.sh --check`, `diagnostics_page_test.dart`; dev web build in Edge against the local API: "The API is reachable (status: ok)", and with the API stopped "The API could not be reached." | ✅ |
 | B6 | Logo: text placeholder in dev; a release (`prod`) build fails with a clear message if the official logo files are missing. No other logo artwork exists in the app. | `components_test.dart` (BrandLogo), `check_branding_test.dart`; `tool/build_release.sh web staging` and `tool/build_release.ps1 -Target web -Environment prod` stop with the D1 message (exit 1); the Flutter template's icons are replaced by plain black placeholders | ✅ release builds stay blocked until D1, by design |
-| B7 | All strings in ARB files (en); `flutter gen-l10n` runs in CI. | `source_rules_test.dart`; `flutter gen-l10n` reproduces the committed files byte for byte; CI step | ✅ locally; CI ⏳ first push |
-| B8 | CI job: `flutter analyze`, `flutter test`, `flutter build web --dart-define-from-file=config/dev.json`. | `.github/workflows/ci.yml` jobs `flutter`, `flutter-android`, `flutter-ios`; the same commands pass locally | ⏳ first push (no remote yet) |
+| B7 | All strings in ARB files (en); `flutter gen-l10n` runs in CI. | `source_rules_test.dart`; `flutter gen-l10n` reproduces the committed files byte for byte; CI step | ✅ locally and in CI |
+| B8 | CI job: `flutter analyze`, `flutter test`, `flutter build web --dart-define-from-file=config/dev.json`. | `.github/workflows/ci.yml` jobs `flutter`, `flutter-android`, `flutter-ios`; the same commands pass locally | ✅ (first GitHub run 51127988042) |
 
 Open items found in M01-B (none blocks M02):
 
@@ -135,8 +135,8 @@ against the emulator and the local API.
 | C7 | Rate limits with 429 + `Retry-After`; stricter on `/auth/*`. | `rate-limit.spec.ts` | ✅ (per API instance, ADR-019) |
 | C8 | Bootstrap CLI creates the first super admin and clinical director once, refuses afterwards, audited. | `bootstrap.spec.ts` (every guard checked by mutation), `test/emulator` | ✅ |
 | C9 | Audit service writes `audit_logs` for every write and every denied patient-scoped request. | `test/database/audit.spec.ts` and the audit rows asserted in each endpoint's tests; `privacy-requests.spec.ts` for a denied patient | ✅ |
-| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` on the web build against the emulator and the API (M02.5: parent, staff, parents' optional second factor, a real invitation accepted, consent review, password reset, API unreachable, deactivated account; only the app, the API and the emulator contacted) | 🟡 web ✅; Android and iOS not built (as B1) |
-| C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. | `backend-auth-emulator` job; the same command passed locally (`infrastructure/local/firebase-emulator`: `npm run test:backend`) | 🟡 first CI run pending (no remote) |
+| C10 | Flutter: sign-in, registration, verification, MFA enrolment, invitation acceptance, consent review; after sign-in `GET /me` decides the shell; sign out and sign out everywhere. | `flutter test` (session, sign-in flows, accessibility, goldens); `infrastructure/local/web-check` on the web build against the emulator and the API (M02.5: parent, staff, parents' optional second factor, a real invitation accepted, consent review, password reset, API unreachable, deactivated account; only the app, the API and the emulator contacted) | 🟡 web ✅; Android and iOS build in CI but have not run on a device (as B1) |
+| C11 | Tests run against the Firebase Auth emulator in CI; no real Firebase project credentials in the repository. | `backend-auth-emulator` job; the same command passed locally (`infrastructure/local/firebase-emulator`: `npm run test:backend`) | ✅ (first GitHub run 51127988042) |
 
 - The browser check found two faults that the tests with the fake identity provider cannot see.
   Setting up the text-message factor sent `"displayName": null`, which Firebase refuses (the
@@ -165,18 +165,40 @@ An audit between M02 and M03: PostgreSQL 17 verification, Firebase and browser c
 dependency review, corrections with regression tests, and the decision register. Findings,
 evidence and the M03 recommendation: `docs/reports/M02_5_ENGINEERING_VERIFICATION_REPORT.md`.
 
-## M03 · Dashboards ⏳
+## M03 · Dashboards 🟡
 
-Requirements: PAR-01, PAR-02, PAR-14, THR-01, ADM-01, AUTH-11.
+Brief: [`milestone-briefs/m03-dashboards.md`](milestone-briefs/m03-dashboards.md). Requirements: PAR-01, PAR-02, PAR-14, THR-01, ADM-01, AUTH-11.
 
-| # | Acceptance criterion |
-|---|---|
-| D1 | `GET /clinic` (public) returns branch, hours, public services, urgent-help numbers and the messaging notice from settings. |
-| D2 | Parent, therapist and admin dashboard endpoints return only data the caller may see (tests with two families and two therapists). |
-| D3 | Dashboard counts are activity counts; no percentages, scores or comparisons appear anywhere (test on response shapes). |
-| D4 | Admin overview has the weekly appointment chart with a table alternative; no patient names. |
-| D5 | Support screen and the emergency notice exactly as `06-ui-spec.md` §6.5. |
-| D6 | Staff web sessions lock after the configured idle time. |
+Delivered on branch `m03-role-dashboards`. Backend: `GET /clinic` (public), announcements, and
+one dashboard endpoint per account type (counts and the caller's own data only); reference
+settings for the clinic's contact details (D15, unconfirmed) and the idle time; dev seed 0003 with
+a second family and a trainee therapist. App: the first screen of each shell (parent home with a
+child selector, therapist "Today", admin overview by permission with the week chart and its
+table), the support screen, the staff idle lock, and the clinic clock. Deviations:
+`04-api-spec.md` § M03.
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| D1 | `GET /clinic` (public) returns branch, hours, public services, urgent-help numbers and the messaging notice from settings. | `clinic.spec.ts` (from settings; services without durations or fees; changes followed; a malformed setting refused without revealing it; missing details empty or unconfirmed); web check `home` | ✅ |
+| D2 | Parent, therapist and admin dashboard endpoints return only data the caller may see (tests with two families and two therapists). | `dashboards.spec.ts`: Parent One and Parent Three, the speech and the trainee therapist; another family's child answered `404` and audited; revoked links and clinical access; admin sections by permission (clinic admin, super admin, front desk); web check `home` (Parent One sees neither of Parent Three's children) | ✅ |
+| D3 | Dashboard counts are activity counts; no percentages, scores or comparisons appear anywhere (test on response shapes). | `dashboards.spec.ts` (every key and number of the three responses); `parent_home_test.dart` (nothing on Home is a percentage, score or ranking) | ✅ |
+| D4 | Admin overview has the weekly appointment chart with a table alternative; no patient names. | `admin_overview_test.dart`, goldens `dashboards/admin_week*`, web check `overview` (Monday to Sunday, the table, no child's name) | ✅ |
+| D5 | Support screen and the emergency notice exactly as `06-ui-spec.md` §6.5. | `support_page_test.dart` (notice, urgent help and clinic from settings; unconfirmed details marked; the numbers reach screen readers); web check `home` | ✅ the support screen; the notice in every conversation comes with messaging (M07) |
+| D6 | Staff web sessions lock after the configured idle time. | `idle_lock_test.dart` (staff only, the server's minutes, pointer and page-level activity, sign-out with a notice); web check `today` (an accessibility-tree action counts; signed out after the idle time) | 🟡 one tab ✅; see the note on several tabs |
+
+- Idle lock: a sign-out rather than a lock screen (`06-ui-spec.md` §6.5a). 30 minutes
+  (`security.staff_idle_lock_minutes`) is a development value, not clinic policy. Not done yet:
+  activity is counted per browser tab, while the sign-out applies to every tab of the browser,
+  so someone working in one tab is signed out by another idle tab; there is no warning before
+  the sign-out; the keyboard of a real phone was not tried.
+- The browser check (`infrastructure/local/web-check`) found an accessibility fault that the
+  widget tests had not: selectable text on the privacy request card and the support screen
+  became a text field, which the web gives screen readers without its value, so the reference
+  and the urgent-help numbers were not read. Fixed, with tests that fail on the old code.
+- Not run yet: Android and iOS devices (as B1); CI on the M03 branch runs with its pull request.
+- Clinic details (D15) are the supplied development reference, marked "Not yet confirmed by
+  CIMHANS"; the PIN code is left empty while the two published codes disagree. Urgent-help
+  numbers and the messaging notice wait for the clinic's approval (D12).
 
 ## M04 · Clinic management ⏳
 

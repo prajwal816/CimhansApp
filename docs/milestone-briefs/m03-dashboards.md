@@ -66,7 +66,8 @@ when the screens behind them exist: no button leads nowhere.
 11. Shared dashboard parts: page header, section, count tile, appointment summary, item lists,
     states (loading, empty, error with retry); clinic data provider.
 12. Parent home (child switcher kept in memory only), therapist "Today", admin overview (bar chart
-    with "Show as table"), Support screen (§6.5) under More, for every account type.
+    with "Show as table"), Support screen (§6.5) under the parent's More, as the navigation table of
+    `06-ui-spec.md` §5 has it (staff reach the clinic through their own channels).
 13. Staff idle lock on the web: sign out after the configured idle time, notice on the sign-in
     screen.
 14. Tests: routing per account type, states, child switching without mixing data, sign-out
@@ -82,4 +83,6 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | 1 Seeds | done |
 | 2–9 Backend | done: endpoints, tests (`test/e2e/clinic`, `announcements`, `dashboards`, `me`), contract, `04-api-spec.md` |
 | 10 API client | done |
-| 11–15 App | in progress |
+| 11–14 App | done: shared parts, the three dashboards, Support, idle lock (web), tests (unit, widget, routing, accessibility, widths 320–1440 at 100 % and 200 % text, goldens); `06-ui-spec.md` "as built" notes |
+| 15 Web check, Android | web check done: flows `home`, `today`, `overview`, all earlier flows re-run (the privacy flow led to the screen reader fix of the request card and the support screen); Android not run: no Android SDK or connected phone on the development machine (`docs/reports/M03_INTEGRATION_AND_DASHBOARD_IMPLEMENTATION_REPORT.md`, section C) |
+| 16 Report, pull request | in progress: PostgreSQL logging review (`docs/operations/postgresql-logging.md`), decision status, final report, pull request and CI |
