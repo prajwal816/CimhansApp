@@ -12,16 +12,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/clinic_fixtures.dart';
 import '../helpers/fake_api.dart';
+import '../helpers/heading_order.dart';
 import '../helpers/test_app.dart';
 
-/// The guidelines of `docs/06-ui-spec.md` §8 (touch targets, labels, text contrast) on the
-/// M04 pages, with their content, in both themes, on a phone and a desktop width. The windows
-/// are tall enough for every section: the guidelines skip what is not on screen.
+/// The guidelines of `docs/06-ui-spec.md` §8 (touch targets, labels, text contrast, headings
+/// read before the text of their section) on the M04 pages, with their content, in both
+/// themes, on a phone and a desktop width. The windows are tall enough for every section: the
+/// guidelines skip what is not on screen.
 Future<void> _expectGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await expectLater(tester, meetsGuideline(headingOrderGuideline));
 }
 
 final AppLocalizations _l10n = lookupAppLocalizations(const Locale('en'));

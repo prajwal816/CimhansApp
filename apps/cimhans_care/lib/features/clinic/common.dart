@@ -169,34 +169,39 @@ class ClinicSection extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: CimhansSpacing.md),
     child: CimhansCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // The trailing status or action beside the title, or below it when the screen
-          // (or the text size) leaves no room.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: CimhansSpacing.xs,
-            runSpacing: CimhansSpacing.xxs,
-            children: <Widget>[
-              // Its own node: a section with a single control (a drop-down, say) would otherwise
-              // merge the two, and the control would be announced as the section's heading.
-              Semantics(
-                container: true,
-                header: true,
-                headingLevel: 2,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
+      // Each text a node of its own, in the order shown. Merged into the card, the plain texts
+      // became the card's own text, which screen readers read before the heading inside it.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // The trailing status or action beside the title, or below it when the screen
+            // (or the text size) leaves no room.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: CimhansSpacing.xs,
+              runSpacing: CimhansSpacing.xxs,
+              children: <Widget>[
+                // Its own node: a section with a single control (a drop-down, say) would otherwise
+                // merge the two, and the control would be announced as the section's heading.
+                Semantics(
+                  container: true,
+                  header: true,
+                  headingLevel: 2,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-              ),
-              ?trailing,
-            ],
-          ),
-          const SizedBox(height: CimhansSpacing.xs),
-          ...children,
-        ],
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: CimhansSpacing.xs),
+            ...children,
+          ],
+        ),
       ),
     ),
   );

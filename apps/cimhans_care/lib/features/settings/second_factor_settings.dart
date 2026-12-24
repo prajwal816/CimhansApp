@@ -77,48 +77,56 @@ class _SecondFactorSettingsState extends ConsumerState<SecondFactorSettings> {
         : factors.hasValue && widget.optional
         ? l10n.settingsSecondFactorOff
         : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        // A node of its own: in a list item, the heading would otherwise take in the text below
-        // it, and the whole section would be read as one heading.
-        Semantics(
-          header: true,
-          container: true,
-          child: Text(
-            l10n.settingsSecondFactorHeading,
-            style: textTheme.titleMedium,
+    // Each text a node of its own, in the order shown: merged into the list item, the text
+    // below the heading became the item's own text, which screen readers read first.
+    return Semantics(
+      explicitChildNodes: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // A node of its own: in a list item, the heading would otherwise take in the text below
+          // it, and the whole section would be read as one heading.
+          Semantics(
+            header: true,
+            container: true,
+            child: Text(
+              l10n.settingsSecondFactorHeading,
+              style: textTheme.titleMedium,
+            ),
           ),
-        ),
-        buttonGap,
-        if (error != null)
-          FormNotice.error(
-            authFailureMessage(
-              l10n,
-              error is AuthFailure
-                  ? error.reason
-                  : AuthFailureReason.unavailable,
-            ),
-          )
-        else if (status != null)
-          Text(status, style: textTheme.bodyMedium),
-        if (!widget.optional)
-          Text(l10n.settingsSecondFactorStaff, style: textTheme.bodyMedium),
-        if (failure != null) ...<Widget>[buttonGap, FormNotice.error(failure)],
-        if (widget.optional && factors.hasValue && error == null) ...<Widget>[
           buttonGap,
-          if (enrolled == null)
-            OutlinedButton(
-              onPressed: () => context.go(AppPaths.parentSecondFactor),
-              child: Text(l10n.settingsSecondFactorAdd),
+          if (error != null)
+            FormNotice.error(
+              authFailureMessage(
+                l10n,
+                error is AuthFailure
+                    ? error.reason
+                    : AuthFailureReason.unavailable,
+              ),
             )
-          else
-            OutlinedButton(
-              onPressed: _busy ? null : _remove,
-              child: Text(l10n.settingsSecondFactorRemove),
-            ),
+          else if (status != null)
+            Text(status, style: textTheme.bodyMedium),
+          if (!widget.optional)
+            Text(l10n.settingsSecondFactorStaff, style: textTheme.bodyMedium),
+          if (failure != null) ...<Widget>[
+            buttonGap,
+            FormNotice.error(failure),
+          ],
+          if (widget.optional && factors.hasValue && error == null) ...<Widget>[
+            buttonGap,
+            if (enrolled == null)
+              OutlinedButton(
+                onPressed: () => context.go(AppPaths.parentSecondFactor),
+                child: Text(l10n.settingsSecondFactorAdd),
+              )
+            else
+              OutlinedButton(
+                onPressed: _busy ? null : _remove,
+                child: Text(l10n.settingsSecondFactorRemove),
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
