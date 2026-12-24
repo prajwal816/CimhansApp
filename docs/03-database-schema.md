@@ -159,7 +159,27 @@ No new tables: which consent documents an account must accept before using the a
 | `current_required_consent_documents(language)` | The published version of each required kind (privacy notice, terms of use; D9) in the language, else the English one. A kind with nothing published requires nothing; the API then refuses to create accounts (`503 registration_unavailable`). The kinds must match the API's `ACCOUNT_CONSENT_KINDS` (database test). |
 | `pending_consent_documents(user)` | The required documents, in the user's preferred language, that the user has not accepted in their current version, or withdrew afterwards. The API's consent gate and `GET /me` use it. |
 
-Per-child consents (treatment and others) are not account documents; they come with M04.
+Per-child consents (treatment and others) are not account documents. They were planned for
+M04 but wait for the clinic's texts (D9) and the question of who records paper consent
+(`05-permissions.md` §7).
+
+### 0011 · Clinic management (M04)
+
+| Item | Purpose |
+|---|---|
+| `version` on employee_profiles, patient_profiles, services, clinic_branches, guardian_relationships | Optimistic concurrency: `bump_version()` raises it on every update; the API updates `where version = $expected` and answers `412` otherwise (`04-api-spec.md` §3). |
+| employee_profile_changes | A therapist's proposed directory profile (biography, years of experience, consultation languages, specialisations), applied only when an admin approves it (THR-12). One pending proposal per employee (partial unique index); submitted by the employee's own account, decided only by an admin account (CH003/CH005); decided and withdrawn proposals never change (CH002); a rejection needs a note; never deleted. `text_items_valid()` checks the specialisations (trimmed, 2–60 characters, at most 12). |
+| Therapist assignment lifecycle | Assignments start `active` and only for patients who are active or on hold (CH004); `active` → `ended` only; an ended assignment never changes, and patient, therapist, service, start and assigner never change (CH002): a transfer ends one and creates another, so the history is complete. One active assignment per therapist, patient and service stays the unique index of 0006. |
+| `check_patient_assignments_closed` | A patient is discharged or archived only after every active assignment has ended (CH004; API `409 active_assignments`). |
+| Therapist profiles for clinical employees | Created, without clinical access, for clinical employees with a therapist account or no account yet (M02's invitation acceptance did not create them). Only the clinical director approves access. |
+| `audit_logs_action_idx` | Audit searches by action, newest first (ADM-14). |
+
+### 0012 · Archiving registrations (M04)
+
+The 0003 check required a patient number for every status but prospective, so a registration that
+was never activated (a duplicate or withdrawn one, PRD §7.6) could not be archived. Now: a
+prospective patient has no number; an activated patient keeps the number for life; an archived
+record that was never activated has neither a number nor an activation time.
 
 ## 5. State machines
 
@@ -171,6 +191,8 @@ PRD §7; the maps here are copied from the SQL.
 | users | `{"pending_verification": ["active", "deactivated"], "active": ["suspended", "deactivated"], "suspended": ["active", "deactivated"]}` |
 | patient_profiles | `{"prospective": ["active", "archived"], "active": ["on_hold", "discharged"], "on_hold": ["active", "discharged"], "discharged": ["active", "archived"]}` |
 | guardian_relationships | `{"pending": ["verified", "rejected"], "verified": ["revoked"]}` |
+| therapist_assignments (0011) | `{"active": ["ended"]}` |
+| employee_profile_changes (0011) | `{"pending": ["approved", "rejected", "withdrawn"]}` |
 | appointments | `{"pending": ["confirmed", "cancelled", "rescheduled"], "confirmed": ["checked_in", "cancelled", "rescheduled", "no_show"], "checked_in": ["in_progress", "cancelled"], "in_progress": ["completed"]}` |
 | attachments | `{"pending_upload": ["scanning", "deleted"], "scanning": ["available", "rejected"], "available": ["deleted"], "rejected": ["deleted"]}` |
 | resources | `{"draft": ["approved", "retired"], "approved": ["retired"]}` |
@@ -200,7 +222,7 @@ one `rescheduled` in one transaction; `rescheduled_to_id` is a deferred foreign 
 |---|---|
 | Append-only (insert only; CH001) | appointment_history, audit_logs, consent_records, task_submissions, task_submission_attachments, task_feedback, therapy_plan_revisions, message_attachments |
 | Insert, then one permitted change (CH001 on delete; CH002 otherwise) | messages (hide once), break_glass_sessions (end once) |
-| Never deleted (CH002) | users, patient_profiles, guardian_relationships, therapist_assignments, appointments, therapy_plans, task_occurrences, conversations, conversation_participants, escalations, consent_documents, privacy_requests, legal_holds |
+| Never deleted (CH002) | users, patient_profiles, guardian_relationships, therapist_assignments, employee_profile_changes, appointments, therapy_plans, task_occurrences, conversations, conversation_participants, escalations, consent_documents, privacy_requests, legal_holds |
 | Deleted only while draft | therapy_tasks, therapy_plan_goals (draft plan), clinical_notes, progress_reports |
 
 `TRUNCATE` is also blocked (statement trigger, CH001) on appointment_history, audit_logs,
@@ -213,8 +235,8 @@ environments (M10).
 
 | Folder | Content | Where |
 |---|---|---|
-| `database/seed/reference/` | The Nizampet branch (address to confirm, D15), opening hours (D15), the 16 services CIMHANS lists, **without** durations or fees and not bookable (D5), and policy settings with the D4 defaults. Idempotent. | Every environment |
-| `database/seed/dev/` | Fictional people (`Sample …`, `@example.com`, no phone numbers) and records that pass through every rule. Durations in this file are development values, not clinic policy. | `local`, `test`, `staging` only: refused by the CLI and again by the SQL itself |
+| `database/seed/reference/` | The Nizampet branch (address to confirm, D15), opening hours (D15), the 16 services CIMHANS lists, **without** durations or fees and not bookable (D5), and policy settings with the D4 defaults. 0003 (M04): the training and research programmes of CIMHANS's service structure as non-clinical, never-bookable catalogue entries without durations, fees or descriptions (names to confirm, D5). Idempotent; never overwrites what the clinic changed. | Every environment |
+| `database/seed/dev/` | Fictional people (`Sample …`, `@example.com`, no phone numbers) and records that pass through every rule. Durations in this file are development values, not clinic policy. 0004 (M04): an employee without an account, a published non-clinical profile, directory specialisations and a profile change waiting for approval. | `local`, `test`, `staging` only: refused by the CLI and again by the SQL itself |
 
 Seed history is kept in `schema_seeds` with namespaced keys (`reference/…`, `dev/…`).
 

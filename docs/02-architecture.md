@@ -101,15 +101,21 @@ backend/src/
 │   │                     generated table types, units of work, settings, SQL file runner, seeding
 │   ├── errors/           problem+json filter, database-error mapping, validation pipe
 │   ├── http/             request ids, no-store, access log, body-parser errors, rate limits,
-│   │                     cursor pagination, DTO helpers
+│   │                     cursor pagination, DTO helpers, If-Match and ETag (ADR-021)
 │   └── logging/          logger setup and redaction
 ├── modules/              one folder per business domain
 │   ├── health/           M01
 │   ├── consents/ users/ accounts/ permissions/ privacy-requests/      M02
-│   └── planned:          parents/ patients/ employees/ therapists/ directory/ catalog/
-│                         scheduling/ appointments/ therapy-plans/ tasks/ clinical-notes/
-│                         reports/ files/ messaging/ notifications/ escalations/ announcements/
-│                         billing/ analytics/ audit/ clinic-settings/
+│   ├── clinic/ announcements/ dashboards/                              M03
+│   ├── employees/        M04: employees, credentials, services offered, directory,
+│   │                     professional profile changes, staff account status
+│   ├── families/         M04: children (parents), patients, guardian links, parent accounts
+│   ├── allocation/       M04: therapist assignments, clinical access, My Patients
+│   ├── clinic-admin/     M04: service catalogue, clinic settings, branches, hours, holidays
+│   ├── audit-logs/       M04: audit log search and CSV export
+│   └── planned:          scheduling/ appointments/ therapy-plans/ tasks/ clinical-notes/
+│                         reports/ files/ messaging/ notifications/ escalations/
+│                         billing/ analytics/
 └── worker/               job definitions and the worker entry point (M05+)
 ```
 
@@ -248,6 +254,11 @@ apps/cimhans_care/lib/
   never queued offline in v1 (avoids conflicting clinical records); retries reuse the same
   `Idempotency-Key`.
 - **Localisation:** `flutter gen-l10n` with ARB files; English first; no hard-coded strings.
+- **M04 screens** (children, directory, My Patients, professional profile, clinical access and
+  the admin screens) live in `features/clinic/` and share its lists, loaders, forms and
+  confirmation dialogs (`common.dart`). After a change the API accepted, lists and records
+  beneath the open page and in other tabs load again (ADR-023); a stale edit is refused with
+  `412` (ADR-021).
 
 ## 6. Authentication and sessions
 
@@ -386,3 +397,6 @@ Secrets live in Secret Manager in cloud environments and in an untracked `.env` 
 | ADR-018 | Revocation by `auth_time` against `users.tokens_valid_after`; no account cache; no per-request call to Firebase | Accepted | One indexed query per request is cheap at clinic scale and makes role changes and deactivation immediate, so there is nothing to invalidate (the plan allowed a 60 s cache). Re-measure before production (M09). |
 | ADR-019 | Rate limits in memory per API instance (fixed 60 s windows, keys per address and per user) | Accepted for now | Uses `@nestjs/throttler`'s storage with own guards, so keys are not per route and only `Retry-After` is sent. With several Cloud Run instances each counts separately: choose a shared store with the deployment (M10). A shared store is needed as soon as more than one instance serves requests (Cloud Run maximum instances above 1) or counts must survive deployments; until then one instance keeps them exact. Candidates: a PostgreSQL table (no new service; one upsert per request) or a managed Redis (new service and cost, needs approval). |
 | ADR-020 | Second factor and App Check outside the emulator: authenticator app (TOTP) for staff, SMS only where CIMHANS accepts reCAPTCHA, App Check on mobile first | Proposed (D3) | SMS on the web needs Google reCAPTCHA (an ADR-016 exception), TOTP needs Identity Platform and cannot be tested on the emulator, App Check for Authentication is a Preview. Facts, options and the approvals CIMHANS must give: `docs/decisions/ADR-020-web-second-factor-and-app-check.md`. |
+| ADR-021 | Optimistic concurrency for records several staff edit: a `version` column and `If-Match` | Accepted (M04) | Two people editing the same patient, employee, service, branch or guardian link must not overwrite each other unseen. Migration 0011 adds `version` (raised by the `bump_version` trigger on every update); `GET` returns it as `ETag`, `PATCH` needs `If-Match` (`428` without, `412` when stale), and the app then says that someone changed the record meanwhile and asks to reload it before changing it again. Lifecycle actions are guarded by their state machines instead. |
+| ADR-022 | Leaving a field out keeps it, `null` clears it: presence records in the generated client; nullable enum references as `oneOf` | Accepted (M04) | A `PATCH` must tell "unchanged" from "cleared". `swagger_parser`'s `use_presence_records` gives optional nullable fields the type `({T? value})?`. OpenAPI 3.0.3 ignores `nullable` beside a `$ref`, so the generated client failed on `null` enum values; the contract writes them as `oneOf: [$ref, {enum: [null]}]` (`nullableEnumReferences`, unit-tested on the real document). |
+| ADR-023 | Lists load again after a change through one app-wide count of accepted changes, not a client cache | Accepted for now (M04) | `dataChangesProvider` counts the changes the API accepted from this app; lists and records that are not the page in use, and the dashboards, load again when it changes. No cache library and no stale screen after going back. Changes made elsewhere appear the next time a page loads; revisit with push updates (M07) or offline reading. |

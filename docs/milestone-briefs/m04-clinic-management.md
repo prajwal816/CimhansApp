@@ -29,7 +29,7 @@ Development assumptions, never approvals.
 |---|---|---|
 | Logo (D1) | Official white-on-black logo only; until the files arrive, the plain text "CIMHANS Care". No substitute is drawn. | unchanged |
 | Deployment, sign-in (D2, D3) | No deployment; the Firebase Auth emulator only. | unchanged |
-| Durations, fees, booking flags (D5) | Stay empty until CIMHANS configures them. A service can be bookable by parents only with a duration (database rule); the admin screen cannot make an unconfigured service bookable. Fees are integer paise, `null` = "confirmed by the clinic". Synthetic values only in test fixtures and the dev seed. | services screen, `services` |
+| Durations, fees, booking flags (D5) | Stay empty until CIMHANS configures them. A service can be bookable by parents only with a duration (database rule); the admin screen cannot make an unconfigured service bookable. Fees are integer paise; `null` = not published (the clinic confirms the fee itself: APT-01's "fee confirmed by the clinic", shown to admins as "Fee not published"). Synthetic values only in test fixtures and the dev seed. | services screen, `services` |
 | Guardian verification (D8) | In person at the clinic. Staff record a method (`in_person_documents`, `court_order_reviewed`, `existing_clinic_record`, `other`) and a note (required). Approve, reject (reason required) or later revoke (reason required). The four capabilities are set one by one. No images of identity documents and no government ID numbers are collected; the note field says so. Custody orders, several guardians and disputed authority are handled by clinic staff in person (open question). | guardian queue |
 | Roles (D11) | The matrix in `../05-permissions.md` is unchanged: no new permission, no role gains one. Clinical director and supervisor stay therapist-account roles. | all endpoints |
 | Support content (D12) | Unconfirmed; unchanged. | unchanged |
@@ -96,8 +96,9 @@ Development assumptions, never approvals.
     transfer is possible during a hold), clinical active services, and therapists with an
     active therapist account, approved clinical access, not inactive, and the service among their
     active services. A start date may be today or later, never earlier; an assignment that has
-    not started ends on its start date. The database refuses a second active assignment of the same therapist, patient and
-    service (`409 already_exists`), and migration 0011 adds the state machine `active` → `ended`.
+    not started ends on its start date. The database refuses a second active assignment of the
+    same therapist, patient and service (`409 already_exists`), and migration 0011 adds the state
+    machine `active` → `ended`.
     Ending needs a reason; a transfer ends the assignment and creates the new one in one
     transaction, keeping history. Enrolled services shown to families are the services of active
     assignments; `patient_service_enrollments` stays for M05/M08.
@@ -145,8 +146,9 @@ Development assumptions, never approvals.
     with a duration; booking for prospective patients needs parent booking. Deactivating a service
     or clearing its duration needs the flags off in the same change, so reactivating never makes
     it bookable again by itself. Code and clinical status are fixed at creation; names are unique
-    regardless of case. No fee is required for booking (`null` = confirmed by the clinic). A
-    deactivated service keeps its assignments and leaves the clinic information parents see.
+    regardless of case. No fee is required for booking (`null` = not published; the clinic
+    confirms the fee itself). A deactivated service keeps its assignments and leaves the clinic
+    information parents see.
 23. **Clinic settings (ADM-15, D15).** Editable: clinic name, website (https), consultation
     modes and languages; branch details; opening hours (replaced as a whole, one range per day,
     a day left out is closed); holidays for one branch or all. `clinic.details_confirmed`,
@@ -161,6 +163,53 @@ Development assumptions, never approvals.
     A search is recorded after it reads, in the same transaction: it never lists itself, and no
     results are returned if the record cannot be written. Paging writes one entry per page. The
     CSV export (newest first, clinic time with offset, UTF-8 with BOM) leaves out IP addresses.
+25. **Clearing a value (generated client).** The client is generated with presence records
+    (`use_presence_records` in `packages/cimhans_api/swagger_parser.yaml`): an optional, nullable
+    field of a request body is `({T? value})?`, where `(value: null)` sends `null` (clears the
+    value) and leaving the field out keeps it. Every PATCH screen uses this.
+26. **Nullable enum references (contract).** OpenAPI 3.0.3 ignores `nullable` next to a `$ref`, so
+    the generator read nullable enum fields (a child's patient status before activation, the
+    clinical access of non-clinical staff, an approval method, an audit category) as never null
+    and failed on `null`. `buildOpenApiDocument` writes them as `oneOf: [$ref, {enum: [null]}]`
+    (`nullableEnumReferences`, unit-tested on the real document); the client reads them as
+    nullable.
+27. **Clinical role grants** (clinical supervisor, clinical director) are made by the clinical
+    director on the Clinical access page through the M02 endpoint; admins grant and revoke the
+    non-clinical roles of their own account type only (employee detail, Settings → Roles and
+    access).
+28. **Step-up in the app.** There is no in-app re-authentication yet: an answer
+    `reauthentication_required` explains why and offers to sign out, so that signing in again
+    gives a recent sign-in. Nothing is changed meanwhile.
+29. **Audit export** saves a file in the web app only; the Android and iOS apps say that the
+    export is available on the web (no file storage of exported audit data on phones).
+30. **Not editable in M04 screens:** a patient's branch, an employee's clinical status after
+    creation, and credentials after they were added (verify and reject only). The API allows a
+    credential correction; the screen waits until the clinic asks for it.
+31. **A conflict about another employee is not a session change.** `409 employee_inactive` is
+    shown as a message; only problems about the caller's own account (`account_inactive` and the
+    M02 codes) make the session check itself again.
+32. **Time in screens** comes from the app clock (`clockProvider`), so tests fix "today"; dates
+    are clinic dates (Asia/Kolkata).
+33. **Pages and sections.** Clinic pages carry their own transparent Material (as the More page
+    does), so list tiles outside cards keep their ink during page transitions; section headings
+    put a trailing status or action under the title when there is no room (narrow screens, large
+    text). A service form reads the service again after a saved change, so the next change sends
+    the new version.
+34. **Data after a change.** Every change the API accepts is counted by `dataChangesProvider`
+    (`lib/core/api/data_changes.dart`, through `sendChange` or `runChange`). Lists and records
+    that are not the page in use (beneath the open page, or in another tab) load again when the
+    count changes, and the three dashboards watch it, so going back after registering a child, a
+    verification or an assignment never shows the old state. The page in use updates itself, as
+    before. Changes made elsewhere (another person, another device) appear the next time the
+    page loads (opened anew, or after a change made in this app): M04 has neither pull to
+    refresh nor a push of changes.
+35. **Screen readers.** Page and section headings are nodes of their own (`container: true`,
+    heading levels 1 and 2), so a heading never merges with the only control of its section;
+    tappable cards and the date field are buttons (`Semantics(button: true)`). Found in the
+    browser check, where Flutter's web accessibility tree showed a section heading and its drop-down
+    as one heading and a date field as a group.
+36. **Checking before sending.** While a child's details are shown for checking, every field is
+    read-only, the date and the choices included; "Change details" makes them editable again.
 
 ## Requirement mapping
 
@@ -177,12 +226,12 @@ access policy; relationship checks are made in the service and answer `404`.
 | THR-03 | Patient overview. | — | `GET /therapist/patients/{id}` · overview with future sections marked | `404` audited without relationship | e2e; widget | Appointments M05; plans, activities, notes, reports M06; messages M07 |
 | THR-12 | Profile edits live after admin approval. | — | `employee_profile_changes`; `GET/PATCH /therapist/profile`, `DELETE /therapist/profile/pending-change`; `GET /admin/profile-changes`, approve/reject · Settings → Professional profile; Employees → profile changes | One pending; `profile_change.submit/approve/reject/withdraw` | DB rules; e2e; widget | Photo M06 |
 | ADM-02 | Patient management, no clinical content. | Lifecycle trigger, number sequence. | `GET/POST /admin/patients`, `GET/PATCH /admin/patients/{id}`, activate/hold/resume/discharge/readmit/archive · Patients tab and profile | If-Match; state machine; `patient.create/update/activate/hold/resume/discharge/readmit/archive` | DB concurrency (PG17); e2e; E8 shape test; browser | — |
-| ADM-03 | Guardian verification and parent accounts. | Link table, flags, `is_verified_guardian`. | `GET /admin/guardian-links`, `/{id}`, verify/reject/revoke, `PATCH` flags, `POST /admin/patients/{id}/guardian-links`; `GET /admin/parents`, `/{id}`, suspend/reactivate/deactivate · Guardians, Parents screens | Method and note required; `guardian_link.*`, `parent.suspend/reactivate/deactivate` | e2e incl. immediate revocation and per-flag checks; browser `family` | — |
-| ADM-04 | Employee management. | Tables; M02 invitations. | `GET/POST /admin/employees`, `GET/PATCH /{id}`, employment, services, credentials, directory publish/unpublish, account suspend/reactivate; `POST /admin/users/{id}/deactivate` · Employees screens | If-Match; `employee.*`, `credential.*`, `directory.publish/unpublish`, `account.suspend/reactivate/deactivate` | e2e; widget; browser `employees` | Availability and leave M05 |
+| ADM-03 | Guardian verification and parent accounts. | Link table, flags, `is_verified_guardian`. | `GET /admin/guardian-links`, `/{id}`, verify/reject/revoke, `PATCH` flags, `POST /admin/patients/{id}/guardian-links`; `GET /admin/parents`, `/{id}`, suspend/reactivate/deactivate · Guardians, Parents screens | Method and note required; `guardian_link.*`, `account.suspend/reactivate/deactivate` | e2e incl. immediate revocation and per-flag checks; browser `family` | — |
+| ADM-04 | Employee management. | Tables; M02 invitations. | `GET/POST /admin/employees`, `GET/PATCH /{id}`, employment, services, credentials, directory publish/unpublish, account suspend/reactivate; `POST /admin/users/{id}/deactivate` · Employees screens | If-Match; `employee.create/update/employment/services`, `credential.create/update/verify/reject`, `directory.publish/unpublish`, `account.suspend/reactivate/deactivate` | e2e; widget; browser `clinic` | Availability and leave M05 |
 | ADM-05 | Allocation with history. | Table, one-active index. | `GET /admin/assignments`, `GET /admin/therapists`, `POST /admin/assignments`, end, transfer · Allocation screen | Eligibility rules; state machine; `assignment.create/end/transfer` | DB state machine; e2e; concurrency (PG17); browser | — |
 | ADM-07 | Services: catalogue, durations, fees, modes, flags. | Table and rules; seeds. | `GET/POST /admin/services`, `PATCH /{id}` · Services screen | Paise integers; duration needed for parent booking; `service.create/update` | e2e; widget | Booking M05 |
 | ADM-13 | View roles, grant and revoke with step-up. | M02 endpoints. | UI: Settings → Roles and access; employee detail (grant/revoke); Clinical access (clinical roles) | Existing rules | Existing e2e; widget | — |
-| ADM-14 | Audit search, itself audited; export with step-up. | `audit_logs`, writer. | `GET /admin/audit-logs`, `/export` · Audit log screen | `audit.search`, `audit.export`; CSV safe | e2e; unit for CSV; browser `audit` | — |
+| ADM-14 | Audit search, itself audited; export with step-up. | `audit_logs`, writer. | `GET /admin/audit-logs`, `/export` · Audit log screen | `audit.search`, `audit.export`; CSV safe | e2e; unit for CSV; browser `clinic` | — |
 | ADM-15 | Clinic settings. | Settings, branches, hours, holidays tables; `GET /clinic`. | `GET/PATCH /admin/clinic-settings`, `PATCH /admin/branches/{id}`, `PUT /admin/branches/{id}/hours`, `GET/POST/DELETE /admin/holidays` · Settings → Clinic | `settings.update`, `branch.update`, `branch_hours.update`, `holiday.create/delete` | e2e; widget | Booking policy M05, templates M07 |
 | COM-08 | Employee contact details never reach parents. | Comment in schema. | Directory and care-team DTOs without them | — | e2e asserts the absence of every contact field | — |
 
@@ -196,7 +245,7 @@ access policy; relationship checks are made in the service and answer `404`.
 | E4 | Directory shows approved profiles only; no employee contact details. | e2e `employees.spec.ts`, directory section (field allow-list) |
 | E5 | Assignment history kept; ending removes access immediately. | e2e `assignments.spec.ts`; DB tests |
 | E6 | Services, durations, fees and booking flags managed only with `services.manage`; clinic values stay unconfigured. | e2e `services.spec.ts`; seed test |
-| E7 | Audit viewer search; every search audited; export needs step-up. | e2e `audit-logs.spec.ts`; browser flow `audit` |
+| E7 | Audit viewer search; every search audited; export needs step-up. | e2e `audit-logs.spec.ts`; browser flow `clinic` |
 | E8 | Admin screens and responses never contain clinical content. | e2e `admin-isolation.spec.ts` (forbidden-key scan of every admin response) |
 
 ## Endpoint plan
@@ -296,10 +345,12 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Backend 5 · assignments, clinical access, therapist patients | done (`clinical-access`, `assignments`, `therapist-patients` e2e incl. concurrent creates and transfers) |
 | Backend 6 · services, clinic settings | done (`services`, `clinic-settings` e2e; contract additive only) |
 | Backend 7 · audit viewer and export | done (`audit-logs` and `admin-isolation` e2e, CSV unit tests; contract additive only) |
-| Flutter 1 · client, shared helpers | not started |
-| Flutter 2 · parent screens | not started |
-| Flutter 3 · therapist screens | not started |
-| Flutter 4 · admin screens | not started |
-| Flutter 5 · strings, tests, goldens | not started |
-| Verification · gates, PostgreSQL 17, browser, Android | not started |
-| Docs, report, push, PR, CI | not started |
+| Flutter 1 · client, shared helpers | done (presence records; nullable enum references in the contract, decision 26) |
+| Flutter 2 · parent screens | done |
+| Flutter 3 · therapist screens | done |
+| Flutter 4 · admin screens | done |
+| Flutter 5 · strings, tests, goldens | done (widget tests in `test/features/clinic/`, accessibility in `test/accessibility/clinic_accessibility_test.dart`; 18 parent goldens regenerated for the "Your children" entry and reviewed) |
+| Verification · gates, PostgreSQL 17, browser | done (backend gates and coverage on PGlite; the suite and the emulator suite on PostgreSQL 17; Flutter gates, 691 tests; all 14 browser flows on PostgreSQL 17; ten defects found and fixed, report section S) |
+| Verification · Android | blocked: the Galaxy A34 was not connected (`adb devices` empty); the dev debug APK builds. Continue here: report section Q |
+| Docs, report | done (`../reports/M04_CLINIC_MANAGEMENT_IMPLEMENTATION_REPORT.md`, `../operations/security-backlog.md`) |
+| Push, PR, CI | see the report, section T |
