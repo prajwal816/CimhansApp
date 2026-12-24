@@ -10,7 +10,7 @@ documents are updated, and the work is committed. Screens that look right are no
 | M01-B Flutter shell and design system | 🟡 Implemented; web verified locally and in CI. Android: the three flavors build in CI and the `dev` build ran on an Android phone (M03.5). iOS (debug, unsigned, no flavors) builds in CI but has not run on a device (B1); release builds wait for the logo files (D1) |
 | M02 Authentication and accounts | 🟡 Implemented; backend and web app verified locally (PGlite, Auth emulator, browser check) and in CI (PostgreSQL 17, Auth emulator). Android: sign-in ran on a phone (M03.5). Open: iOS devices (as B1), step-up on endpoints of later milestones (C5), the open questions listed under M02; Firebase itself is decision D3 |
 | M03 Dashboards | 🟡 Conditionally complete on branch `m03-role-dashboards`: verified locally (backend on PGlite, Flutter tests, browser check), in CI on PostgreSQL 17, and on an Android phone with the browser check in full on PostgreSQL 17 (M03.5, branch `m03-5-android-verification`). Open: an iOS device, the clinic's confirmation of the support details (D12, D15), review and merge; see the M03 section |
-| M04 Clinic management | 🟡 Conditionally complete on branch `m04-clinic-management`: verified locally (backend on PGlite and PostgreSQL 17, the Auth emulator suite, Flutter tests, the browser check with all 14 flows on PostgreSQL 17) and in CI (pull request #8, all 7 jobs). Open: the M04 screens on an Android phone (the phone was not connected) and iOS, the clinic's decisions D5, D8, D11 and D15, review and merge; see the M04 section |
+| M04 Clinic management | 🟡 Conditionally complete on branch `m04-clinic-management`: verified locally (backend on PGlite and PostgreSQL 17, the Auth emulator suite, Flutter tests, the browser check with all 14 flows on PostgreSQL 17), on an Android phone (the Galaxy A34; TalkBack only in part) and in CI (pull request #8). Open: the last three phone fixes on the phone, iOS, the clinic's decisions D5, D8, D11 and D15, review and merge; see the M04 section |
 | M05 Appointments | ⏳ (D4, D5, D6) |
 | M06 Therapy tasks and clinical records | ⏳ (D13) |
 | M07 Communication, reports, privacy | ⏳ (D7, D10, D12) |
@@ -227,16 +227,16 @@ Requirements: PAR-03/04/07/08, THR-02/03/12, ADM-02…05, 07, 13…15, COM-08.
 
 | # | Acceptance criterion | Verified by | Result |
 |---|---|---|---|
-| E1 | Parents register children as prospective patients; details appear only after verification. | `children.spec.ts`; `parent_children_test.dart`; web check `family` | ✅ (web) |
-| E2 | Guardian verification records method and note; flags restrict capabilities (tests per flag). | `guardian-links.spec.ts`, `children.spec.ts`, database tests; web check `family` (booking turned off, then the relationship revoked) | ✅ (web) |
-| E3 | Therapists see only assigned patients with approved clinical access; others → 404. | `therapist-patients.spec.ts` (ended assignment, revoked access, denial audited); web check `family` | ✅ (web) |
+| E1 | Parents register children as prospective patients; details appear only after verification. | `children.spec.ts`; `parent_children_test.dart`; web check `family`; phone | ✅ |
+| E2 | Guardian verification records method and note; flags restrict capabilities (tests per flag). | `guardian-links.spec.ts`, `children.spec.ts`, database tests; web check `family` (booking turned off, then the relationship revoked); phone (a verification) | ✅ |
+| E3 | Therapists see only assigned patients with approved clinical access; others → 404. | `therapist-patients.spec.ts` (ended assignment, revoked access, denial audited); web check `family`; phone (My Patients) | ✅ |
 | E4 | Directory shows approved profiles only and never personal contact details. | `employees.spec.ts` (an allow-list of response keys) | ✅ |
-| E5 | Allocation history kept; ending an assignment removes access immediately. | `assignments.spec.ts` (concurrent creates and transfers on PostgreSQL 17), database tests; web check `family` | ✅ (web) |
-| E6 | Services: durations, fees and booking flags edited only by `services.manage`; seeded values stay empty until CIMHANS sets them. | `services.spec.ts`, `seeds.spec.ts`; web check `clinic` (an unconfigured service cannot be made bookable) | ✅ (web) |
-| E7 | Audit log viewer with search; each search audited; export requires step-up. | `audit-logs.spec.ts`, `csv.spec.ts`; web check `clinic` (the downloaded file: documented columns, no IP address, no formula cells) | ✅ (web) |
+| E5 | Allocation history kept; ending an assignment removes access immediately. | `assignments.spec.ts` (concurrent creates and transfers on PostgreSQL 17), database tests; web check `family`; phone (an allocation) | ✅ |
+| E6 | Services: durations, fees and booking flags edited only by `services.manage`; seeded values stay empty until CIMHANS sets them. | `services.spec.ts`, `seeds.spec.ts`; web check `clinic` (an unconfigured service cannot be made bookable); phone (the empty values) | ✅ |
+| E7 | Audit log viewer with search; each search audited; export requires step-up. | `audit-logs.spec.ts`, `csv.spec.ts`; web check `clinic` (the downloaded file: documented columns, no IP address, no formula cells); phone (a search) | ✅ |
 | E8 | Admin screens never show clinical content (response-shape tests). | `admin-isolation.spec.ts` (every admin response scanned); web check `clinic` | ✅ |
 
-"(web)" means seen in the browser check but not on a phone.
+"Phone" names what was also seen on the Galaxy A34 (report section Q).
 
 - Built on `m03-5-android-verification` (`9247e9f`): migrations 0011 and 0012, 73 routes in five
   modules (no new permission or role), the parent, therapist and admin screens
@@ -245,15 +245,20 @@ Requirements: PAR-03/04/07/08, THR-02/03/12, ADM-02…05, 07, 13…15, COM-08.
   ten defects the widget tests had not, among them lists that kept old data after a change, a heading that merged with a
   section's only control for screen readers, and an unpublished fee worded as if confirmed. All
   are fixed, with tests (report section S).
-- Android: the M04 screens did not run on a phone, because the Galaxy A34 was not connected
-  during the assignment. CI builds the Android flavors. iOS: not run (no Mac).
+- Android: the M04 screens ran on the Galaxy A34 as a parent, a therapist and both kinds of
+  admin, with landscape, larger text, dark mode, lock and unlock, background and foreground. The
+  phone found five more defects: text read before its heading, back links, staff wording, a
+  stale form and a typed date read month first. All are fixed with tests (S-17 to S-21). The
+  phone was disconnected before the last three fixes were installed. TalkBack's speech could not
+  be checked, because TalkBack's own first run took over the phone; the order it reads was
+  checked in the accessibility tree. iOS: not run (no Mac).
 - Clinic decisions still open for M04's data: D5 (services, durations, fees, booking), D8
   (verification procedure), D11 (roles), D15 (clinic details). Nothing was invented to fill
   them. Security items awaiting decisions: `operations/security-backlog.md`.
 - Report: `docs/reports/M04_CLINIC_MANAGEMENT_IMPLEMENTATION_REPORT.md`, verdict **M04
-  CONDITIONALLY COMPLETE — REMAINING ITEMS DOCUMENTED**. Remaining: the phone run, an iOS
-  device, the clinic's decisions, review and merge of pull requests #1–#7 and the M04 pull
-  request.
+  CONDITIONALLY COMPLETE — REMAINING ITEMS DOCUMENTED**. Remaining: the final build on the
+  phone (S-19 to S-21), an iOS device, the clinic's decisions, review and merge of pull requests
+  #1–#7 and the M04 pull request.
 
 ## M05 · Appointments ⏳
 

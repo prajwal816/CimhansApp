@@ -76,6 +76,24 @@ against it) under the licence already accepted with `flutter doctor --android-li
   computer, then tap "I've opened the link". Use fictional numbers (for example `+1555555…`).
   The account lasts until the emulator stops; after that, register with another address.
 
+## Device checks: larger text, rotation, dark mode, TalkBack
+
+Change only what the check needs, and note the phone's own values first so they can be set back
+afterwards:
+
+```bash
+adb shell settings get system font_scale             # larger text: settings put … font_scale 2.0
+adb shell settings get system accelerometer_rotation # landscape: put … accelerometer_rotation 0,
+adb shell settings get system user_rotation          #   then put … user_rotation 1
+adb shell cmd uimode night                           # dark mode: cmd uimode night yes | no
+```
+
+TalkBack, the first time it is turned on, opens its own tutorial and asks to make and manage
+phone calls. Both take over the phone until they are answered on the phone; the permission is not
+needed for testing ("Don't allow"). The order and labels TalkBack reads can also be checked
+without it: `adb shell uiautomator dump` writes the accessibility tree, in the order that
+TalkBack moves through (M04 found headings read after their section's text this way).
+
 ## When something stops working
 
 | The app says | Usually |

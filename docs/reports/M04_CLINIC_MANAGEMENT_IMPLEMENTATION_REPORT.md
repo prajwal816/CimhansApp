@@ -1,8 +1,9 @@
 # CIMHANS Care: M04 clinic, employee, patient and family management
 
-**Date:** 24 December 2026. **Branch:** `m04-clinic-management`, built on
-`m03-5-android-verification` at `9247e9f` (pull request #7). The M04 pull request is described in
-section T. Nothing is merged into `main`, and no earlier pull request was merged.
+**Date:** 24 December 2026; the phone run and its fixes on 25 December 2026. **Branch:**
+`m04-clinic-management`, built on `m03-5-android-verification` at `9247e9f` (pull request #7).
+The M04 pull request is described in section T. Nothing is merged into `main`, and no earlier
+pull request was merged.
 
 **Status:** development only, **not production-ready**. All people and records are synthetic
 (`Sample …` names, `@example.com` addresses, 555-01xx numbers). The clinic's details are the
@@ -18,15 +19,20 @@ and security (M09/M10) are still required.
 - **Verified:**
   - the backend gates on PGlite and the whole suite on PostgreSQL 17;
   - the Auth emulator suite;
-  - the Flutter gates: 691 tests;
+  - the Flutter gates: 696 tests;
   - the browser check: all 14 flows on PostgreSQL 17, the 12 earlier flows and the two new M04
     flows;
+  - the Galaxy A34: the M04 screens as a parent, a therapist and both kinds of admin, and
+    landscape, larger text, dark mode, lock and unlock, background and foreground (section Q);
   - CI: all 7 jobs on the last code commit (section T).
 - **Not verified:**
-  - the Galaxy A34: the phone was not connected during this assignment (section Q);
+  - on the phone, the last three fixes (S-19 to S-21): it was disconnected before they were
+    ready (section Q);
+  - TalkBack's speech: TalkBack's own first run took over the phone (section Q);
   - iOS (no Mac);
   - real Firebase (D3).
-- **Defects:** 16 found while building and checking M04, all fixed with tests (section S).
+- **Defects:** 21 found while building and checking M04, five of them on the phone. All are
+  fixed, with tests (section S).
 - **Verdict (section A):** **M04 CONDITIONALLY COMPLETE — REMAINING ITEMS DOCUMENTED.**
 
 ---
@@ -49,7 +55,7 @@ What was built:
 - **App:** the parent, therapist and admin screens of `docs/06-ui-spec.md` §6.7, in
   `lib/features/clinic/`.
 
-Verification was by commands whose output was read (sections N–P). The browser check drove the
+Verification was by commands whose output was read (sections N–Q). The browser check drove the
 real web build, with the real Firebase SDK against the Auth emulator and the API on PostgreSQL
 17, through:
 - registration;
@@ -63,16 +69,25 @@ real web build, with the real Firebase SDK against the Auth emulator and the API
 - the audit search and export;
 - admin isolation.
 
+The phone run (section Q) repeated registration, verification, activation, allocation, the
+parent's view and the audit search on the Galaxy A34, as a parent, a therapist and both kinds of
+admin. It found five defects that the browser check had not (S-17 to S-21).
+
 **Verdict: M04 CONDITIONALLY COMPLETE — REMAINING ITEMS DOCUMENTED.**
 
 It is not "verified, ready for M05", for these reasons:
-- **The phone run (§16) did not take place.** The Galaxy A34 was not connected: `adb devices`
-  listed no device at any of three checks. The M04 screens have therefore not run on Android.
+- **The phone run is not finished.**
+  - The phone was disconnected before the last three fixes could be installed. S-19 to S-21 are
+    verified by tests and the browser check, not on the phone.
+  - TalkBack's speech was not heard.
+  - Creating or saving employees and services was not done on the phone.
+- **iOS has not run** (no Mac).
 - **Clinic decisions are open:** D5 (services, durations, fees), D8 (the guardian verification
   procedure), D11 (staff roles) and D15 (clinic details).
 - **The pull request needs human review.**
 
-Nothing in M04 failed.
+No acceptance criterion failed. One browser-check run had an intermittent failure that did not
+recur (section P).
 
 ## B. M03.5 baseline
 
@@ -115,40 +130,45 @@ Nothing in M04 failed.
 | `320812b` | Fixes from the browser check (section S, S-7 to S-16) with tests |
 | `b10e34f` | The browser check flows `family` and `clinic` |
 | `f020aaf` | The S-16 test (the two audit help texts) |
-| later | Documents and this report (section T) |
+| `f3c393c` | Documents: schema, API, permissions, UI, architecture; the security backlog |
+| `6bc820a` | This report and the status documents |
+| `63cb16b` | From the phone run: headings read before the text of their section (S-17), with a new accessibility rule |
+| `15e5b51` | From the phone run: back links, staff wording, the allocation form and typed dates (S-18 to S-21), with tests |
+| `565d7d7` | The browser check's `family` flow after those fixes |
+| later | The phone run in this report and the documents (section T) |
 
 ## D. Traceability
 
-Every row was verified as stated. "Browser" means the web check of section P. "Android" was not
-run for any row (section Q).
+Every row was verified as stated. "Browser" means the web check of section P, "phone" the
+Galaxy A34 run of section Q.
 
 | Requirement (assignment §) | Location | Verification method | Test reference | Observed result | Limitation | Status |
 |---|---|---|---|---|---|---|
-| 6.1 Employee records: create, edit, employment, services, credentials, account status, directory publication; nothing grants another status | `backend/src/modules/employees/`; `admin_employees.dart` | e2e, widget, browser | `employees.spec.ts`; `admin_staff_test.dart`; flow `clinic` | Passed. A new employee is not in the directory and has no account until invited | Credentials cannot be corrected in the screen after they were added; verify and reject only (brief, decision 30) | IMPLEMENTED AND VERIFIED |
+| 6.1 Employee records: create, edit, employment, services, credentials, account status, directory publication; nothing grants another status | `backend/src/modules/employees/`; `admin_employees.dart` | e2e, widget, browser, phone (viewed) | `employees.spec.ts`; `admin_staff_test.dart`; flow `clinic` | Passed. A new employee is not in the directory and has no account until invited | Credentials cannot be corrected in the screen after they were added; verify and reject only (brief, decision 30) | IMPLEMENTED AND VERIFIED |
 | 6.1 Creating an employee grants no clinical access | Migration 0011 (therapist profile without access); `clinical-access.service.ts` | Database, e2e | `clinic-management.spec.ts`; `clinical-access.spec.ts`; `therapist-patients.spec.ts` | Passed. Access needs the clinical director's approval | — | IMPLEMENTED AND VERIFIED |
 | 6.1 Invitations reuse M02 | M02 invitation endpoints; the employee record | e2e (M02), widget, browser | `invitations.spec.ts`; `admin_staff_test.dart`; flow `clinic` | Passed. The invitation names the work email and the role | — | IMPLEMENTED AND VERIFIED |
 | 6.2 Profile changes need admin approval (THR-12) | `employee_profile_changes` (0011); `/therapist/profile`; `/admin/profile-changes` | Database, e2e, widget | `clinic-management.spec.ts` (CH002, CH003, CH005); `employees.spec.ts`; `therapist_clinic_test.dart`; `admin_staff_test.dart` | Passed. One pending change at a time, and only an admin decides it | No browser flow for this workflow (workflow 4) | IMPLEMENTED AND VERIFIED (automated tests) |
 | 6.3 The directory never shows contact details, internal ids, addresses, credential documents, salary, internal comments or unapproved text | Directory DTOs (allow-list) | e2e: every response key checked | `employees.spec.ts` (directory section) | Passed. Only allowed keys; no contact fields | The UUID of a directory entry is in its address: needed to open the profile | IMPLEMENTED AND VERIFIED |
 | 6.4 M02 role management reused | Settings → Roles and access; the employee record; Clinical access (clinical roles) | e2e (M02), widget | `roles.spec.ts`; `admin_staff_test.dart`; `therapist_clinic_test.dart` | Passed | — | IMPLEMENTED AND VERIFIED |
-| 7.1 Child registration: validation, duplicates, a check step, one transaction, no automatic link, no other family | `children.service.ts`; `parent_children.dart` | e2e, widget, browser | `children.spec.ts` (concurrent registrations included); `parent_children_test.dart`; flow `family` | Passed. A duplicate (same parent, same first name and date of birth, pending or verified) is refused with `409` | Validation messages update on the next press of Continue, not while typing | IMPLEMENTED AND VERIFIED |
-| 7.1 Pending and rejected guidance | `parent_children.dart` | widget, browser | `parent_children_test.dart`; flow `family` | Passed. The status only; no details before verification | — | IMPLEMENTED AND VERIFIED |
-| 7.2 Child profiles for no child, one child or several children | `GET /parent/children`, `/{id}`, `/care-team` | e2e, widget, browser | `children.spec.ts`; `parent_children_test.dart`; flow `family` | Passed | Appointments, activities and reports come in M05 and M06 | IMPLEMENTED AND VERIFIED |
-| 7.3 Admin patients: lifecycle, patient numbers safe under concurrency, no deletes, no clinical content | `patients.service.ts`; `next_patient_number()`; delete trigger (0003); 0012 | e2e on PGlite and PostgreSQL 17, database, widget, browser | `patients.spec.ts` ("distinct patient numbers to concurrent activations"); `admin-isolation.spec.ts`; `admin_families_test.dart`; flow `family` | Passed | Branch not editable in the screen (decision 30) | IMPLEMENTED AND VERIFIED |
-| 7.4 Guardian verification: method and a required note; approve, reject, revoke; four permissions enforced separately; revocation immediate | `guardian-links` service; `admin_guardians.dart` | e2e, widget, browser | `guardian-links.spec.ts`; `children.spec.ts`; `admin_families_test.dart`; flow `family` | Passed. Booking turned off showed "No" on the parent's next request; after revocation the child's address answered "We couldn't find this." | Custody orders and disputed authority are handled in person (D8, open) | IMPLEMENTED AND VERIFIED |
+| 7.1 Child registration: validation, duplicates, a check step, one transaction, no automatic link, no other family | `children.service.ts`; `parent_children.dart` | e2e, widget, browser, phone | `children.spec.ts` (concurrent registrations included); `parent_children_test.dart`; flow `family` | Passed. A duplicate (same parent, same first name and date of birth, pending or verified) is refused with `409` | Validation messages update on the next press of Continue, not while typing | IMPLEMENTED AND VERIFIED |
+| 7.1 Pending and rejected guidance | `parent_children.dart` | widget, browser, phone (pending) | `parent_children_test.dart`; flow `family` | Passed. The status only; no details before verification | — | IMPLEMENTED AND VERIFIED |
+| 7.2 Child profiles for no child, one child or several children | `GET /parent/children`, `/{id}`, `/care-team` | e2e, widget, browser, phone | `children.spec.ts`; `parent_children_test.dart`; flow `family` | Passed | Appointments, activities and reports come in M05 and M06 | IMPLEMENTED AND VERIFIED |
+| 7.3 Admin patients: lifecycle, patient numbers safe under concurrency, no deletes, no clinical content | `patients.service.ts`; `next_patient_number()`; delete trigger (0003); 0012 | e2e on PGlite and PostgreSQL 17, database, widget, browser, phone (activation) | `patients.spec.ts` ("distinct patient numbers to concurrent activations"); `admin-isolation.spec.ts`; `admin_families_test.dart`; flow `family` | Passed | Branch not editable in the screen (decision 30) | IMPLEMENTED AND VERIFIED |
+| 7.4 Guardian verification: method and a required note; approve, reject, revoke; four permissions enforced separately; revocation immediate | `guardian-links` service; `admin_guardians.dart` | e2e, widget, browser, phone (a verification) | `guardian-links.spec.ts`; `children.spec.ts`; `admin_families_test.dart`; flow `family` | Passed. Booking turned off showed "No" on the parent's next request; after revocation the child's address answered "We couldn't find this." | Custody orders and disputed authority are handled in person (D8, open) | IMPLEMENTED AND VERIFIED |
 | 7.5 Parent accounts: view, suspend, reactivate, deactivate | `parents` service; `admin_guardians.dart` | e2e, widget | `parents.spec.ts`; `admin_families_test.dart` | Passed. Deactivation needs a recent sign-in | No browser flow for suspension (flow `account` covers a deactivated account) | IMPLEMENTED AND VERIFIED |
 | 8.1 Clinical access: approved and revoked by the clinical director, never by themselves | `clinical-access.service.ts`; `therapist_clinic.dart` | e2e, widget | `clinical-access.spec.ts`; `therapist_clinic_test.dart` | Passed. Approving oneself is refused; revocation removes patient access on the next request | — | IMPLEMENTED AND VERIFIED |
-| 8.2 Assignments: assign, transfer, end, with history and no overlaps | `assignments.service.ts`; 0011 state machine; `admin_allocation.dart` | Database, e2e (concurrent creates and transfers, on PostgreSQL 17), widget, browser | `clinic-management.spec.ts`; `assignments.spec.ts`; `admin_staff_test.dart`; flow `family` | Passed. Two concurrent identical assignments: exactly one succeeds | — | IMPLEMENTED AND VERIFIED |
-| 8.3 My Patients: an active assignment with approved access, otherwise `404` | `therapist-patients`; `has_active_assignment` | e2e, widget, browser | `therapist-patients.spec.ts`; `therapist_clinic_test.dart`; flow `family` | Passed. Ended assignment and revoked access answer `404`, and the denial is audited | Supervision and break-glass come with M06 | IMPLEMENTED AND VERIFIED |
-| 8.4 Patient overview with the later sections named | `therapist_clinic.dart` | widget, browser | `therapist_clinic_test.dart`; flow `family` | Passed | The later sections are labels only | IMPLEMENTED AND VERIFIED |
-| 8.5 Care team from real assignments, without contact details | `GET /parent/children/{id}/care-team` | e2e, widget, browser | `children.spec.ts`; `parent_children_test.dart`; flow `family` | Passed. The care team was empty after the assignment ended; no `@example.com` on the parent's pages | — | IMPLEMENTED AND VERIFIED |
-| 9.1 Service catalogue: `services.manage` only, integer paise, nothing invented, an unconfigured service never bookable | `service-catalogue.service.ts`; database rule (0004); `admin_clinic.dart` | e2e, widget, browser | `services.spec.ts`; `admin_clinic_test.dart`; flow `clinic` | Passed. Turning booking on without a duration was refused; "No duration set · Fee not published" | Durations, fees and booking flags wait for CIMHANS (D5) | IMPLEMENTED AND VERIFIED |
-| 9.2 and 9.3 Clinic settings, branches, hours, holidays; unconfirmed stays unconfirmed; no slots or booking | `clinic-settings` service; `admin_clinic.dart` | e2e, widget, browser | `clinic-settings.spec.ts`; `admin_clinic_test.dart`; flow `clinic` | Passed. No screen changes the "confirmed" settings. Opening hours are never used as availability | Booking policy (M05) | IMPLEMENTED AND VERIFIED |
-| 10.1 Audit viewer: `audit.view` only; searches audited without recursion | `audit-logs.service.ts`; `admin_audit.dart` | e2e, widget, browser | `audit-logs.spec.ts`; `admin_clinic_test.dart`; flow `clinic` | Passed. Each search writes one `audit.search` entry, and the viewed rows are not recorded | — | IMPLEMENTED AND VERIFIED |
-| 10.2 Export: a recent sign-in, redacted, audited, safe against formula injection | `audit-logs` export; `src/core/http/csv.ts` | Unit, e2e, browser (the downloaded file parsed) | `csv.spec.ts`; `audit-logs.spec.ts`; flow `clinic` | Passed. 13 columns with no IP address; only the searched action; no cell starting with `= + - @`, tab or carriage return | Web only: phones say the export is available on the web (decision 29) | IMPLEMENTED AND VERIFIED |
+| 8.2 Assignments: assign, transfer, end, with history and no overlaps | `assignments.service.ts`; 0011 state machine; `admin_allocation.dart` | Database, e2e (concurrent creates and transfers, on PostgreSQL 17), widget, browser, phone (an allocation) | `clinic-management.spec.ts`; `assignments.spec.ts`; `admin_staff_test.dart`; flow `family` | Passed. Two concurrent identical assignments: exactly one succeeds | — | IMPLEMENTED AND VERIFIED |
+| 8.3 My Patients: an active assignment with approved access, otherwise `404` | `therapist-patients`; `has_active_assignment` | e2e, widget, browser, phone | `therapist-patients.spec.ts`; `therapist_clinic_test.dart`; flow `family` | Passed. Ended assignment and revoked access answer `404`, and the denial is audited | Supervision and break-glass come with M06 | IMPLEMENTED AND VERIFIED |
+| 8.4 Patient overview with the later sections named | `therapist_clinic.dart` | widget, browser, phone | `therapist_clinic_test.dart`; flow `family` | Passed | The later sections are labels only | IMPLEMENTED AND VERIFIED |
+| 8.5 Care team from real assignments, without contact details | `GET /parent/children/{id}/care-team` | e2e, widget, browser, phone | `children.spec.ts`; `parent_children_test.dart`; flow `family` | Passed. The care team was empty after the assignment ended; no `@example.com` on the parent's pages | — | IMPLEMENTED AND VERIFIED |
+| 9.1 Service catalogue: `services.manage` only, integer paise, nothing invented, an unconfigured service never bookable | `service-catalogue.service.ts`; database rule (0004); `admin_clinic.dart` | e2e, widget, browser, phone (viewed) | `services.spec.ts`; `admin_clinic_test.dart`; flow `clinic` | Passed. Turning booking on without a duration was refused; "No duration set · Fee not published" | Durations, fees and booking flags wait for CIMHANS (D5) | IMPLEMENTED AND VERIFIED |
+| 9.2 and 9.3 Clinic settings, branches, hours, holidays; unconfirmed stays unconfirmed; no slots or booking | `clinic-settings` service; `admin_clinic.dart` | e2e, widget, browser, phone (viewed) | `clinic-settings.spec.ts`; `admin_clinic_test.dart`; flow `clinic` | Passed. No screen changes the "confirmed" settings. Opening hours are never used as availability | Booking policy (M05) | IMPLEMENTED AND VERIFIED |
+| 10.1 Audit viewer: `audit.view` only; searches audited without recursion | `audit-logs.service.ts`; `admin_audit.dart` | e2e, widget, browser, phone | `audit-logs.spec.ts`; `admin_clinic_test.dart`; flow `clinic` | Passed. Each search writes one `audit.search` entry, and the viewed rows are not recorded | — | IMPLEMENTED AND VERIFIED |
+| 10.2 Export: a recent sign-in, redacted, audited, safe against formula injection | `audit-logs` export; `src/core/http/csv.ts` | Unit, e2e, browser (the downloaded file parsed), phone (the web-only notice) | `csv.spec.ts`; `audit-logs.spec.ts`; flow `clinic` | Passed. 13 columns with no IP address; only the searched action; no cell starting with `= + - @`, tab or carriage return | Web only: phones say the export is available on the web (decision 29) | IMPLEMENTED AND VERIFIED |
 | 10.3 M03.5 fixes kept | Section B | Tests, `netstat` | Section B | Passed | — | IMPLEMENTED AND VERIFIED |
 | 10.4 Security backlog documented; no clinic security policy approved; no firewall change | `docs/operations/security-backlog.md` | Review | — | Written: S1–S11 | Every item awaits a decision | IMPLEMENTED AND VERIFIED (documentation) |
-| 11 UI: design system, no gradients, no invented statistics, responsive, every state, ARB strings | `lib/features/clinic/` | widget, accessibility, golden, browser | `test/features/clinic/`; `clinic_accessibility_test.dart`; goldens | Passed (sections M and R) | — | IMPLEMENTED AND VERIFIED (web) |
-| 16 Android | The dev debug APK | Local build; the phone run not possible | — | The APK builds (exit 0); the phone was not connected | Section Q | BLOCKED (phone run); the build IMPLEMENTED AND VERIFIED |
+| 11 UI: design system, no gradients, no invented statistics, responsive, every state, ARB strings | `lib/features/clinic/` | widget, accessibility, golden, browser, phone | `test/features/clinic/`; `clinic_accessibility_test.dart`; goldens | Passed (sections M, Q and R) | Not run on iOS | IMPLEMENTED AND VERIFIED (web and Android) |
+| 16 Android | The dev debug APK on the Galaxy A34 | Local build; the phone run | Section Q | The APK builds (exit 0). The M04 screens ran on the phone, and the five defects found there are fixed (S-17 to S-21) | The final build (S-19 to S-21) was not installed: the phone was disconnected. TalkBack's speech was not heard | PARTIALLY VERIFIED |
 
 ## E. Employees
 
@@ -355,6 +375,11 @@ run for any row (section Q).
   app clock.
 - **After a change** (ADR-023): the lists beneath the open page and in other tabs load again,
   and the dashboards with them (S-7).
+- **From the phone run:**
+  - a heading is read before the text of its section (S-17);
+  - a profile, and the allocation form opened from a patient's record, open below the page they
+    came from and return there (S-18, S-20);
+  - a typed date is read day first (S-21).
 - **Storage:** nothing of M04 is kept in SharedPreferences or browser storage.
 
 ## N. Automated tests
@@ -365,14 +390,15 @@ run for any row (section Q).
 | Backend, PGlite, coverage | `VITEST_MAX_WORKERS=1 npm run test:cov` | 45 files passed, 2 skipped (the emulator suite and the PostgreSQL-only file); **489 passed**, 14 skipped (503); exit 0. Lines 95.94 % (threshold 80), `src/core/auth` 97.10 % and `src/modules` 97.00 % (thresholds 90); the M04 modules 94.64 % (employees) to 98.85 % (audit-logs). Statements 95.98 %, branches 89.26 %, functions 97.15 % |
 | Backend, PostgreSQL 17 | `TEST_DATABASE_URL=… npm test` | 46 files passed, 1 skipped (the emulator suite); **494 passed**, 9 skipped (503); exit 0. `postgres-server.spec.ts` ran |
 | Auth emulator suite on PostgreSQL 17 | `npm run test:backend` (in `infrastructure/local/firebase-emulator/`) | 1 file, **9 of 9 passed**, exit 0 |
-| Flutter format | `dart format --output=none --set-exit-if-changed .` | 120 files, 0 changed, exit 0 |
+| Flutter format | `dart format --output=none --set-exit-if-changed .` | 121 files, 0 changed, exit 0 |
 | Flutter analyze | `flutter analyze` | No issues found |
-| Flutter tests | `flutter test --concurrency=1` | **691 passed**, 0 failed, exit 0. The M04 tests: `test/features/clinic/` (89), `clinic_accessibility_test.dart` (60) |
+| Flutter tests | `flutter test --concurrency=1` | **696 passed**, 0 failed, exit 0, with the phone-run fixes (691 before them). The M04 tests: `test/features/clinic/` (94), `clinic_accessibility_test.dart` (60) |
 | API client | `tool/generate_api_client.sh --check` | Generated files are up to date |
 | Web build | `flutter build web --dart-define-from-file=config/dev.json --no-web-resources-cdn` | Built, exit 0 |
 
+- The phone-run fixes changed the app and the browser check only. The backend results stand.
 - Nothing was lowered, disabled or skipped to pass: coverage thresholds, tests and CI jobs are
-  unchanged.
+  unchanged. The phone run added a rule to the accessibility tests (S-17).
 - Golden images changed only on purpose: the 18 parent home and shell images that show the "Your
   children" entry, each reviewed.
 
@@ -385,13 +411,17 @@ run for any row (section Q).
   - the emulator suite;
   - a development database on it, migrated (12 migrations) and seeded (3 reference seeds, 4 dev
     seeds), with the API serving the browser check from it.
-- **Afterwards** the server was stopped, and its folders and generated password were deleted.
+- **After the phone-run fixes:** a new server of the same kind (the archive's SHA-256 checked
+  against the first download, EnterpriseDB's signatures valid), migrated and seeded the same way,
+  for the browser check again.
+- **Afterwards** each server was stopped, and its folders and generated password were deleted.
 - **Docker** was not started.
 
 ## P. Browser check
 
 `node infrastructure/local/web-check/web-check.mjs` was run against:
-- the dev web build of the app as committed in `320812b`;
+- the dev web build of the app with the phone-run fixes, as committed in `15e5b51` (before them,
+  the build of `320812b` passed the same 14 flows);
 - the API on PostgreSQL 17, with `WEB_CHECK_DATABASE_URL` set;
 - the Auth emulator.
 
@@ -411,12 +441,17 @@ Each flow had a fresh browser profile and refused every other server.
 | overview | PASSED | 78 |
 | privacy | PASSED | 41 |
 | account | PASSED | 32 |
-| **family** (new) | PASSED | 215 |
-| **clinic** (new) | PASSED | 99 (export: 3 entries) |
+| **family** (new) | PASSED | 209 |
+| **clinic** (new) | PASSED | 99 (export: 2 entries, this database's two runs) |
 
 The last line read: "passed: parent, staff, security, invitation, consent, password, offline,
 home, today, overview, privacy, family, clinic, account; passed in part: none; skipped: none;
 failed: none". The exit code was 0.
+
+One earlier run, on the build with S-17 to S-20, passed 13 flows. `today` failed once: at the
+text-message enrolment the app sent no request for a code, so none came. Run alone right after,
+`today` passed, and it passed again in the final run above. The cause was not found, and it had
+not happened in any earlier run.
 
 Workflows 1 (registration to activation), 2 (guardian permissions and revocation), 3 (employee
 onboarding), 5 (assignment and its end), 7 (services), 8 (audit search, step-up and export), 9
@@ -426,39 +461,87 @@ by e2e and widget tests only. A transfer is covered by e2e and widget tests.
 
 ## Q. Android (Galaxy A34)
 
-**BLOCKED: the phone was not connected.** `adb devices` listed no device at three checks during
-this assignment. Nothing was installed, and nothing on the phone was touched.
+**Run on 25 December 2026**, after the owner connected the phone and approved installing the new
+build over the existing app, keeping its data. The phone was disconnected before the last three
+fixes (S-19 to S-21) could be installed. They are verified by tests and the browser check only.
 
-Not done on a phone:
-- the M04 screens;
-- landscape;
-- larger text;
-- dark mode;
-- TalkBack;
-- lock and unlock;
-- background and foreground.
+**Setup**
+- **Phone:** Samsung Galaxy A34 5G, Android 16 (API 36), with USB debugging. Its serial number is
+  not recorded anywhere.
+- **Connection:** the SDK's `adb`, with `adb reverse tcp:3000 tcp:3000` and `adb reverse tcp:9099
+  tcp:9099`. The phone reached the API and the Auth emulator on the computer's `127.0.0.1`.
+  Nothing listened on another interface (`netstat`).
+- **Build:** `flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json`,
+  exit 0. It was installed with `adb install -r` twice: the M04 build, then the build with S-17
+  and S-18.
+  - The app's data was kept: its first-install time did not change, and the signed-in session
+    survived each update.
+  - The APK was not committed.
+- **Data:** the API on the local PGlite development database, backed up before the run, and
+  synthetic accounts only. The staff's second-factor codes came from the emulator; no text
+  message was sent.
+- **Method:** taps, typing and the app's accessibility tree (uiautomator) over `adb`, and
+  screenshots of the app only, kept outside the repository. Nothing else on the phone was opened
+  or read.
 
-What exists instead:
-- the dev debug APK of the M04 app builds locally:
-  `flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json` exited 0. The
-  APK stays in the ignored `build/` folder and was not committed;
-- CI builds the three Android flavors (section T);
-- the widget, golden and accessibility tests cover 360 dp phones, double text size and dark
-  mode;
-- the M03.5 phone run (sign-in, dashboards, support) still applies to the unchanged parts.
+**Results**
 
-To run it, follow `docs/operations/android-device-testing.md`:
-1. Connect the phone with USB debugging allowed.
-2. `adb reverse tcp:3000 tcp:3000` and `adb reverse tcp:9099 tcp:9099`.
-3. `flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json`.
-4. `adb install -r` with the built APK, which keeps the app's data.
-5. Sign in as the synthetic accounts.
+| §16 item | Account | Done on the phone | Result | Status |
+|---|---|---|---|---|
+| Child registration | Sample Parent One | Register a child: Continue with the fields empty; the date of birth through the date picker; the relationship; the check step; send | The errors are read with their fields. Future dates cannot be picked. The check step is read-only. "Registration sent". A typed date was read month first (S-21, fixed afterwards) | IMPLEMENTED AND VERIFIED |
+| Parent registration | — | Not repeated. A new parent's sign-up ran on this phone in M03.5, and M04 did not change it | — | Verified in M03.5 |
+| Guardian verification status | Sample Parent One | Your children after sending; the home | "Sample Phone Check Child … Waiting for verification", which does not open; the home's notice about the pending request | IMPLEMENTED AND VERIFIED |
+| Child profile navigation | Sample Parent One | Sample Child One's profile: permissions, other guardians, services, care team; a care team member's profile, and back | The four permissions as Yes or No; the care team without contact details. Back went to Directory (S-18). After the fix it went to the child's profile, at the same scroll position | IMPLEMENTED AND VERIFIED |
+| Employee directory, professional profile | Sample Parent One | Care team; Directory with the service filter and a name search; a profile | Psychological Assessment left only the clinical director; "speech" found the speech therapist. The profiles have no contact details. Booking and messages say they come later | IMPLEMENTED AND VERIFIED |
+| Guardian verification | Sample Clinic Admin | Sign-in with the second factor; the queue; the phone's registration verified with "Documents checked in person" and a synthetic note, the permissions left at their defaults | Status Verified. The page used the parent's form labels (S-19, fixed afterwards) | IMPLEMENTED AND VERIFIED |
+| Patient management | Sample Clinic Admin | Search "Phone Check"; the record (Prospective); Activate | Patient number CIM-2026-000004 | IMPLEMENTED AND VERIFIED |
+| Therapist allocation | Sample Clinic Admin | From the record: Speech and Language Therapy, then Sample Speech Therapist, the summary, allocate | "Sample Speech Therapist will be assigned to Sample Phone Check Child."; back on the record with the assignment, and on the Allocation list. The More tab still held the filled-in form (S-20, fixed afterwards) | IMPLEMENTED AND VERIFIED |
+| Employee management | Sample Clinic Admin | The employee list; the clinical director's record | Sections in order (after S-17). Recorded values were labelled like form fields (S-19, fixed afterwards). No employee was created or edited on the phone; the browser check does that | PARTIALLY VERIFIED |
+| Service management | Sample Clinic Admin | The catalogue; the speech service's form, closed without saving | "No duration set · Fee not published"; "Offered by no employee; no active assignments"; the form showed "Offered by 1 employee; 2 active assignments". Nothing was saved on the phone; the browser check saves | PARTIALLY VERIFIED |
+| Clinic settings | Sample Clinic Admin | Settings, then Clinic | "Not confirmed by CIMHANS", the details and the branch | IMPLEMENTED AND VERIFIED |
+| My Patients | Sample Speech Therapist | The dashboard; My Patients; the new patient's overview; the professional profile | 2 assigned patients; Sample Phone Check Child listed; the care team with "(you)", the guardian and the later sections, in that order; the profile with its pending change | IMPLEMENTED AND VERIFIED |
+| Audit viewer | Sample Super Admin | More, then Audit log: the filters; a search for `guardian_link.verify` | The two help texts (S-16). "Exports are available in the web app." instead of the export. The phone's verification: "Sample Clinic Admin (Administrative staff)", `from=pending; isPrimary=false; method=in_person_documents`, without the free-text note | IMPLEMENTED AND VERIFIED |
+| Sign-out, role separation | All four | Sign out, and sign in as the next account | Each account saw only its own area and navigation. Sign-out returned to the welcome page | IMPLEMENTED AND VERIFIED |
+| Android back | Sample Parent One, Sample Clinic Admin | Back from profiles, records and forms | One page up, and after S-18 to the page a profile was opened from | IMPLEMENTED AND VERIFIED |
+| Keyboard | All four | Typing in the sign-in forms, the registration form, the verification note and searches | Back closed the keyboard before it left a page | IMPLEMENTED AND VERIFIED |
+| Scrolling | All four | Long pages: the child profile, the patient record, the employee record | Scrolled to the end. The position was kept when coming back | IMPLEMENTED AND VERIFIED |
+| Loading and retry | — | Not checked on the phone: the API was not stopped during the run | Covered by the browser flow `offline` and widget tests | IMPLEMENTED BUT UNVERIFIED (on the phone) |
+| Landscape | Sample Clinic Admin | Rotation fixed to landscape | The side navigation rail; the pages fit | IMPLEMENTED AND VERIFIED |
+| Larger text | Sample Clinic Admin | Font size 1.3, then 2.0 | The pages fit and scroll. At 2.0 a long date can wrap between the day and the month (section V) | IMPLEMENTED AND VERIFIED |
+| Dark mode | All four | The phone is in dark mode; light mode for one check, then back | Both readable | IMPLEMENTED AND VERIFIED |
+| TalkBack | — | Turned on over `adb` | TalkBack's own first run took over the phone: its tutorial, then a request to make and manage phone calls, declined. TalkBack was turned off again, and its speech was not heard. The order and labels it reads were checked in the accessibility tree instead, which found S-17 | PARTIALLY VERIFIED |
+| Lock and unlock | Sample Parent One | The phone locked itself (secure lock screen) during the run; the owner unlocked it | The app was where it had been: Settings, signed in | IMPLEMENTED AND VERIFIED |
+| Background and foreground | Sample Clinic Admin | Home, 20 seconds, then the app again | The same page at the same scroll position | IMPLEMENTED AND VERIFIED |
+
+**Defects found on the phone:** S-17 to S-21 (section S), all fixed with tests that fail without
+the fix.
+- S-17 and S-18 were installed on the phone and checked there again.
+- S-19, S-20 and S-21 were ready only after the phone had been disconnected (`adb devices` was
+  empty, and Windows no longer listed the phone). Tests and the browser check verify them: flow
+  `family` opens the allocation form below the patient's record and types the date of birth day
+  first.
+- The final build has not run on the phone.
+
+**Phone settings:** read at the start and set back at the end.
+- Font size 1.1, dark mode on, TalkBack and other accessibility services off, user rotation 0.
+- Auto-rotate was off at the start, and on when the landscape check began: it was switched on at
+  the phone, not by this run. It was left on.
+- The screen timeout, stay-awake and display size were not changed.
+
+Nothing else on the phone was changed, opened or read. CIMHANS Care Dev stays installed.
+
+**To finish:** connect the phone by USB and unlock it. The final build is then installed with
+`adb install -r` (data kept), and S-19, S-20 and S-21 are checked on it.
 
 ## R. Accessibility and responsive layout
 
 - **Automated:** `clinic_accessibility_test.dart` checks 12 M04 pages. Each is checked at 360 dp
-  and 1280 dp, in light and dark, and at 360 dp with double text size. The checks are tap target
-  size (Android and iOS), labelled tap targets, and text contrast.
+  and 1280 dp, in light and dark, and at 360 dp with double text size. The checks are:
+  - tap target size (Android and iOS);
+  - labelled tap targets;
+  - text contrast;
+  - since the phone run, headings read before the text of their section (S-17). This rule is in
+    the M03 accessibility test (`accessibility_test.dart`) too.
 - **Responsive layout:** section headings put their trailing status or action under the title
   when there is no room (S-5).
 - **Found in the browser** (Flutter's web accessibility tree), where the widget tests had not
@@ -467,7 +550,11 @@ To run it, follow `docs/operations/android-device-testing.md`:
   - the date field was a group instead of a button (S-8).
 
   Both are fixed. The browser flows find the controls they use by their role and label.
-- **Not checked:** TalkBack and VoiceOver on devices (section Q).
+- **Found on the phone** (Android's accessibility tree, the one TalkBack reads): text read before
+  its heading (S-17). Fixed in M02, M03 and M04 pages.
+- **TalkBack:** partly checked (section Q). The order and labels it reads were checked in the
+  accessibility tree; its speech was not heard.
+- **VoiceOver:** not checked (no iPhone, no Mac).
 
 ## S. Defects found and fixed
 
@@ -489,6 +576,11 @@ To run it, follow `docs/operations/android-device-testing.md`:
 | S-14 | Review | The admin's employee forms said "About you" | "Biography" | `admin_staff_test.dart` | IMPLEMENTED AND VERIFIED |
 | S-15 | Browser (review) | "Offered by 0; 0 active assignments" | Plurals: "Offered by no employee; no active assignments" | `admin_clinic_test.dart`; flow `clinic` | IMPLEMENTED AND VERIFIED |
 | S-16 | Browser (review) | One help text sent both audit id filters to "the patient or employee page", but the person filter needs an account id, which is not the employee page's id | Separate help texts | `admin_clinic_test.dart` (the literal texts); flow `clinic` (screenshot reviewed) | IMPLEMENTED AND VERIFIED; see V |
+| S-17 | Phone (the accessibility tree TalkBack reads) | Screen readers read a section's text before its heading: "No other verified guardians." came before "Other guardians". The same happened in M04's clinic sections, the dashboards' headers and sections (M03) and the Settings sections for the second factor and privacy (M02). Plain texts merged into the card or list item around them, and a node's own text is read before its children, the heading among them | Each section's content is a group of separate nodes in the order shown (`Semantics(explicitChildNodes: true)` in `ClinicSection`, `DashboardHeader`, `DashboardSection`, `SecondFactorSettings`, `PrivacySettingsSection`) | A new accessibility rule in both accessibility tests: a node with text of its own may not hold a heading (`test/helpers/heading_order.dart`). It failed on these pages before the fix | IMPLEMENTED AND VERIFIED, also on the phone |
+| S-18 | Phone | A care team member's profile, opened from a child's profile or from Care team, had "Directory" as its back link, and Android back went to the directory | The profile opens below the page it came from (`/parent/children/<id>/team/<id>`, `/parent/more/care-team/<id>`), and its back link names that page | `parent_children_test.dart`, "a profile returns to where it was opened": the back link and Android back for each of the three origins. Without the fix two of the three fail | IMPLEMENTED AND VERIFIED, also on the phone |
+| S-19 | Phone (review) | Staff pages used the labels of forms. The guardian link page said "Your relationship to the child" and "About the relationship (optional)" (the parent's form); an employee's page said "Employee code (optional)" and "Work phone (optional)" for values already recorded | "Relationship to the child", "About the relationship", "Employee code", "Work phone" | `admin_families_test.dart`, `admin_staff_test.dart` (the literal texts; they fail without the fix) | IMPLEMENTED AND VERIFIED |
+| S-20 | Phone | After a therapist was allocated from a patient's record, the More tab still held the filled-in allocation form. The form had opened in the Allocation tab, so it stayed there when the app returned to the patient | Opened from a patient's record, the form is a page below the record (`/admin/patients/<id>/allocate`), without "Change", and returns there. Opened from Allocation, it returns to the list | `admin_staff_test.dart`: two tests, both failing without the fix | IMPLEMENTED AND VERIFIED |
+| S-21 | Phone | A date typed into the date picker was read month first ("mm/dd/yyyy"), while every date the app shows is day first: a typed 03/04/2020 became 4 March 2020 | The date picker uses Indian English: day first, "dd/mm/yyyy" | `parent_children_test.dart`, "a typed date is read day first" (fails without the fix); flow `family` types 15/02/2019 | IMPLEMENTED AND VERIFIED |
 
 No defect from M03 or M03.5 reappeared.
 
@@ -522,8 +614,19 @@ No defect from M03 or M03.5 reappeared.
   - Backend: the tests on PostgreSQL 17;
   - Backend: real ID tokens from the Firebase Auth emulator, on PostgreSQL 17;
   - PostgreSQL 17: what the server log keeps (synthetic values).
-- **Later commits:** the run for this report and the status documents is shown in the pull
-  request. This report claims no result for it.
+- **The phone run's commits:** `63cb16b`, `15e5b51` and `565d7d7` were scanned the same way
+  before they were pushed (`6bc820a..565d7d7`), messages included.
+  - **Authors:** the repository's no-reply address.
+  - **Phone serial:** checked against the serial Windows recorded for the phone, without printing
+    it. Not found.
+  - **Not found either:** private email addresses, local paths with the user name, keys, tokens,
+    passwords, `.env` files, APKs, images, real phone numbers.
+  - **Email addresses:** only `@example.com`, the no-reply address and the co-author line.
+- **CI for the phone-run fixes:** run **51677711993** on `565d7d7`
+  (https://github.com/prajwal816/CimhansApp/actions/runs/51677711993) passed **all 7 jobs**, the
+  same jobs as above.
+- **Later commits:** the run for the documents of the phone run is shown in the pull request.
+  This report claims no result for it.
 
 ## U. Decisions assumed and open questions
 
@@ -553,6 +656,13 @@ No defect from M03 or M03.5 reappeared.
   - Searching by person is therefore easiest with an id taken from an earlier entry.
   - A "show this person's entries" action is a later improvement.
 - **Validation messages** update on the next press of Continue or Save, not while typing.
+- **Seen on the phone, not changed:**
+  - At double text size, a long date can wrap between the day and the month. It stays readable.
+  - The error under the relationship drop-down is a node of its own for screen readers, read
+    after the field. The text fields read their errors with the field.
+  - TalkBack's own first run (its tutorial and a request to manage phone calls) takes over the
+    phone. It has nothing to do with the app, but it kept TalkBack's speech from being checked
+    (section Q).
 - **No pull to refresh and no push of changes.** Changes by someone else appear the next time a
   page loads (ADR-023).
 - **No in-app re-authentication.** An action that needs a recent sign-in explains it and offers
@@ -562,21 +672,25 @@ No defect from M03 or M03.5 reappeared.
 - **The browser check's records** (all synthetic) were in the temporary PostgreSQL 17 database
   and were deleted with it (section O). The local PGlite development database was backed up
   before each migration and never reset; nothing was deleted from it.
+- **The phone run's records** (all synthetic) are in the local PGlite development database,
+  which was backed up before the run: Sample Phone Check Child, its guardian link, patient
+  number CIM-2026-000004 and an assignment.
 
 ## W. Acceptance criteria E1–E8
 
 | # | Criterion | Verified by | Result |
 |---|---|---|---|
-| E1 | Parents register children as prospective patients; details only after verification | `children.spec.ts`; `parent_children_test.dart`; flow `family` | ✅ (web) |
-| E2 | Verification records a method and a note; each flag restricts on its own | `guardian-links.spec.ts`; `children.spec.ts`; database tests; flow `family` | ✅ (web) |
-| E3 | Therapists see only assigned patients with approved access; others `404` | `therapist-patients.spec.ts`; flow `family` | ✅ (web) |
+| E1 | Parents register children as prospective patients; details only after verification | `children.spec.ts`; `parent_children_test.dart`; flow `family` | ✅ (web; phone: a registration waiting, a verified child's details) |
+| E2 | Verification records a method and a note; each flag restricts on its own | `guardian-links.spec.ts`; `children.spec.ts`; database tests; flow `family` | ✅ (web; phone: a verification with method and note) |
+| E3 | Therapists see only assigned patients with approved access; others `404` | `therapist-patients.spec.ts`; flow `family` | ✅ (web; phone: My Patients) |
 | E4 | The directory shows approved profiles only, never contact details | `employees.spec.ts` (allow-list of keys) | ✅ |
-| E5 | Allocation history kept; ending removes access at once | `assignments.spec.ts`; database tests; flow `family` | ✅ (web) |
-| E6 | Services edited only with `services.manage`; seeded values empty | `services.spec.ts`; `seeds.spec.ts`; flow `clinic` | ✅ (web) |
-| E7 | Audit search, each search audited, export after a recent sign-in | `audit-logs.spec.ts`; `csv.spec.ts`; flow `clinic` | ✅ (web) |
+| E5 | Allocation history kept; ending removes access at once | `assignments.spec.ts`; database tests; flow `family` | ✅ (web; phone: an allocation, on the record and the list) |
+| E6 | Services edited only with `services.manage`; seeded values empty | `services.spec.ts`; `seeds.spec.ts`; flow `clinic` | ✅ (web; phone: the empty values) |
+| E7 | Audit search, each search audited, export after a recent sign-in | `audit-logs.spec.ts`; `csv.spec.ts`; flow `clinic` | ✅ (web; phone: a search) |
 | E8 | Admin screens and responses never contain clinical content | `admin-isolation.spec.ts` (every admin response scanned); flow `clinic` | ✅ |
 
-"(web)" means that the criterion was seen in the browser but not on a phone (section Q).
+"web" means the criterion was seen in the browser check; "phone" names the part also seen on the
+Galaxy A34 (section Q).
 
 ## X. Release blockers (before any production use)
 
@@ -592,7 +706,8 @@ No defect from M03 or M03.5 reappeared.
 M05 (appointments) can start from this branch once these hold:
 1. **Before starting:**
    - the M04 pull request is reviewed;
-   - the Galaxy A34 run of section Q is done, or the owner accepts it as open.
+   - the final build is checked on the Galaxy A34 (S-19 to S-21, section Q), or the owner
+     accepts that as open.
 2. **D4 and D6 decide the rules:**
    - D4: booking and the cancellation policy;
    - D6: availability and leave.

@@ -350,7 +350,7 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Flutter 3 · therapist screens | done |
 | Flutter 4 · admin screens | done |
 | Flutter 5 · strings, tests, goldens | done (widget tests in `test/features/clinic/`, accessibility in `test/accessibility/clinic_accessibility_test.dart`; 18 parent goldens regenerated for the "Your children" entry and reviewed) |
-| Verification · gates, PostgreSQL 17, browser | done (backend gates and coverage on PGlite; the suite and the emulator suite on PostgreSQL 17; Flutter gates, 691 tests; all 14 browser flows on PostgreSQL 17; ten defects found and fixed, report section S) |
-| Verification · Android | blocked: the Galaxy A34 was not connected (`adb devices` empty); the dev debug APK builds. Continue here: report section Q |
+| Verification · gates, PostgreSQL 17, browser | done (backend gates and coverage on PGlite; the suite and the emulator suite on PostgreSQL 17; Flutter gates, 696 tests after the phone-run fixes; all 14 browser flows on PostgreSQL 17, again after those fixes; ten defects found and fixed, report section S) |
+| Verification · Android | done on the Galaxy A34 (report section Q): five defects found and fixed (S-17 to S-21). Open: the final build on the phone (S-19 to S-21; the phone was disconnected first) and TalkBack's speech. Continue here: report section Q, "To finish" |
 | Docs, report | done (`../reports/M04_CLINIC_MANAGEMENT_IMPLEMENTATION_REPORT.md`, `../operations/security-backlog.md`) |
 | Push, PR, CI | done: pull request #8; CI run 51588710801 passed all 7 jobs on `f3c393c` (report section T) |

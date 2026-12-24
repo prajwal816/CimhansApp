@@ -248,7 +248,7 @@ handles requests or how long they take (D10): the app promises no response time.
 | Account type | Where | Screens |
 |---|---|---|
 | Parent | Home → **Your children** | List of children with the request status (pending, rejected and revoked requests show the status only); **Register a child** (first and last name, date of birth, language, relationship; the details are shown once more, read-only, before sending); child profile (patient number, status, the four permissions as Yes/No, other guardians, services, care team) |
-| Parent | More → Care team, Directory | Care team of the chosen child (names, roles, services; no contact details) · Directory of approved profiles (search by name, filters for specialisation, service and language; booking waits for M05 and says so) |
+| Parent | More → Care team, Directory | Care team of the chosen child (names, roles, services; no contact details) · Directory of approved profiles (search by name, filters for specialisation, service and language; booking waits for M05 and says so). A profile opens below the page it was opened from (Directory, Care team or the child's profile), and back returns there |
 | Therapist | Patients tab | **My Patients** (search, service filter; only active assignments with approved clinical access) · patient overview (administrative details, the verified guardians with their contact details only where the link allows messages, services; the sections of later milestones named as such) |
 | Therapist | Settings → Professional profile | The published profile and one proposed change at a time, live after the clinic approves it |
 | Therapist (clinical director) | More → Clinical access | Approve or revoke therapists' clinical access (never their own) and grant clinical roles |
@@ -256,7 +256,7 @@ handles requests or how long they take (D10): the app promises no response time.
 | Admin | Queues tab | The work queues: guardian verifications and profile changes open their screens; later queues say which milestone brings them |
 | Admin | More → Guardians, Parents | Verification queue (oldest first; method and note required; the four permissions set one by one; reject and revoke need a reason) · parent accounts (suspend, reactivate, deactivate) |
 | Admin | More → Employees | List, add an employee (the notice that a profile grants nothing yet), employee record (employment, services, credentials, directory publication, invitation, account status, roles) and profile changes to approve or reject |
-| Admin | More → Allocation | Assignments (active and ended), assign in three steps (patient, service, therapist), end and transfer with a reason |
+| Admin | More → Allocation | Assignments (active and ended), assign in three steps (patient, service, therapist), end and transfer with a reason. From a patient's record the same form opens below the record, with the patient chosen, and returns there |
 | Admin | More → Services | Catalogue (the D5 notice; "No duration set · Fee not published" where CIMHANS has not configured a service) and the service form; parent booking cannot be turned on for an unconfigured service |
 | Admin | Settings → Clinic, Roles and access | Clinic details marked "Not confirmed by CIMHANS" until CIMHANS confirms them, branches, opening hours, holidays · roles and who holds them (M02 endpoints) |
 | Admin (super admin) | More → Audit log | Search by action, category, outcome, person, patient and dates; every search is itself audited; CSV export after a recent sign-in, on the web only (phones say it is available on the web) |
@@ -295,13 +295,17 @@ again, and so do the dashboards.
 - Page and section headings are their own nodes (heading levels 1 and 2), so a heading never
   merges with the only control of its section; anything tappable (cards, rows, the date field)
   is announced as a button (M04, found with the browser check).
+- A heading is read before the text of its section: a section's content is a group of separate
+  nodes in the order shown, never text merged into the card or list item around it (M04, found
+  on a phone; the accessibility tests check it with `test/helpers/heading_order.dart`).
 
 ## 9. Language and localisation
 
 - Every string in ARB files (`lib/l10n/`), English first; Telugu and Hindi later. No concatenated
   sentences; ICU plurals and placeholders.
 - Dates and times shown in Asia/Kolkata, formatted for the user's language
-  ("Mon 21 Dec, 10:00 am").
+  ("Mon 21 Dec, 10:00 am"). Dates are written day first, also when typed: the date picker uses
+  the language as written in India ("dd/mm/yyyy" in English).
 - Lock-screen notifications: "CIMHANS Care — You have a new update." Details only in the app.
 
 ## 10. Quality gates for UI work

@@ -16,7 +16,7 @@ progress reports and secure messages, with clinic administration in the same sys
 > the Firebase Auth emulator and in CI: the backend, and the app on the web and on an Android
 > phone (M03.5); iOS has not run on a device yet. M03 is conditionally complete. M04 (clinic,
 > employee, patient and family management) is conditionally complete: verified locally, on the
-> web, on PostgreSQL 17 and in CI, not yet on a phone (`docs/reports/`).
+> web, on PostgreSQL 17, on an Android phone and in CI, not yet on iOS (`docs/reports/`).
 > Before any real use, CIMHANS must take the open decisions in `docs/00-plan-review.md` §5 and
 > obtain professional review of privacy, clinical workflows and security
 > (`docs/08-milestones.md`).
