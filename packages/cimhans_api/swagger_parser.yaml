@@ -11,3 +11,6 @@ swagger_parser:
     response_mode: first_success
     generate_docs: true
     page_width: 100
+    # Optional nullable request fields become records, so an update can clear a value
+    # ({value: null}) as well as leave it unchanged (field left out).
+    use_presence_records: true
