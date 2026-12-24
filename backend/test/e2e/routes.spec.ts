@@ -138,8 +138,9 @@ describe('Routes and their access policies', () => {
     expect(routes.filter((route) => route.strictRateLimit)).toHaveLength(2);
   });
 
-  it('requires a recent sign-in for invitations, role changes and account status changes', () => {
+  it('requires a recent sign-in for invitations, role changes, account status changes and audit exports', () => {
     expect(routes.filter((route) => route.recentSignIn).map(key)).toEqual([
+      'GET /admin/audit-logs/export',
       'POST /admin/employees/:id/account/reactivate',
       'POST /admin/employees/:id/account/suspend',
       'POST /admin/invitations',

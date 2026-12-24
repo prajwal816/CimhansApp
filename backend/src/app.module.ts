@@ -11,6 +11,7 @@ import { createValidationPipe } from './core/errors/validation';
 import { ClientRateLimitGuard, RateLimitModule, UserRateLimitGuard } from './core/http/rate-limit';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
+import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { ClinicModule } from './modules/clinic/clinic.module';
 import { ClinicAdminModule } from './modules/clinic-admin/clinic-admin.module';
 import { ConsentsModule } from './modules/consents/consents.module';
@@ -51,6 +52,7 @@ export class AppModule {
         FamiliesModule,
         AllocationModule,
         ClinicAdminModule,
+        AuditLogsModule,
       ],
       providers: [
         // Global guards run in this order: client rate limit, access, user rate limit.

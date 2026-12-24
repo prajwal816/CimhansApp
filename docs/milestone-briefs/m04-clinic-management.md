@@ -154,6 +154,13 @@ Development assumptions, never approvals.
     not editable here. The last active branch cannot be deactivated. Holidays are added for today
     or later; past ones are kept (deleting them is refused). Settings have no version: the last
     change wins, and every change is audited with its keys.
+24. **Audit viewer details (ADM-14).** Categories group actions by their domain (staff, accounts,
+    access, patients, allocation, clinic, audit). Entries show the actor (staff by name, parents
+    by account type and id only), action, outcome, entity, patient id, request id, IP address and
+    the recorded details as key/value pairs (primitive values only; anything else is left out).
+    A search is recorded after it reads, in the same transaction: it never lists itself, and no
+    results are returned if the record cannot be written. Paging writes one entry per page. The
+    CSV export (newest first, clinic time with offset, UTF-8 with BOM) leaves out IP addresses.
 
 ## Requirement mapping
 
@@ -186,7 +193,7 @@ access policy; relationship checks are made in the service and answer `404`.
 | E1 | Parent registers a child (prospective); protected details only after verification. | e2e `children.spec.ts`; browser flow `family` |
 | E2 | Verification records method and note; flags restrict access individually. | e2e `guardian-links.spec.ts`; DB checks |
 | E3 | Therapist sees only patients with an active assignment and approved access; others `404`. | e2e `therapist-patients.spec.ts` |
-| E4 | Directory shows approved profiles only; no employee contact details. | e2e `directory.spec.ts` (field allow-list) |
+| E4 | Directory shows approved profiles only; no employee contact details. | e2e `employees.spec.ts`, directory section (field allow-list) |
 | E5 | Assignment history kept; ending removes access immediately. | e2e `assignments.spec.ts`; DB tests |
 | E6 | Services, durations, fees and booking flags managed only with `services.manage`; clinic values stay unconfigured. | e2e `services.spec.ts`; seed test |
 | E7 | Audit viewer search; every search audited; export needs step-up. | e2e `audit-logs.spec.ts`; browser flow `audit` |
@@ -288,7 +295,7 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Backend 4 · children, patients, guardian links, parents | done (`children`, `patients`, `guardian-links`, `parents` e2e; migration 0012 applied to the backed-up dev database) |
 | Backend 5 · assignments, clinical access, therapist patients | done (`clinical-access`, `assignments`, `therapist-patients` e2e incl. concurrent creates and transfers) |
 | Backend 6 · services, clinic settings | done (`services`, `clinic-settings` e2e; contract additive only) |
-| Backend 7 · audit viewer and export | not started |
+| Backend 7 · audit viewer and export | done (`audit-logs` and `admin-isolation` e2e, CSV unit tests; contract additive only) |
 | Flutter 1 · client, shared helpers | not started |
 | Flutter 2 · parent screens | not started |
 | Flutter 3 · therapist screens | not started |

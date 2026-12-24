@@ -17,6 +17,8 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/admin/assignments` | `assignments.manage` |  |  |  |  |
 | POST | `/admin/assignments/:id/end` | `assignments.manage` |  |  |  |  |
 | POST | `/admin/assignments/:id/transfer` | `assignments.manage` |  |  |  |  |
+| GET | `/admin/audit-logs` | `audit.view` |  |  |  |  |
+| GET | `/admin/audit-logs/export` | `audit.view` |  |  | yes |  |
 | PATCH | `/admin/branches/:id` | `settings.manage` |  |  |  |  |
 | PUT | `/admin/branches/:id/hours` | `settings.manage` |  |  |  |  |
 | GET | `/admin/clinic-settings` | `settings.manage` |  |  |  |  |

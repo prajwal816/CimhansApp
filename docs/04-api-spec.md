@@ -59,10 +59,12 @@ Error bodies never contain submitted values, database messages, stack traces or 
 | 404 | `invitation_invalid` | Unknown, used, revoked or expired invitation token |
 | 409 | `conflict`, `already_exists`, `time_unavailable`, `invalid_status_change`, `record_immutable`, `record_append_only` | State conflicts; `time_unavailable` = the slot was taken (double booking) |
 | 409 | `already_registered`, `email_in_use`, `consents_outdated`, `employee_has_account`, `employee_inactive`, `invitation_open`, `account_deactivated`, `clinical_access_not_approved` | Account and role conflicts (M02) |
+| 409 | `verified_guardian_required`, `active_assignments` | Patient lifecycle (M04): activating or readmitting a minor needs a verified guardian; discharge waits until the patient's therapist assignments have ended |
 | 412 | `precondition_failed` | `If-Match` does not match the current version |
 | 413 | `payload_too_large` | Body over 1 MB |
 | 415 | `unsupported_media_type` | Not JSON |
 | 422 | `validation_failed` (+ `errors[]`), `rule_violated`, `invalid_reference`, `missing_value`, `account_type_mismatch`, `role_not_invitable`, `role_not_grantable` | Invalid input |
+| 422 | `export_too_large` | An audit export would hold more than 5,000 entries: narrow the filters (M04) |
 | 428 | `precondition_required` | `If-Match` missing on an update that needs it |
 | 429 | `rate_limited` | Too many requests (`Retry-After` header) |
 | 500 | `internal_error` | Unexpected; details only in the server log, under the request id |
