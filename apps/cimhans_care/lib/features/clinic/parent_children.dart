@@ -18,8 +18,31 @@ abstract final class ParentChildrenPaths {
   static const String register = '/parent/children/register';
   static String child(String patientId) => '/parent/children/$patientId';
   static const String careTeam = '/parent/more/care-team';
+  static String careTeamProfile(String id) => '/parent/more/care-team/$id';
+  static String childTeamProfile(String patientId, String id) =>
+      '/parent/children/$patientId/team/$id';
   static const String directory = '/parent/more/directory';
   static String directoryProfile(String id) => '/parent/more/directory/$id';
+}
+
+/// Where a directory profile was opened from: its back link, and Android's back button, return
+/// there.
+sealed class ProfileOrigin {
+  const ProfileOrigin();
+}
+
+final class FromDirectory extends ProfileOrigin {
+  const FromDirectory();
+}
+
+final class FromCareTeam extends ProfileOrigin {
+  const FromCareTeam();
+}
+
+final class FromChild extends ProfileOrigin {
+  const FromChild(this.patientId);
+
+  final String patientId;
 }
 
 /// The parent's children: verified links, and their own registrations waiting or refused.
@@ -441,7 +464,11 @@ class _ChildProfile extends StatelessWidget {
           children: <Widget>[
             if (child.careTeam.isEmpty) Text(l10n.careTeamNone),
             for (final member in child.careTeam)
-              _CareTeamMember(member: member),
+              _CareTeamMember(
+                member: member,
+                profilePath: (id) =>
+                    ParentChildrenPaths.childTeamProfile(child.patientId, id),
+              ),
           ],
         ),
         ClinicSection(
@@ -462,9 +489,12 @@ class _ChildProfile extends StatelessWidget {
 }
 
 class _CareTeamMember extends StatelessWidget {
-  const _CareTeamMember({required this.member});
+  const _CareTeamMember({required this.member, required this.profilePath});
 
   final api.ChildCareTeamMemberDto member;
+
+  /// The member's directory profile, below the page that lists them.
+  final String Function(String directoryId) profilePath;
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +511,7 @@ class _CareTeamMember extends StatelessWidget {
       ],
       onTap: directoryId == null
           ? null
-          : () => context.go(ParentChildrenPaths.directoryProfile(directoryId)),
+          : () => context.go(profilePath(directoryId)),
     );
   }
 }
@@ -562,7 +592,11 @@ class _CareTeamPageState extends State<CareTeamPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             for (final member in team.items)
-                              _CareTeamMember(member: member),
+                              _CareTeamMember(
+                                member: member,
+                                profilePath:
+                                    ParentChildrenPaths.careTeamProfile,
+                              ),
                           ],
                         ),
                 ),
@@ -698,23 +732,37 @@ class _DirectoryPageState extends State<DirectoryPage> {
   }
 }
 
-/// One directory profile, with the booking entry point that M05 enables.
+/// One directory profile, with the booking entry point that M05 enables. Opened from the
+/// directory, the care team or a child's profile, it returns there.
 class DirectoryProfilePage extends StatelessWidget {
-  const DirectoryProfilePage({super.key, required this.id});
+  const DirectoryProfilePage({
+    super.key,
+    required this.id,
+    this.origin = const FromDirectory(),
+  });
 
   final String id;
+  final ProfileOrigin origin;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final (backLabel, backPath) = switch (origin) {
+      FromDirectory() => (l10n.navDirectory, ParentChildrenPaths.directory),
+      FromCareTeam() => (l10n.navCareTeam, ParentChildrenPaths.careTeam),
+      FromChild(:final patientId) => (
+        l10n.childProfileTitle,
+        ParentChildrenPaths.child(patientId),
+      ),
+    };
     return ClinicPage(
       title: l10n.directoryProfileTitle,
-      backLabel: l10n.navDirectory,
-      backPath: ParentChildrenPaths.directory,
+      backLabel: backLabel,
+      backPath: backPath,
       children: <Widget>[
         Loader<api.DirectoryEmployeeDto>(
           key: ValueKey<String>(id),
-          notFoundPath: ParentChildrenPaths.directory,
+          notFoundPath: backPath,
           load: (client) => client.directory.directoryGet(id: id),
           builder: (context, employee, reload) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

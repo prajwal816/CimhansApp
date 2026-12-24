@@ -20,8 +20,10 @@ abstract final class AdminPatientsPaths {
   static const String create = '/admin/patients/new';
   static String patient(String id) => '/admin/patients/$id';
   static String guardianLink(String id) => '/admin/more/guardians/$id';
+
+  /// Allocation for one patient, below the patient's page (not in Allocation).
   static String allocate(String patientId) =>
-      '/admin/more/allocation/new?patientId=$patientId';
+      '/admin/patients/$patientId/allocate';
 }
 
 String guardianLinkStatusLabel(
@@ -767,7 +769,7 @@ class _AddGuardianDialogState extends ConsumerState<_AddGuardianDialog> {
               ),
               formGap,
               FilterChoice<api.GuardianRelationship>(
-                label: l10n.registerChildRelationship,
+                label: l10n.guardianRelationship,
                 value: _relationship,
                 allowAny: false,
                 options: api.GuardianRelationship.values,

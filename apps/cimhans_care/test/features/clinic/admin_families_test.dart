@@ -366,9 +366,12 @@ void main() {
           ),
           'sample.parent@example.com',
         );
+        // The parent's relationship, in words for staff (not the parent's "Your ...").
+        expect(find.text('Relationship to the child'), findsOneWidget);
+        expect(find.text('Your relationship to the child'), findsNothing);
         await _choose(
           tester,
-          l10n.registerChildRelationship,
+          l10n.guardianRelationship,
           l10n.relationshipMother,
         );
         await tester.tap(
@@ -453,7 +456,12 @@ void main() {
         ..on(
           'GET',
           '$_links/$pendingLinkId',
-          FakeResponse.json(200, guardianLinkDetail()),
+          FakeResponse.json(
+            200,
+            guardianLinkDetail(
+              relationshipNote: 'Synthetic note by the parent.',
+            ),
+          ),
         )
         // After the decision the page reads the link again.
         ..on(
@@ -474,6 +482,12 @@ void main() {
         );
       await open(tester, AdminGuardiansPaths.link(pendingLinkId));
       expect(find.text('sample.parent@example.com'), findsOneWidget);
+      // The relationship in words for staff, not the parent's own "Your relationship ...", and
+      // the parent's note without the form's "(optional)" (found on a phone, M04).
+      expect(find.text('Relationship to the child'), findsOneWidget);
+      expect(find.text('Your relationship to the child'), findsNothing);
+      expect(find.text('About the relationship'), findsOneWidget);
+      expect(find.text('Synthetic note by the parent.'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, l10n.guardianVerify));
       await settle(tester);

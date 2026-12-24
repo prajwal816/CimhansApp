@@ -257,12 +257,12 @@ class _GuardianLinkPageState extends ConsumerState<GuardianLinkPage> {
                   trailing: guardianLinkStatusChip(l10n, link.status),
                   children: <Widget>[
                     LabelValue(
-                      l10n.registerChildRelationship,
+                      l10n.guardianRelationship,
                       relationshipLabel(l10n, link.relationship),
                     ),
                     if (link.relationshipNote != null)
                       LabelValue(
-                        l10n.registerChildRelationshipNote,
+                        l10n.guardianRelationshipNote,
                         link.relationshipNote!,
                       ),
                     LabelValue(

@@ -3890,6 +3890,18 @@ abstract class AppLocalizations {
   /// **'Relationship'**
   String get guardianLinkDetails;
 
+  /// Staff pages: how the parent or guardian is related to the child (the parent's own form says "Your relationship to the child").
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship to the child'**
+  String get guardianRelationship;
+
+  /// Guardian link page: the parent's own words about the relationship, shown when given.
+  ///
+  /// In en, this message translates to:
+  /// **'About the relationship'**
+  String get guardianRelationshipNote;
+
   /// Opens the admin patient record.
   ///
   /// In en, this message translates to:
@@ -4487,6 +4499,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work phone (optional)'**
   String get employeeWorkPhone;
+
+  /// Employee page: the code, read-only (the form field says "(optional)").
+  ///
+  /// In en, this message translates to:
+  /// **'Employee code'**
+  String get employeeCodeShown;
+
+  /// Employee page: the work phone, read-only (the form field says "(optional)"); never shown to parents.
+  ///
+  /// In en, this message translates to:
+  /// **'Work phone'**
+  String get employeeWorkPhoneShown;
 
   /// Help text of the work phone field.
   ///

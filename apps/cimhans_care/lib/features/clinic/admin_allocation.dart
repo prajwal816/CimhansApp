@@ -408,10 +408,20 @@ class _TransferDialogState extends State<_TransferDialog> {
 
 /// A new assignment: patient, clinical service, therapist, role and start date.
 class AllocationCreatePage extends ConsumerStatefulWidget {
-  const AllocationCreatePage({super.key, this.patientId});
+  const AllocationCreatePage({
+    super.key,
+    this.patientId,
+    this.fromPatient = false,
+  });
 
-  /// The patient chosen before (from the patient's page), if any.
+  /// The patient chosen before, if any.
   final String? patientId;
+
+  /// Opened below the page of [patientId], in Patients: it allocates for that patient and
+  /// returns there, back or done. Otherwise it belongs to Allocation and returns to its list.
+  /// Either way the form closes within its own destination: left open in another one, it kept
+  /// the values just sent, ready to be sent again (found on a phone, M04).
+  final bool fromPatient;
 
   @override
   ConsumerState<AllocationCreatePage> createState() =>
@@ -458,9 +468,15 @@ class _AllocationCreatePageState extends ConsumerState<AllocationCreatePage> {
     }
     setState(() => _busy = false);
     if (created != null) {
-      context.go(AdminPatientsPaths.patient(created.patient.id));
+      context.go(_returnPath);
     }
   }
+
+  bool get _forOnePatient => widget.fromPatient && widget.patientId != null;
+
+  String get _returnPath => _forOnePatient
+      ? AdminPatientsPaths.patient(widget.patientId!)
+      : AdminAllocationPaths.list;
 
   Widget _patientStep(AppLocalizations l10n) {
     final chosen = _patientId;
@@ -484,13 +500,16 @@ class _AllocationCreatePageState extends ConsumerState<AllocationCreatePage> {
               patient.patientNumber ?? l10n.adminPatientNoNumber,
               patientStatusLabel(l10n, patient.status),
             ],
-            status: TextButton(
-              onPressed: () => setState(() {
-                _patientId = null;
-                _patientName = null;
-              }),
-              child: Text(l10n.allocationChangePatient),
-            ),
+            // Opened from the patient's page, the form is for that patient only.
+            status: _forOnePatient
+                ? null
+                : TextButton(
+                    onPressed: () => setState(() {
+                      _patientId = null;
+                      _patientName = null;
+                    }),
+                    child: Text(l10n.allocationChangePatient),
+                  ),
           );
         },
       );
@@ -543,8 +562,8 @@ class _AllocationCreatePageState extends ConsumerState<AllocationCreatePage> {
     final today = clinicToday(context);
     return ClinicPage(
       title: l10n.allocationCreate,
-      backLabel: l10n.navAllocation,
-      backPath: AdminAllocationPaths.list,
+      backLabel: _forOnePatient ? l10n.adminPatientTitle : l10n.navAllocation,
+      backPath: _returnPath,
       maxWidth: 720,
       children: <Widget>[
         Text(l10n.allocationCreateIntro),

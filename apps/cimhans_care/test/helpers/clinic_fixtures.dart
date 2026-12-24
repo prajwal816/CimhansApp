@@ -539,12 +539,13 @@ Map<String, Object?> guardianLinkBody({
   String status = 'pending',
   int version = 1,
   Map<String, Object?> permissions = allFlags,
+  String? relationshipNote,
 }) => <String, Object?>{
   'id': id,
   'version': version,
   'status': status,
   'relationship': 'mother',
-  'relationshipNote': null,
+  'relationshipNote': relationshipNote,
   'isPrimary': true,
   'permissions': permissions,
   'validFrom': '2026-12-20',
@@ -569,8 +570,14 @@ Map<String, Object?> guardianLinkDetail({
   String id = pendingLinkId,
   String status = 'pending',
   int version = 1,
+  String? relationshipNote,
 }) => <String, Object?>{
-  ...guardianLinkBody(id: id, status: status, version: version),
+  ...guardianLinkBody(
+    id: id,
+    status: status,
+    version: version,
+    relationshipNote: relationshipNote,
+  ),
   'history': <Object?>[
     <String, Object?>{
       'action': 'child.register',

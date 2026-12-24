@@ -762,6 +762,9 @@ Future<String?> pickClinicDate(
   final start = initial == null ? today : ClinicTime.calendarDate(initial);
   final picked = await showDatePicker(
     context: context,
+    // Written as in India, day first ("dd/mm/yyyy" when typed), like every date the app shows.
+    // Plain English would read a typed 03/04/2020 as 4 March (found on a phone, M04).
+    locale: Locale(Localizations.localeOf(context).languageCode, 'IN'),
     initialDate: start.isBefore(first)
         ? first
         : (start.isAfter(last) ? last : start),

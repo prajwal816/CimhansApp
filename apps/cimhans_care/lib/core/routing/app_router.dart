@@ -209,6 +209,16 @@ List<RouteBase> _primaryRoutes(
           path: ':patientId',
           builder: (context, state) =>
               ChildProfilePage(patientId: state.pathParameters['patientId']!),
+          routes: <RouteBase>[
+            // A member of the child's care team, opened from the child's profile.
+            GoRoute(
+              path: 'team/:id',
+              builder: (context, state) => DirectoryProfilePage(
+                id: state.pathParameters['id']!,
+                origin: FromChild(state.pathParameters['patientId']!),
+              ),
+            ),
+          ],
         ),
       ],
     ),
@@ -234,6 +244,20 @@ List<RouteBase> _primaryRoutes(
       path: ':id',
       builder: (context, state) =>
           AdminPatientDetailPage(patientId: state.pathParameters['id']!),
+      routes: <RouteBase>[
+        // Allocation for this patient opens below the patient's page and closes back to it.
+        GoRoute(
+          path: 'allocate',
+          redirect: (context, state) =>
+              _holds(session(), Permissions.assignmentsManage)
+              ? null
+              : AdminPatientsPaths.patient(state.pathParameters['id']!),
+          builder: (context, state) => AllocationCreatePage(
+            patientId: state.pathParameters['id'],
+            fromPatient: true,
+          ),
+        ),
+      ],
     ),
   ],
   _ => const <RouteBase>[],
@@ -262,6 +286,15 @@ Widget _morePage(NavItem item) => switch (item) {
 
 /// Pages below a "More" destination; the destination's permission check covers them too.
 List<RouteBase> _moreRoutes(NavItem item) => switch (item) {
+  NavItem.careTeam => <RouteBase>[
+    GoRoute(
+      path: ':id',
+      builder: (context, state) => DirectoryProfilePage(
+        id: state.pathParameters['id']!,
+        origin: const FromCareTeam(),
+      ),
+    ),
+  ],
   NavItem.directory => <RouteBase>[
     GoRoute(
       path: ':id',

@@ -786,11 +786,11 @@ class _EmployeeDetailPageState extends ConsumerState<EmployeeDetailPage> {
               employee.isClinical ? l10n.valueYes : l10n.valueNo,
             ),
             if (employee.employeeCode != null)
-              LabelValue(l10n.employeeCode, employee.employeeCode!),
+              LabelValue(l10n.employeeCodeShown, employee.employeeCode!),
             if (employee.workEmail != null)
               LabelValue(l10n.employeeWorkEmail, employee.workEmail!),
             if (employee.workPhoneE164 != null)
-              LabelValue(l10n.employeeWorkPhone, employee.workPhoneE164!),
+              LabelValue(l10n.employeeWorkPhoneShown, employee.workPhoneE164!),
             if (employee.joinedOn != null)
               LabelValue(
                 l10n.employeeJoinedOn,

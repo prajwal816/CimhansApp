@@ -2219,6 +2219,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guardianLinkDetails => 'Relationship';
 
   @override
+  String get guardianRelationship => 'Relationship to the child';
+
+  @override
+  String get guardianRelationshipNote => 'About the relationship';
+
+  @override
   String get guardianOpenPatient => 'Open patient';
 
   @override
@@ -2549,6 +2555,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get employeeWorkPhone => 'Work phone (optional)';
+
+  @override
+  String get employeeCodeShown => 'Employee code';
+
+  @override
+  String get employeeWorkPhoneShown => 'Work phone';
 
   @override
   String get employeeWorkPhoneHelp =>

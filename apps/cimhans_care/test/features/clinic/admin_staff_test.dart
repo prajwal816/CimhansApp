@@ -184,6 +184,10 @@ void main() {
       await open(tester, AdminEmployeesPaths.employee(speechEmployeeId));
       expect(find.text('Sample Speech Therapist'), findsOneWidget);
       expect(find.text('sample.therapist@example.com'), findsOneWidget);
+      // Read-only rows without the form's "(optional)" (found on a phone, M04).
+      expect(find.text('Employee code'), findsOneWidget);
+      expect(find.text('Work phone'), findsOneWidget);
+      expect(find.textContaining('(optional)'), findsNothing);
       expect(find.text(l10n.employeeClinicalAccessNote), findsOneWidget);
       expect(find.text('Sample speech therapy'), findsOneWidget);
       expect(find.text('Sample degree in speech therapy'), findsOneWidget);
@@ -669,9 +673,13 @@ void main() {
         ..on('POST', _assignments, FakeResponse.json(201, assignmentBody()));
       final router = await open(
         tester,
-        '${AdminAllocationPaths.create}?patientId=$sampleChildOneId',
+        AdminPatientsPaths.patient(sampleChildOneId),
       );
-      expect(find.text(l10n.allocationChangePatient), findsOneWidget);
+      await tester.tap(find.text(l10n.allocationCreate));
+      await settle(tester);
+      // The form opens below the patient's page, for that patient only.
+      expect(location(router), AdminPatientsPaths.allocate(sampleChildOneId));
+      expect(find.text(l10n.allocationChangePatient), findsNothing);
       // The section's title is a heading of its own; the service drop-down, the only control
       // in its section, stays a button for screen readers (merged, it read as the heading).
       expect(
@@ -719,6 +727,50 @@ void main() {
         },
       );
       expect(location(router), AdminPatientsPaths.patient(sampleChildOneId));
+      // Nothing stays open in Allocation: its destination shows its own pages, not the form
+      // with the values just sent (found on a phone, M04).
+      await tester.tap(find.text(l10n.navMore));
+      await settle(tester);
+      expect(find.byType(AllocationCreatePage), findsNothing);
+    });
+
+    testWidgets('from Allocation, the form returns to its list', (
+      tester,
+    ) async {
+      backend
+        ..on(
+          'GET',
+          '$v1/admin/patients/$sampleChildOneId',
+          FakeResponse.json(
+            200,
+            adminPatientBody(id: sampleChildOneId, status: 'active'),
+          ),
+        )
+        ..on('GET', _assignments, FakeResponse.json(200, assignmentPage()))
+        ..on('POST', _assignments, FakeResponse.json(201, assignmentBody()));
+      final router = await open(
+        tester,
+        '${AdminAllocationPaths.create}?patientId=$sampleChildOneId',
+      );
+      // Here the patient can be changed, and the back link leads to the list.
+      expect(find.text(l10n.allocationChangePatient), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AllocationCreatePage),
+          matching: find.text(l10n.navAllocation),
+        ),
+        findsOneWidget,
+      );
+      await _choose(tester, l10n.directoryService, 'Sample speech therapy');
+      await tester.tap(find.text('Sample Speech Therapist'));
+      await settle(tester);
+      await tester.tap(
+        find.widgetWithText(FilledButton, l10n.allocationCreate),
+      );
+      await settle(tester);
+      expect(backend.requestsTo('POST', _assignments), hasLength(1));
+      expect(location(router), AdminAllocationPaths.list);
+      expect(find.byType(AllocationCreatePage), findsNothing);
     });
 
     testWidgets('refusals are explained, not treated as a session change', (

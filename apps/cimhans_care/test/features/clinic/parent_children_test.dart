@@ -312,6 +312,31 @@ void main() {
     });
 
     testWidgets(
+      'a typed date is read day first, as dates are written in India',
+      (tester) async {
+        await open(tester, ParentChildrenPaths.register);
+        await tester.tap(find.text(l10n.registerChildDateOfBirth));
+        await settle(tester);
+        await tester.tap(find.byTooltip('Switch to input'));
+        await settle(tester);
+
+        // Read month first, this would be 4 March.
+        expect(find.text('dd/mm/yyyy'), findsOneWidget);
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(DatePickerDialog),
+            matching: find.byType(TextField),
+          ),
+          '03/04/2020',
+        );
+        await tester.tap(find.text('OK'));
+        await settle(tester);
+        expect(find.byType(DatePickerDialog), findsNothing);
+        expect(find.text('3 Apr 2020'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'a duplicate is explained without anything about another family',
       (tester) async {
         backend.on(
@@ -554,6 +579,80 @@ void main() {
       expect(backend.requestsTo('GET', _directory).last.query['q'], 'nobody');
       expect(find.text(l10n.directoryEmpty), findsOneWidget);
     });
+  });
+
+  group('a profile returns to where it was opened', () {
+    // From the care team or a child's profile, the back link (and Android's back button) leads
+    // back there, not to the directory the parent did not open (found on a phone, M04).
+    for (final (from, location, backLabel, backTo)
+        in <(String, String, String, String)>[
+          (
+            'care team',
+            ParentChildrenPaths.careTeam,
+            l10n.navCareTeam,
+            ParentChildrenPaths.careTeam,
+          ),
+          (
+            'child profile',
+            ParentChildrenPaths.child(sampleChildOneId),
+            l10n.childProfileTitle,
+            ParentChildrenPaths.child(sampleChildOneId),
+          ),
+          (
+            'directory',
+            ParentChildrenPaths.directory,
+            l10n.navDirectory,
+            ParentChildrenPaths.directory,
+          ),
+        ]) {
+      testWidgets('from the $from', (tester) async {
+        backend
+          ..on('GET', _children, FakeResponse.json(200, childListBody()))
+          ..on(
+            'GET',
+            _child(sampleChildOneId),
+            FakeResponse.json(200, childProfileBody()),
+          )
+          ..on(
+            'GET',
+            _careTeam(sampleChildOneId),
+            FakeResponse.json(200, careTeamBody()),
+          )
+          ..on('GET', _filters, FakeResponse.json(200, directoryFiltersBody()))
+          ..on('GET', _directory, FakeResponse.json(200, directoryPage()))
+          ..on(
+            'GET',
+            '$_directory/$speechEmployeeId',
+            FakeResponse.json(200, directoryEmployee()),
+          );
+        setWindowSize(tester, const Size(800, 3000));
+        final router = await pumpRouterApp(
+          tester,
+          session: parentSession,
+          location: location,
+          api: backend,
+        );
+        await settle(tester);
+
+        await tester.tap(find.text('Sample Speech Therapist'));
+        await settle(tester);
+        expect(find.text('Synthetic biography text.'), findsOneWidget);
+        final back = _onPage<DirectoryProfilePage>(find.text(backLabel));
+        expect(back, findsOneWidget);
+
+        await tester.tap(back);
+        await settle(tester);
+        expect(currentLocation(router), backTo);
+
+        // Android's back button closes the profile the same way.
+        await tester.tap(find.text('Sample Speech Therapist'));
+        await settle(tester);
+        expect(find.text('Synthetic biography text.'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        expect(currentLocation(router), backTo);
+      });
+    }
   });
 
   testWidgets('the home page leads to the children', (tester) async {
