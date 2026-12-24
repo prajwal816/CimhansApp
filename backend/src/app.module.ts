@@ -12,6 +12,7 @@ import { ClientRateLimitGuard, RateLimitModule, UserRateLimitGuard } from './cor
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
 import { ClinicModule } from './modules/clinic/clinic.module';
+import { ClinicAdminModule } from './modules/clinic-admin/clinic-admin.module';
 import { ConsentsModule } from './modules/consents/consents.module';
 import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { EmployeesModule } from './modules/employees/employees.module';
@@ -49,6 +50,7 @@ export class AppModule {
         EmployeesModule,
         FamiliesModule,
         AllocationModule,
+        ClinicAdminModule,
       ],
       providers: [
         // Global guards run in this order: client rate limit, access, user rate limit.

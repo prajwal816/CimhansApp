@@ -17,6 +17,10 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/admin/assignments` | `assignments.manage` |  |  |  |  |
 | POST | `/admin/assignments/:id/end` | `assignments.manage` |  |  |  |  |
 | POST | `/admin/assignments/:id/transfer` | `assignments.manage` |  |  |  |  |
+| PATCH | `/admin/branches/:id` | `settings.manage` |  |  |  |  |
+| PUT | `/admin/branches/:id/hours` | `settings.manage` |  |  |  |  |
+| GET | `/admin/clinic-settings` | `settings.manage` |  |  |  |  |
+| PATCH | `/admin/clinic-settings` | `settings.manage` |  |  |  |  |
 | GET | `/admin/dashboard` | Authenticated |  |  |  |  |
 | GET | `/admin/employees` | `employees.manage` |  |  |  |  |
 | POST | `/admin/employees` | `employees.manage` |  |  |  |  |
@@ -38,6 +42,9 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/admin/guardian-links/:id/reject` | `guardians.verify` |  |  |  |  |
 | POST | `/admin/guardian-links/:id/revoke` | `guardians.verify` |  |  |  |  |
 | POST | `/admin/guardian-links/:id/verify` | `guardians.verify` |  |  |  |  |
+| GET | `/admin/holidays` | `settings.manage` |  |  |  |  |
+| POST | `/admin/holidays` | `settings.manage` |  |  |  |  |
+| DELETE | `/admin/holidays/:id` | `settings.manage` |  |  |  |  |
 | GET | `/admin/invitations` | `invitations.manage` |  |  |  |  |
 | POST | `/admin/invitations` | `invitations.manage` |  |  | yes |  |
 | POST | `/admin/invitations/:invitationId/revoke` | `invitations.manage` |  |  | yes |  |
@@ -61,6 +68,10 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/admin/profile-changes/:id/approve` | `employees.manage` |  |  |  |  |
 | POST | `/admin/profile-changes/:id/reject` | `employees.manage` |  |  |  |  |
 | GET | `/admin/roles` | `roles.view` |  |  |  |  |
+| GET | `/admin/services` | `services.manage` |  |  |  |  |
+| POST | `/admin/services` | `services.manage` |  |  |  |  |
+| GET | `/admin/services/:id` | `services.manage` |  |  |  |  |
+| PATCH | `/admin/services/:id` | `services.manage` |  |  |  |  |
 | GET | `/admin/therapists` | `assignments.manage` |  |  |  |  |
 | POST | `/admin/users/:userId/deactivate` | `users.manage_security` |  |  | yes |  |
 | POST | `/admin/users/:userId/roles` | `roles.manage` |  |  | yes |  |

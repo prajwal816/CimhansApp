@@ -140,6 +140,20 @@ Development assumptions, never approvals.
 21. **Clinical access changes** need step-up, are audited with the previous state and the number
     of active assignments, and do not end assignments: the clinic reassigns them. A therapist
     profile without an account can be approved in advance.
+22. **Service catalogue (ADM-07, D5).** New services start active, in person, without duration or
+    fee and not bookable. Parent booking is an explicit flag and needs an active clinical service
+    with a duration; booking for prospective patients needs parent booking. Deactivating a service
+    or clearing its duration needs the flags off in the same change, so reactivating never makes
+    it bookable again by itself. Code and clinical status are fixed at creation; names are unique
+    regardless of case. No fee is required for booking (`null` = confirmed by the clinic). A
+    deactivated service keeps its assignments and leaves the clinic information parents see.
+23. **Clinic settings (ADM-15, D15).** Editable: clinic name, website (https), consultation
+    modes and languages; branch details; opening hours (replaced as a whole, one range per day,
+    a day left out is closed); holidays for one branch or all. `clinic.details_confirmed`,
+    `support.details_confirmed` and the security setting `security.staff_idle_lock_minutes` are
+    not editable here. The last active branch cannot be deactivated. Holidays are added for today
+    or later; past ones are kept (deleting them is refused). Settings have no version: the last
+    change wins, and every change is audited with its keys.
 
 ## Requirement mapping
 
@@ -211,7 +225,7 @@ All under `/api/v1`. SU = step-up (sign-in within 5 minutes). Every route declar
 | POST /admin/users/{userId}/deactivate | users.manage_security, SU | Staff accounts |
 | GET /admin/profile-changes; POST /admin/profile-changes/{id}/approve, …/reject | employees.manage | |
 | GET /admin/assignments, GET /admin/therapists, POST /admin/assignments, POST /admin/assignments/{id}/end, …/transfer | assignments.manage | |
-| GET /admin/services, POST /admin/services, PATCH /admin/services/{id} | services.manage | PATCH: If-Match |
+| GET /admin/services, POST /admin/services, GET /admin/services/{id}, PATCH /admin/services/{id} | services.manage | PATCH: If-Match |
 | GET /admin/clinic-settings, PATCH /admin/clinic-settings | settings.manage | |
 | PATCH /admin/branches/{id}, PUT /admin/branches/{id}/hours | settings.manage | PATCH: If-Match |
 | GET /admin/holidays, POST /admin/holidays, DELETE /admin/holidays/{id} | settings.manage | |
@@ -273,7 +287,7 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Backend 3 · employees, directory, therapist profile | done (`test/e2e/employees.spec.ts`; full suite green) |
 | Backend 4 · children, patients, guardian links, parents | done (`children`, `patients`, `guardian-links`, `parents` e2e; migration 0012 applied to the backed-up dev database) |
 | Backend 5 · assignments, clinical access, therapist patients | done (`clinical-access`, `assignments`, `therapist-patients` e2e incl. concurrent creates and transfers) |
-| Backend 6 · services, clinic settings | not started |
+| Backend 6 · services, clinic settings | done (`services`, `clinic-settings` e2e; contract additive only) |
 | Backend 7 · audit viewer and export | not started |
 | Flutter 1 · client, shared helpers | not started |
 | Flutter 2 · parent screens | not started |
