@@ -2,10 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { type AuthenticatedUser } from '../../core/auth/authenticated-user';
 import { type AuditOrigin, AuditService } from '../../core/audit/audit.service';
 import { DATABASE, type Database, type SqlExecutor } from '../../core/database/database';
+import { likeTerm, parameters } from '../../core/database/sql-parameters';
 import { UnitOfWork } from '../../core/database/unit-of-work';
 import { AppError } from '../../core/errors/problem-details';
 import { staleVersion } from '../../core/http/if-match';
 import { decodeKeyCursor, DEFAULT_PAGE_SIZE, keyPageOf } from '../../core/http/pagination';
+import { resolveBranch } from '../clinic/branches';
 import { AccountStatusErrors, AccountStatusService } from '../users/account-status.service';
 import {
   type CreateCredentialDto,
@@ -23,8 +25,6 @@ import {
   EMPLOYEE_SUMMARY_COLUMNS,
   type EmployeeSummaryRow,
   employeeDetail,
-  likeTerm,
-  parameters,
   toEmployeeSummary,
 } from './employee-queries';
 
@@ -33,14 +33,6 @@ export const EmployeeErrors = {
   noChange: () =>
     new AppError(422, 'validation_failed', 'Some of the information is not valid.', undefined, [
       { field: 'body', message: 'name at least one field to change' },
-    ]),
-  unknownBranch: () =>
-    new AppError(422, 'invalid_reference', 'A record this request refers to does not exist.', undefined, [
-      { field: 'branchCode', message: 'branchCode does not name an active branch' },
-    ]),
-  branchNeeded: () =>
-    new AppError(422, 'missing_value', 'A required value is missing.', undefined, [
-      { field: 'branchCode', message: 'the clinic has several branches: name one' },
     ]),
   staysClinical: () =>
     new AppError(
@@ -160,7 +152,7 @@ export class EmployeesService {
 
   async create(actor: AuthenticatedUser, origin: AuditOrigin, body: CreateEmployeeDto): Promise<EmployeeDto> {
     return this.unitOfWork.run(actor.id, async (tx) => {
-      const branchId = await this.branch(tx, body.branchCode);
+      const branchId = await resolveBranch(tx, body.branchCode);
       const { rows } = await tx.query<{ id: string }>(
         `insert into employee_profiles (branch_id, employee_code, full_name, designation, directory_category, is_clinical,
                                         work_email, work_phone_e164, joined_on, consultation_languages, bio,
@@ -237,6 +229,10 @@ export class EmployeesService {
         const { values, p } = parameters();
         const assignments = Object.entries(columns).map(([column, value]) => `${column} = ${p(value)}`);
         await tx.query(`update employee_profiles set ${assignments.join(', ')} where id = ${p(id)}`, values);
+      } else {
+        // Only therapist fields change: the employee's version still moves, so a concurrent edit
+        // made with the old version is refused.
+        await tx.query('update employee_profiles set updated_at = now() where id = $1', [id]);
       }
       if (body.isClinical === true && !employee.is_clinical) {
         await this.ensureTherapistProfile(tx, employee);
@@ -540,24 +536,5 @@ export class EmployeesService {
           and not exists (select 1 from therapist_profiles tp where tp.employee_profile_id = ep.id)`,
       [employee.id],
     );
-  }
-
-  private async branch(tx: SqlExecutor, code: string | undefined): Promise<string> {
-    const { rows } = await tx.query<{ id: string }>(
-      code
-        ? 'select id from clinic_branches where code = $1 and is_active'
-        : 'select id from clinic_branches where is_active order by code limit 2',
-      code ? [code] : [],
-    );
-    if (code) {
-      if (!rows[0]) {
-        throw EmployeeErrors.unknownBranch();
-      }
-      return rows[0].id;
-    }
-    if (rows.length !== 1) {
-      throw rows.length === 0 ? EmployeeErrors.unknownBranch() : EmployeeErrors.branchNeeded();
-    }
-    return rows[0]!.id;
   }
 }

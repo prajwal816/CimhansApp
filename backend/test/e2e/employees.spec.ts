@@ -289,6 +289,26 @@ describe('Employees (/admin/employees, /admin/profile-changes, /therapist/profil
         422,
         'rule_violated',
       );
+
+      // A change to therapist fields alone still moves the employee's version.
+      const therapistOnly = await api.patch(
+        `/admin/employees/${seeded.occupationalTherapist}`,
+        admin,
+        { specializations: ['Sensory integration', 'Handwriting support'] },
+        { 'If-Match': `"${occupational.version}"` },
+      );
+      expect(therapistOnly.status).toBe(200);
+      expect(therapistOnly.headers.etag).toBe(`"${occupational.version + 1}"`);
+      expectProblem(
+        await api.patch(
+          `/admin/employees/${seeded.occupationalTherapist}`,
+          admin,
+          { consultationModes: ['online'] },
+          { 'If-Match': `"${occupational.version}"` },
+        ),
+        412,
+        'precondition_failed',
+      );
     });
 
     it('associates active services; clinical ones only with clinical staff', async () => {

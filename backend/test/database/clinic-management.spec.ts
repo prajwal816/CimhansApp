@@ -264,6 +264,30 @@ describe('clinic management rules (database, M04)', () => {
         );
         expect(access.rows[0]!.allowed).toBe(true);
       }));
+
+    it('archive a registration that was never activated without a patient number (0012)', () =>
+      inRollback(testDb.db, async (tx) => {
+        await tx.query("update patient_profiles set status = 'archived' where id = $1", [patients.childTwo]);
+        const archived = await tx.query<{ status: string; patient_number: string | null }>(
+          'select status, patient_number from patient_profiles where id = $1',
+          [patients.childTwo],
+        );
+        expect(archived.rows[0]).toEqual({ status: 'archived', patient_number: null });
+      }));
+
+    it('keep the number of every activated patient (0012)', () =>
+      inRollback(testDb.db, async (tx) => {
+        await expectSqlState(tx, '23514', 'update patient_profiles set patient_number = null where id = $1', [
+          patients.childOne,
+        ]);
+        // An archived record has a number and an activation, or neither.
+        await expectSqlState(
+          tx,
+          '23514',
+          "update patient_profiles set status = 'archived', patient_number = 'CIM-2026-999999' where id = $1",
+          [patients.childTwo],
+        );
+      }));
   });
 
   describe('therapist profiles of clinical employees', () => {

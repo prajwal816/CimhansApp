@@ -15,6 +15,7 @@ import { ClinicModule } from './modules/clinic/clinic.module';
 import { ConsentsModule } from './modules/consents/consents.module';
 import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { EmployeesModule } from './modules/employees/employees.module';
+import { FamiliesModule } from './modules/families/families.module';
 import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { PrivacyRequestsModule } from './modules/privacy-requests/privacy-requests.module';
@@ -45,6 +46,7 @@ export class AppModule {
         AnnouncementsModule,
         DashboardsModule,
         EmployeesModule,
+        FamiliesModule,
       ],
       providers: [
         // Global guards run in this order: client rate limit, access, user rate limit.

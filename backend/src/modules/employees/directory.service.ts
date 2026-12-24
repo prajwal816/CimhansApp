@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DATABASE, type Database } from '../../core/database/database';
+import { likeTerm, parameters } from '../../core/database/sql-parameters';
 import { AppError } from '../../core/errors/problem-details';
 import { decodeKeyCursor, DEFAULT_PAGE_SIZE, keyPageOf } from '../../core/http/pagination';
 import { type ConsultationMode } from '../clinic/clinic.dto';
@@ -13,7 +14,6 @@ import {
   type DirectoryQueryDto,
   type ServiceRefDto,
 } from './employees.dto';
-import { likeTerm, parameters } from './employee-queries';
 
 /**
  * Who is listed (PAR-08, E4): profiles an admin published, of employees who are not inactive and

@@ -144,6 +144,7 @@ describe('Routes and their access policies', () => {
       'POST /admin/employees/:id/account/suspend',
       'POST /admin/invitations',
       'POST /admin/invitations/:invitationId/revoke',
+      'POST /admin/parents/:userId/deactivate',
       'POST /admin/users/:userId/deactivate',
       'POST /admin/users/:userId/roles',
       'DELETE /admin/users/:userId/roles/:roleKey',

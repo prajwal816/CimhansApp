@@ -19,8 +19,9 @@ import {
 } from './parent-dashboard.dto';
 import { DISPLAY_NAME, onClinicDates, WEEK_END, WEEK_START } from './sql';
 
-// The caller's children: verified links that are valid today, and links waiting for verification.
-// Rejected, revoked and expired links are not shown.
+// The caller's children: verified links that are valid today, and the registrations the parent
+// made that wait for verification (a link the clinic added appears once verified, M04 decision 10).
+// Rejected, revoked and expired links are not shown here.
 const CHILDREN = `
   select p.id as patient_id, ${DISPLAY_NAME} as display_name,
          case when is_verified_guardian($1, p.id) then 'verified' else 'pending' end as link_status
@@ -28,7 +29,7 @@ const CHILDREN = `
     join parent_profiles pp on pp.id = gr.parent_profile_id
     join patient_profiles p on p.id = gr.patient_id
    where pp.user_id = $1
-     and (gr.verification_status = 'pending' or is_verified_guardian($1, p.id))
+     and ((gr.verification_status = 'pending' and p.registered_by_user_id = $1) or is_verified_guardian($1, p.id))
    order by gr.created_at, gr.id`;
 
 // This week's occurrences of the child's activities, by state (PRD §7.2), Monday to Sunday. An

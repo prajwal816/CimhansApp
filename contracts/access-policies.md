@@ -28,9 +28,31 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/admin/employees/:id/directory/unpublish` | `employees.manage` |  |  |  |  |
 | POST | `/admin/employees/:id/employment` | `employees.manage` |  |  |  |  |
 | PUT | `/admin/employees/:id/services` | `employees.manage` |  |  |  |  |
+| GET | `/admin/guardian-links` | `guardians.verify` |  |  |  |  |
+| GET | `/admin/guardian-links/:id` | `guardians.verify` |  |  |  |  |
+| PATCH | `/admin/guardian-links/:id` | `guardians.verify` |  |  |  |  |
+| POST | `/admin/guardian-links/:id/reject` | `guardians.verify` |  |  |  |  |
+| POST | `/admin/guardian-links/:id/revoke` | `guardians.verify` |  |  |  |  |
+| POST | `/admin/guardian-links/:id/verify` | `guardians.verify` |  |  |  |  |
 | GET | `/admin/invitations` | `invitations.manage` |  |  |  |  |
 | POST | `/admin/invitations` | `invitations.manage` |  |  | yes |  |
 | POST | `/admin/invitations/:invitationId/revoke` | `invitations.manage` |  |  | yes |  |
+| GET | `/admin/parents` | `parents.manage` |  |  |  |  |
+| GET | `/admin/parents/:userId` | `parents.manage` |  |  |  |  |
+| POST | `/admin/parents/:userId/deactivate` | `parents.manage` |  |  | yes |  |
+| POST | `/admin/parents/:userId/reactivate` | `parents.manage` |  |  |  |  |
+| POST | `/admin/parents/:userId/suspend` | `parents.manage` |  |  |  |  |
+| GET | `/admin/patients` | `patients.view_admin` |  |  |  |  |
+| POST | `/admin/patients` | `patients.manage` |  |  |  |  |
+| GET | `/admin/patients/:id` | `patients.view_admin` |  |  |  |  |
+| PATCH | `/admin/patients/:id` | `patients.manage` |  |  |  |  |
+| POST | `/admin/patients/:id/activate` | `patients.manage` |  |  |  |  |
+| POST | `/admin/patients/:id/archive` | `patients.manage` |  |  |  |  |
+| POST | `/admin/patients/:id/discharge` | `patients.manage` |  |  |  |  |
+| POST | `/admin/patients/:id/guardian-links` | `guardians.verify` |  |  |  |  |
+| POST | `/admin/patients/:id/hold` | `patients.manage` |  |  |  |  |
+| POST | `/admin/patients/:id/readmit` | `patients.manage` |  |  |  |  |
+| POST | `/admin/patients/:id/resume` | `patients.manage` |  |  |  |  |
 | GET | `/admin/profile-changes` | `employees.manage` |  |  |  |  |
 | POST | `/admin/profile-changes/:id/approve` | `employees.manage` |  |  |  |  |
 | POST | `/admin/profile-changes/:id/reject` | `employees.manage` |  |  |  |  |
@@ -54,6 +76,10 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | GET | `/me/privacy-requests` | `privacy.submit_own` |  | yes |  |  |
 | POST | `/me/privacy-requests` | `privacy.submit_own` |  | yes |  |  |
 | POST | `/me/sign-out-everywhere` | Authenticated | yes | yes |  |  |
+| GET | `/parent/children` | `children.view_own` |  |  |  |  |
+| POST | `/parent/children` | `children.register` |  |  |  |  |
+| GET | `/parent/children/:patientId` | `children.view_own` |  |  |  |  |
+| GET | `/parent/children/:patientId/care-team` | `children.view_own` |  |  |  |  |
 | GET | `/parent/dashboard` | `children.view_own` |  |  |  |  |
 | GET | `/therapist/dashboard` | `patients.view_assigned` |  |  |  |  |
 | GET | `/therapist/profile` | `profile.manage_own` |  |  |  |  |

@@ -334,18 +334,3 @@ export async function employeeDetail(executor: SqlExecutor, id: string): Promise
     profileChange: change ? toProfileChange(change) : null,
   };
 }
-
-/** Collects parameters for hand-written SQL: p(value) returns its placeholder. */
-export function parameters(): { values: unknown[]; p: (value: unknown) => string } {
-  const values: unknown[] = [];
-  return {
-    values,
-    p: (value: unknown) => {
-      values.push(value);
-      return `$${values.length}`;
-    },
-  };
-}
-
-/** Escapes LIKE wildcards in a search term, for "ilike '%' || $n || '%'" (escape '\'). */
-export const likeTerm = (term: string) => term.replace(/[\\%_]/g, (match) => `\\${match}`);

@@ -112,6 +112,25 @@ Development assumptions, never approvals.
     the professional profile under the therapist's Settings; clinic settings and roles under the
     admin's Settings; the clinical director gets a "Clinical access" destination under More
     (shown only with `clinical_access.approve`).
+15. **What a parent sees of a link.** `GET /parent/children` lists verified links valid today
+    (with patient status and number) and the parent's own pending or rejected registrations
+    (name and status only). A rejected registration shows guidance, never the clinic's reason; a
+    new registration with corrected details is allowed. Revoked and expired links are not listed.
+    The parent dashboard follows the same rule for pending links.
+16. **Other guardians and services.** A verified guardian sees the other verified, current
+    guardians of the child by name and relationship only (no contact details); a per-guardian
+    restriction waits for D8. Enrolled services shown to families are the services of current
+    assignments.
+17. **Readmission and archive.** Readmitting a minor needs a verified, current guardian, like the
+    first activation (the database checks only the first). Archiving waits until no guardian link
+    is pending (`409 conflict`). Migration 0012 lets a registration that was never activated be
+    archived without a patient number (the 0003 check required one).
+18. **Final link decisions.** Rejected and revoked links stay as they are; the database allows one
+    link per parent and patient, so re-linking the same pair after a rejection or revocation is
+    not possible in M04 (a parent's corrected registration creates a new prospective record).
+19. **Verification queue.** Oldest request first. Verification needs a method and a note
+    (5–500 characters); flags left out keep their values; `validUntil` may not be in the past;
+    one verified primary guardian per patient (`409 conflict`).
 
 ## Requirement mapping
 
@@ -243,7 +262,7 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Backend 1 · migration 0011, seeds, database tests, types | done (dev database backed up and migrated) |
 | Backend 2 · shared pieces | done (key cursors, If-Match/ETag, date and boolean DTO helpers, account status service, staff deactivation) |
 | Backend 3 · employees, directory, therapist profile | done (`test/e2e/employees.spec.ts`; full suite green) |
-| Backend 4 · children, patients, guardian links, parents | not started |
+| Backend 4 · children, patients, guardian links, parents | done (`children`, `patients`, `guardian-links`, `parents` e2e; migration 0012 applied to the backed-up dev database) |
 | Backend 5 · assignments, clinical access, therapist patients | not started |
 | Backend 6 · services, clinic settings | not started |
 | Backend 7 · audit viewer and export | not started |

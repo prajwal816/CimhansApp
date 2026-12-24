@@ -120,17 +120,6 @@ export function decodeKeyCursor(value: string | undefined): KeyCursor | null {
   throw new AppError(400, 'bad_request', 'The page cursor is not valid.');
 }
 
-/** Rows after the cursor in (sortKey, id) ascending order; true when there is no cursor. */
-export function afterKeyCursor(
-  sortKey: RawBuilder<string>,
-  id: string,
-  cursor: KeyCursor | null,
-): RawBuilder<boolean> {
-  return cursor
-    ? sql<boolean>`(${sortKey}, ${sql.ref(id)}) > (${cursor.key}, ${cursor.id}::uuid)`
-    : sql<boolean>`true`;
-}
-
 /** Splits limit + 1 rows ordered by (sort_key, id) into a page and the cursor of the next one. */
 export function keyPageOf<Row extends { sort_key: string; id: string }>(
   rows: readonly Row[],
