@@ -14,6 +14,14 @@ import 'package:cimhans_care/features/auth/sign_in_page.dart';
 import 'package:cimhans_care/features/auth/sign_up_page.dart';
 import 'package:cimhans_care/features/auth/verify_email_page.dart';
 import 'package:cimhans_care/features/auth/welcome_page.dart';
+import 'package:cimhans_care/features/clinic/admin_allocation.dart';
+import 'package:cimhans_care/features/clinic/admin_audit.dart';
+import 'package:cimhans_care/features/clinic/admin_clinic.dart';
+import 'package:cimhans_care/features/clinic/admin_employees.dart';
+import 'package:cimhans_care/features/clinic/admin_guardians.dart';
+import 'package:cimhans_care/features/clinic/admin_patients.dart';
+import 'package:cimhans_care/features/clinic/parent_children.dart';
+import 'package:cimhans_care/features/clinic/therapist_clinic.dart';
 import 'package:cimhans_care/features/dashboards/admin_overview_page.dart';
 import 'package:cimhans_care/features/dashboards/parent_home_page.dart';
 import 'package:cimhans_care/features/dashboards/therapist_today_page.dart';
@@ -136,7 +144,8 @@ StatefulShellRoute _shellRoute(
         routes: <RouteBase>[
           GoRoute(
             path: destination.path,
-            builder: (context, state) => _primaryPage(destination.item),
+            builder: (context, state) => _primaryPage(spec, destination.item),
+            routes: _primaryRoutes(spec, destination.item, session),
           ),
         ],
       ),
@@ -152,14 +161,11 @@ StatefulShellRoute _shellRoute(
                 // Sections that need a permission the user lacks lead back to "More".
                 redirect: (context, state) =>
                     destination.visibleTo(session()) ? null : spec.morePath,
-                builder: (context, state) => switch (destination.item) {
-                  NavItem.settings => const SettingsPage(),
-                  NavItem.support => const SupportPage(),
-                  _ => PlaceholderPage(item: destination.item),
-                },
+                builder: (context, state) => _morePage(destination.item),
                 routes: <RouteBase>[
                   if (destination.item == NavItem.settings)
                     ..._settingsRoutes(spec, session),
+                  ..._moreRoutes(destination.item),
                 ],
               ),
           ],
@@ -169,13 +175,146 @@ StatefulShellRoute _shellRoute(
   ],
 );
 
-/// The first screen of each shell (M03), or the stand-in for a destination a later milestone
-/// builds.
-Widget _primaryPage(NavItem item) => switch (item) {
+/// The main destinations of each shell: the dashboards (M03), the patients and queues (M04), or
+/// the stand-in for a destination a later milestone builds.
+Widget _primaryPage(RoleShellSpec spec, NavItem item) => switch (item) {
   NavItem.home => const ParentHomePage(),
   NavItem.today => const TherapistTodayPage(),
   NavItem.overview => const AdminOverviewPage(),
+  NavItem.patients when spec.accountType == AccountType.therapist =>
+    const TherapistPatientsPage(),
+  NavItem.patients when spec.accountType == AccountType.admin =>
+    const AdminPatientsPage(),
+  NavItem.queues => const AdminQueuesPage(),
   _ => PlaceholderPage(item: item),
+};
+
+/// Pages below a main destination. A record the user may not see answers 404 from the API, and
+/// the page then shows "not found".
+List<RouteBase> _primaryRoutes(
+  RoleShellSpec spec,
+  NavItem item,
+  Session Function() session,
+) => switch ((spec.accountType, item)) {
+  (AccountType.parent, NavItem.home) => <RouteBase>[
+    GoRoute(
+      path: 'children',
+      builder: (context, state) => const ChildrenPage(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'register',
+          builder: (context, state) => const RegisterChildPage(),
+        ),
+        GoRoute(
+          path: ':patientId',
+          builder: (context, state) =>
+              ChildProfilePage(patientId: state.pathParameters['patientId']!),
+        ),
+      ],
+    ),
+  ],
+  (AccountType.therapist, NavItem.patients) => <RouteBase>[
+    GoRoute(
+      path: ':patientId',
+      builder: (context, state) => TherapistPatientOverviewPage(
+        patientId: state.pathParameters['patientId']!,
+      ),
+    ),
+  ],
+  (AccountType.admin, NavItem.patients) => <RouteBase>[
+    GoRoute(
+      path: 'new',
+      redirect: (context, state) =>
+          _holds(session(), Permissions.patientsManage)
+          ? null
+          : AdminPatientsPaths.list,
+      builder: (context, state) => const AdminPatientCreatePage(),
+    ),
+    GoRoute(
+      path: ':id',
+      builder: (context, state) =>
+          AdminPatientDetailPage(patientId: state.pathParameters['id']!),
+    ),
+  ],
+  _ => const <RouteBase>[],
+};
+
+bool _holds(Session session, String permission) => switch (session) {
+  SignedIn(:final permissions) => permissions.contains(permission),
+  _ => false,
+};
+
+/// The pages of the "More" destinations.
+Widget _morePage(NavItem item) => switch (item) {
+  NavItem.settings => const SettingsPage(),
+  NavItem.support => const SupportPage(),
+  NavItem.careTeam => const CareTeamPage(),
+  NavItem.directory => const DirectoryPage(),
+  NavItem.clinicalAccess => const ClinicalAccessPage(),
+  NavItem.guardians => const GuardianQueuePage(),
+  NavItem.parents => const ParentAccountsPage(),
+  NavItem.employees => const EmployeesPage(),
+  NavItem.allocation => const AllocationPage(),
+  NavItem.services => const ServicesPage(),
+  NavItem.auditLog => const AuditLogPage(),
+  _ => PlaceholderPage(item: item),
+};
+
+/// Pages below a "More" destination; the destination's permission check covers them too.
+List<RouteBase> _moreRoutes(NavItem item) => switch (item) {
+  NavItem.directory => <RouteBase>[
+    GoRoute(
+      path: ':id',
+      builder: (context, state) =>
+          DirectoryProfilePage(id: state.pathParameters['id']!),
+    ),
+  ],
+  NavItem.guardians => <RouteBase>[
+    GoRoute(
+      path: ':id',
+      builder: (context, state) =>
+          GuardianLinkPage(linkId: state.pathParameters['id']!),
+    ),
+  ],
+  NavItem.parents => <RouteBase>[
+    GoRoute(
+      path: ':userId',
+      builder: (context, state) =>
+          ParentAccountPage(userId: state.pathParameters['userId']!),
+    ),
+  ],
+  NavItem.employees => <RouteBase>[
+    GoRoute(
+      path: 'new',
+      builder: (context, state) => const EmployeeCreatePage(),
+    ),
+    GoRoute(
+      path: 'profile-changes',
+      builder: (context, state) => const ProfileChangesPage(),
+    ),
+    GoRoute(
+      path: ':id',
+      builder: (context, state) =>
+          EmployeeDetailPage(employeeId: state.pathParameters['id']!),
+    ),
+  ],
+  NavItem.allocation => <RouteBase>[
+    GoRoute(
+      path: 'new',
+      builder: (context, state) => AllocationCreatePage(
+        patientId: state.uri.queryParameters['patientId'],
+      ),
+    ),
+  ],
+  NavItem.services => <RouteBase>[
+    GoRoute(path: 'new', builder: (context, state) => const ServiceFormPage()),
+    GoRoute(
+      path: ':id',
+      builder: (context, state) =>
+          ServiceFormPage(serviceId: state.pathParameters['id']),
+    ),
+  ],
+  _ => const <RouteBase>[],
 };
 
 /// Pages inside Settings.
@@ -208,6 +347,34 @@ List<RouteBase> _settingsRoutes(
       ),
     ],
   ),
+  // The therapist's directory profile and proposed changes (THR-12).
+  if (spec.accountType == AccountType.therapist)
+    GoRoute(
+      path: 'professional-profile',
+      redirect: (context, state) =>
+          _holds(session(), Permissions.profileManageOwn)
+          ? null
+          : AppPaths.settingsOf(spec.accountType),
+      builder: (context, state) => const ProfessionalProfilePage(),
+    ),
+  // Clinic settings and roles (M04), for the roles that hold the permission.
+  if (spec.accountType == AccountType.admin) ...<RouteBase>[
+    GoRoute(
+      path: 'clinic',
+      redirect: (context, state) =>
+          _holds(session(), Permissions.settingsManage)
+          ? null
+          : AppPaths.settingsOf(spec.accountType),
+      builder: (context, state) => const ClinicSettingsPage(),
+    ),
+    GoRoute(
+      path: 'roles',
+      redirect: (context, state) => _holds(session(), Permissions.rolesView)
+          ? null
+          : AppPaths.settingsOf(spec.accountType),
+      builder: (context, state) => const RolesPage(),
+    ),
+  ],
 ];
 
 class _RoutedMorePage extends ConsumerWidget {

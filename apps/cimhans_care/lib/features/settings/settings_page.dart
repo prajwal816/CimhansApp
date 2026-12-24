@@ -3,10 +3,13 @@ import 'package:cimhans_care/core/design_system/design_system.dart';
 import 'package:cimhans_care/core/session/permissions.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/features/auth/auth_widgets.dart';
+import 'package:cimhans_care/features/clinic/admin_clinic.dart';
+import 'package:cimhans_care/features/clinic/therapist_clinic.dart';
 import 'package:cimhans_care/features/settings/privacy_requests.dart';
 import 'package:cimhans_care/features/settings/second_factor_settings.dart';
 import 'package:cimhans_care/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings of every shell: who is signed in, the second step at sign-in (AUTH-04), privacy
@@ -88,6 +91,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
           formGap,
         ],
+        if (signedIn != null) ..._clinicEntries(context, l10n, signedIn),
         if (signedIn != null) ...<Widget>[
           SecondFactorSettings(
             optional: signedIn.accountType == AccountType.parent,
@@ -127,5 +131,50 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
       ],
     );
+  }
+
+  /// Clinic management pages that live in Settings (M04), by account type and permission.
+  List<Widget> _clinicEntries(
+    BuildContext context,
+    AppLocalizations l10n,
+    SignedIn signedIn,
+  ) {
+    final tiles = <Widget>[
+      if (signedIn.accountType == AccountType.therapist &&
+          signedIn.can(Permissions.profileManageOwn))
+        const ProfessionalProfileTile(),
+      if (signedIn.accountType == AccountType.admin &&
+          signedIn.can(Permissions.settingsManage))
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.store_mall_directory_outlined),
+          title: Text(l10n.clinicSettingsTitle),
+          subtitle: Text(l10n.settingsClinicSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go(AdminClinicPaths.clinic),
+        ),
+      if (signedIn.accountType == AccountType.admin &&
+          signedIn.can(Permissions.rolesView))
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.admin_panel_settings_outlined),
+          title: Text(l10n.rolesTitle),
+          subtitle: Text(l10n.settingsRolesSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go(AdminClinicPaths.roles),
+        ),
+    ];
+    if (tiles.isEmpty) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      CimhansCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: tiles,
+        ),
+      ),
+      const SizedBox(height: CimhansSpacing.lg),
+    ];
   }
 }

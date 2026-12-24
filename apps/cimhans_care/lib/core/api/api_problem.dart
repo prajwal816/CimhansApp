@@ -2,6 +2,24 @@ import 'package:cimhans_care/core/auth/auth_gateway.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+/// One field the API refused, with the API's reason (`errors[]` of a problem).
+@immutable
+final class ApiFieldError {
+  const ApiFieldError(this.field, this.message);
+
+  final String field;
+  final String message;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ApiFieldError &&
+      other.field == field &&
+      other.message == message;
+
+  @override
+  int get hashCode => Object.hash(field, message);
+}
+
 /// A failed API call in the app's terms: the problem `code` the API returned
 /// (`docs/04-api-spec.md` §2), or one of the app's own codes when no problem came back.
 @immutable
@@ -11,6 +29,7 @@ final class ApiProblem implements Exception {
     this.status,
     this.title,
     this.requestId,
+    this.errors = const <ApiFieldError>[],
   });
 
   /// The API could not be reached: no connection, a timeout, or no current sign-in token
@@ -45,6 +64,7 @@ final class ApiProblem implements Exception {
         requestId: data['requestId'] is String
             ? data['requestId'] as String
             : null,
+        errors: _fieldErrors(data['errors']),
       );
     }
     return ApiProblem(
@@ -65,16 +85,28 @@ final class ApiProblem implements Exception {
   /// Shown as "Reference: …" so that support can find the request in the server log.
   final String? requestId;
 
+  /// The fields a `422` refused, if the API named them.
+  final List<ApiFieldError> errors;
+
+  static List<ApiFieldError> _fieldErrors(Object? value) => <ApiFieldError>[
+    if (value is List)
+      for (final item in value)
+        if (item is Map && item['field'] is String && item['message'] is String)
+          ApiFieldError(item['field'] as String, item['message'] as String),
+  ];
+
   @override
   bool operator ==(Object other) =>
       other is ApiProblem &&
       other.code == code &&
       other.status == status &&
       other.title == title &&
-      other.requestId == requestId;
+      other.requestId == requestId &&
+      listEquals(other.errors, errors);
 
   @override
-  int get hashCode => Object.hash(code, status, title, requestId);
+  int get hashCode =>
+      Object.hash(code, status, title, requestId, Object.hashAll(errors));
 
   @override
   String toString() => 'ApiProblem($code, $status)';

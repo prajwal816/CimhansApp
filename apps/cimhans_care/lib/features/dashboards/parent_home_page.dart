@@ -92,11 +92,24 @@ class ParentHomePage extends ConsumerWidget {
         EmptyState(
           message: l10n.parentNoVerifiedChild,
           icon: Icons.family_restroom_outlined,
+          actionLabel: l10n.childrenTitle,
+          onAction: () => context.go(AppPaths.parentChildren),
         ),
       ];
     }
     return <Widget>[
       _ChildChoice(children: verified, selectedId: selected.patientId),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: CimhansSpacing.md),
+          child: TextButton.icon(
+            onPressed: () => context.go(AppPaths.parentChildren),
+            icon: const Icon(Icons.family_restroom_outlined),
+            label: Text(l10n.childrenTitle),
+          ),
+        ),
+      ),
       ...pendingNotices,
       DashboardColumns(
         main: <Widget>[
