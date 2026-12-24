@@ -14,10 +14,28 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | Method | Path | Policy | Before MFA | Consents pending | Step-up | Rate limit |
 |---|---|---|---|---|---|---|
 | GET | `/admin/dashboard` | Authenticated |  |  |  |  |
+| GET | `/admin/employees` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees` | `employees.manage` |  |  |  |  |
+| GET | `/admin/employees/:id` | `employees.manage` |  |  |  |  |
+| PATCH | `/admin/employees/:id` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees/:id/account/reactivate` | `employees.manage` |  |  | yes |  |
+| POST | `/admin/employees/:id/account/suspend` | `employees.manage` |  |  | yes |  |
+| POST | `/admin/employees/:id/credentials` | `employees.manage` |  |  |  |  |
+| PATCH | `/admin/employees/:id/credentials/:credentialId` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees/:id/credentials/:credentialId/reject` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees/:id/credentials/:credentialId/verify` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees/:id/directory/publish` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees/:id/directory/unpublish` | `employees.manage` |  |  |  |  |
+| POST | `/admin/employees/:id/employment` | `employees.manage` |  |  |  |  |
+| PUT | `/admin/employees/:id/services` | `employees.manage` |  |  |  |  |
 | GET | `/admin/invitations` | `invitations.manage` |  |  |  |  |
 | POST | `/admin/invitations` | `invitations.manage` |  |  | yes |  |
 | POST | `/admin/invitations/:invitationId/revoke` | `invitations.manage` |  |  | yes |  |
+| GET | `/admin/profile-changes` | `employees.manage` |  |  |  |  |
+| POST | `/admin/profile-changes/:id/approve` | `employees.manage` |  |  |  |  |
+| POST | `/admin/profile-changes/:id/reject` | `employees.manage` |  |  |  |  |
 | GET | `/admin/roles` | `roles.view` |  |  |  |  |
+| POST | `/admin/users/:userId/deactivate` | `users.manage_security` |  |  | yes |  |
 | POST | `/admin/users/:userId/roles` | `roles.manage` |  |  | yes |  |
 | DELETE | `/admin/users/:userId/roles/:roleKey` | `roles.manage` |  |  | yes |  |
 | GET | `/announcements` | Authenticated |  |  |  |  |
@@ -25,6 +43,9 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/auth/register-parent` | Identity token only |  |  |  | strict |
 | GET | `/clinic` | Public |  |  |  |  |
 | GET | `/consent-documents/current` | Public |  |  |  |  |
+| GET | `/directory/employees` | `directory.view` |  |  |  |  |
+| GET | `/directory/employees/:id` | `directory.view` |  |  |  |  |
+| GET | `/directory/filters` | `directory.view` |  |  |  |  |
 | GET | `/health/live` | Public |  |  |  |  |
 | GET | `/health/ready` | Public |  |  |  |  |
 | GET | `/me` | Authenticated | yes | yes |  |  |
@@ -35,5 +56,8 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/me/sign-out-everywhere` | Authenticated | yes | yes |  |  |
 | GET | `/parent/dashboard` | `children.view_own` |  |  |  |  |
 | GET | `/therapist/dashboard` | `patients.view_assigned` |  |  |  |  |
+| GET | `/therapist/profile` | `profile.manage_own` |  |  |  |  |
+| PATCH | `/therapist/profile` | `profile.manage_own` |  |  |  |  |
+| DELETE | `/therapist/profile/pending-change` | `profile.manage_own` |  |  |  |  |
 | POST | `/therapist/staff/:userId/clinical-roles` | `roles.grant_clinical` |  |  | yes |  |
 | DELETE | `/therapist/staff/:userId/clinical-roles/:roleKey` | `roles.grant_clinical` |  |  | yes |  |

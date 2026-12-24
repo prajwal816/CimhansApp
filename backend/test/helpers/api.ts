@@ -45,8 +45,14 @@ export class Api {
     return this.authorised(request(this.testApp.server).post(`/api/v1${path}`), token).send(body);
   }
 
-  patch(path: string, token?: string, body?: Body) {
-    return this.authorised(request(this.testApp.server).patch(`/api/v1${path}`), token).send(body);
+  patch(path: string, token?: string, body?: Body, headers: Record<string, string> = {}) {
+    return this.authorised(request(this.testApp.server).patch(`/api/v1${path}`), token)
+      .set(headers)
+      .send(body);
+  }
+
+  put(path: string, token?: string, body?: Body) {
+    return this.authorised(request(this.testApp.server).put(`/api/v1${path}`), token).send(body);
   }
 
   delete(path: string, token?: string) {

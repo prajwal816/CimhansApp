@@ -241,8 +241,8 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 |---|---|
 | Stage 0 · inspection, backup bundle, branch, brief | done |
 | Backend 1 · migration 0011, seeds, database tests, types | done (dev database backed up and migrated) |
-| Backend 2 · shared pieces | not started |
-| Backend 3 · employees, directory, therapist profile | not started |
+| Backend 2 · shared pieces | done (key cursors, If-Match/ETag, date and boolean DTO helpers, account status service, staff deactivation) |
+| Backend 3 · employees, directory, therapist profile | done (`test/e2e/employees.spec.ts`; full suite green) |
 | Backend 4 · children, patients, guardian links, parents | not started |
 | Backend 5 · assignments, clinical access, therapist patients | not started |
 | Backend 6 · services, clinic settings | not started |

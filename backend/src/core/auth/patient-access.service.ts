@@ -13,8 +13,8 @@ export const patientNotFound = () => new AppError(404, 'not_found', 'The request
  * Relationship checks for patient-scoped requests (05-permissions.md §3). A missing relationship
  * is audited as a denied request and answered 404, like a patient that does not exist, so ids
  * cannot be probed. Call these before the write transaction: the denial is recorded in its own
- * transaction, which must not wait for one the request holds open. Therapist assignments,
- * supervision and break-glass follow with the clinical endpoints (M04, M06).
+ * transaction, which must not wait for one the request holds open. Supervision and break-glass
+ * follow with the clinical endpoints (M06).
  */
 @Injectable()
 export class PatientAccessService {
@@ -36,6 +36,28 @@ export class PatientAccessService {
       [user.id, patientId, capability ?? null],
     );
     if (user.accountType === 'parent' && rows[0]?.allowed === true) {
+      return;
+    }
+    await this.audit.recordDenied(origin, { action, entityType: 'patient', entityId: patientId, patientId });
+    throw patientNotFound();
+  }
+
+  /**
+   * The user is an active therapist with approved clinical access and a current assignment to the
+   * patient (has_active_assignment). Supervisors and the clinical director get no wider access
+   * here: supervision and break-glass come with the clinical records (M06).
+   */
+  async requireAssignedTherapist(
+    user: AuthenticatedUser,
+    origin: AuditOrigin,
+    patientId: string,
+    action: string,
+  ): Promise<void> {
+    const { rows } = await this.db.query<{ allowed: boolean }>(
+      'select has_active_assignment($1, $2) as allowed',
+      [user.id, patientId],
+    );
+    if (user.accountType === 'therapist' && rows[0]?.allowed === true) {
       return;
     }
     await this.audit.recordDenied(origin, { action, entityType: 'patient', entityId: patientId, patientId });
