@@ -48,6 +48,8 @@ const COLUMNS = `
   tp.id, ep.id as employee_id, ep.full_name, ep.designation, ep.employment_status, ep.user_id, u.status as account_status,
   ${STATE} as state, tp.clinical_access_approval_method, tp.clinical_access_approved_at, au.full_name as approved_by_name,
   tp.clinical_access_revoked_at,
+  coalesce((select array_agg(distinct r.key order by r.key) from user_roles ur
+    join roles r on r.id = ur.role_id where ur.user_id = ep.user_id), '{}') as roles,
   (select count(*)::int from therapist_assignments ta
     where ta.therapist_profile_id = tp.id and ta.status = 'active') as active_assignments,
   lower(ep.full_name) as sort_key`;
@@ -71,6 +73,7 @@ interface EntryRow {
   clinical_access_approved_at: Date | null;
   approved_by_name: string | null;
   clinical_access_revoked_at: Date | null;
+  roles: string[];
   active_assignments: number;
   sort_key: string;
 }
@@ -81,7 +84,10 @@ const toEntry = (row: EntryRow, actorId: string): ClinicalAccessEntryDto => ({
   fullName: row.full_name,
   designation: row.designation,
   employmentStatus: row.employment_status,
-  account: row.user_id && row.account_status ? { userId: row.user_id, status: row.account_status } : null,
+  account:
+    row.user_id && row.account_status
+      ? { userId: row.user_id, status: row.account_status, roles: row.roles }
+      : null,
   state: row.state,
   approvalMethod: row.clinical_access_approval_method,
   approvedAt: row.clinical_access_approved_at,

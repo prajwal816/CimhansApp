@@ -16,7 +16,7 @@ interface Entry {
   state: string;
   approvalMethod: string | null;
   approvedBy: string | null;
-  account: { userId: string; status: string } | null;
+  account: { userId: string; status: string; roles: string[] } | null;
   activeAssignments: number;
   isSelf: boolean;
 }
@@ -75,8 +75,9 @@ describe('Clinical access approval (05-permissions.md §1)', () => {
       approvalMethod: 'clinical_director',
       approvedBy: 'Sample Clinical Director',
       activeAssignments: 1,
-      account: { status: 'active' },
+      account: { status: 'active', roles: ['therapist'] },
     });
+    expect(list.find((entry) => entry.isSelf)?.account?.roles).toEqual(['clinical_director', 'therapist']);
     expect(list.find((entry) => entry.therapistProfileId === occupational.profile)).toMatchObject({
       account: null,
       approvedBy: null,

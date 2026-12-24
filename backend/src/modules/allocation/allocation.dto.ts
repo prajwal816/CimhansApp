@@ -48,6 +48,13 @@ export class TherapistAccountDto {
 
   @ApiProperty({ enum: USER_STATUSES, enumName: 'UserStatus' })
   readonly status!: UserStatus;
+
+  @ApiProperty({
+    type: [String],
+    example: ['therapist'],
+    description: 'Role keys of the account, for the clinical role grants of the clinical director',
+  })
+  readonly roles!: string[];
 }
 
 export class ClinicalAccessEntryDto {

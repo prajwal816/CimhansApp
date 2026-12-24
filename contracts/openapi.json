@@ -12343,11 +12343,15 @@
             "description": "Shown in the directory (approved by an admin)"
           },
           "clinicalAccess": {
-            "nullable": true,
             "description": "Null without a therapist profile (non-clinical staff)",
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/ClinicalAccessState"
+              },
+              {
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -12798,11 +12802,15 @@
             "description": "Shown in the directory (approved by an admin)"
           },
           "clinicalAccess": {
-            "nullable": true,
             "description": "Null without a therapist profile (non-clinical staff)",
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/ClinicalAccessState"
+              },
+              {
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -13503,10 +13511,14 @@
             "format": "date-time"
           },
           "patientStatus": {
-            "nullable": true,
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/PatientStatus"
+              },
+              {
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -14919,11 +14931,22 @@
                 "$ref": "#/components/schemas/UserStatus"
               }
             ]
+          },
+          "roles": {
+            "example": [
+              "therapist"
+            ],
+            "description": "Role keys of the account, for the clinical role grants of the clinical director",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "userId",
-          "status"
+          "status",
+          "roles"
         ]
       },
       "ClinicalAccessApprovalMethod": {
@@ -14977,10 +15000,14 @@
             ]
           },
           "approvalMethod": {
-            "nullable": true,
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/ClinicalAccessApprovalMethod"
+              },
+              {
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -16234,10 +16261,14 @@
             "example": "guardian_link.verify"
           },
           "category": {
-            "nullable": true,
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/AuditCategory"
+              },
+              {
+                "enum": [
+                  null
+                ]
               }
             ]
           },
