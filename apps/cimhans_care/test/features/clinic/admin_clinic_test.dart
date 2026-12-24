@@ -492,6 +492,17 @@ void main() {
         );
         expect(find.text(l10n.auditNotSearched), findsOneWidget);
         expect(backend.requestsTo('GET', _audit), isEmpty);
+        // The two id filters need different ids: an account id and a patient's record id.
+        expect(
+          find.text(
+            'Optional: the complete account id of the person who acted',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Optional: the complete record id of the patient'),
+          findsOneWidget,
+        );
 
         await tester.enterText(
           find.widgetWithText(TextField, l10n.auditActor),
