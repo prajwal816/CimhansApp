@@ -792,7 +792,7 @@ async function setSwitch(page, label, on) {
 async function pickDate(page, label, typed, shown) {
   await page.tap(label); // A button for screen readers.
   await page.tap('Switch to input');
-  await page.type('Enter Date', typed);
+  await page.type('Enter date', typed); // Indian English: day first, "dd/mm/yyyy".
   await page.tap('OK');
   await page.waitFor(`the date ${shown}`, page.shows(`${label} ${shown}`));
 }
@@ -1211,7 +1211,7 @@ const FLOWS = {
     await page.waitFor('the missing first name', including("Enter the child's first name"));
     await page.type('First name', CHILD_FIRST_NAME);
     await page.type('Last name (optional)', CHILD_LAST_NAME);
-    await pickDate(page, 'Date of birth', '02/15/2019', '15 Feb 2019');
+    await pickDate(page, 'Date of birth', '15/02/2019', '15 Feb 2019');
     await choose(page, 'Your relationship to the child', 'Mother');
     await page.tap('Continue');
     await page.waitFor('the check step', including('Check the details'));
@@ -1248,19 +1248,21 @@ const FLOWS = {
     await page.tap('Verify');
     await page.waitFor('the verified relationship', including('Relationship verified.'));
     await page.tap('Open patient');
-    await atRecord(page, '/admin/patients');
+    const adminPatientId = await atRecord(page, '/admin/patients');
     await page.tap('Activate');
     await page.waitFor('the activation dialog', including(`${CHILD_NAME} becomes an active patient`));
     await page.tap('Activate');
     await page.waitFor('the patient number', including('Activated'));
+    // The form opens below the patient's page and closes back to it, leaving nothing open in
+    // Allocation.
     await page.tap('Allocate a therapist');
-    await page.at('/admin/more/allocation/new');
+    await page.at(`/admin/patients/${adminPatientId}/allocate`);
     await page.waitFor('the chosen patient', including(CHILD_NAME));
     await choose(page, 'Service', 'Speech and Language Therapy');
     await tapEntry(page, 'Sample Speech Therapist');
     await page.waitFor('the summary', including(`Sample Speech Therapist will be assigned to ${CHILD_NAME}`));
     await page.tap('Allocate a therapist');
-    await atRecord(page, '/admin/patients');
+    await page.at(`/admin/patients/${adminPatientId}`);
     await page.waitFor('the assignment', including('Sample Speech Therapist'));
     await page.screenshot('family-patient');
     await signOut(page, 'admin');
