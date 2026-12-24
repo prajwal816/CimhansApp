@@ -9,7 +9,7 @@
 //   WEB_CHECK_DATABASE_URL=postgres://…@127.0.0.1:…/… for the flows that need preconditions
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -97,6 +97,20 @@ const CLINIC_ADMIN = {
   email: 'clinic.admin@example.com',
   password: 'synthetic-password-10',
 };
+// M04 families: a parent made for each run registers a child in the app.
+const FAMILY_PARENT = {
+  email: `sample.web.check.family.${RUN}@example.com`,
+  password: 'synthetic-password-11',
+  name: 'Sample Web Check Family Parent',
+};
+const CHILD_FIRST_NAME = 'Sample';
+const CHILD_LAST_NAME = `Web Check Child ${RUN}`;
+const CHILD_NAME = `${CHILD_FIRST_NAME} ${CHILD_LAST_NAME}`;
+// M04 clinic administration: an employee and a service made for each run.
+const EMPLOYEE_NAME = `Sample Web Check Assistant ${RUN}`;
+const EMPLOYEE_EMAIL = `sample.web.check.assistant.${RUN}@example.com`;
+const SERVICE_CODE = `sample_web_check_${RUN}`;
+const SERVICE_NAME = `Sample Web Check Service ${RUN}`;
 const WRONG_PASSWORD = 'synthetic-wrong-password';
 // The 555-01xx range is reserved for fiction.
 const PHONE_TYPED = '+1 555 555 0100';
@@ -104,6 +118,7 @@ const PHONE = '+15555550100';
 const ADMIN_PHONE = '+15555550101';
 const INACTIVE_PARENT_PHONE = '+15555550102';
 const PRIVACY_PARENT_PHONE = '+15555550103';
+const FAMILY_PARENT_PHONE = '+15555550104';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const log = (...parts) => console.log(new Date().toISOString().slice(11, 19), ...parts);
@@ -670,6 +685,141 @@ async function expectNoPopupRedirectResolver(page) {
   }
 }
 
+/** An expression: some node of the accessibility tree contains [text] (rows merge their texts). */
+const including = (text) => `__all(__NODES).some((node) => __label(node).includes(${JSON.stringify(text)}))`;
+
+/** Lets the page save downloads in a folder of this flow's output; returns the folder. */
+async function allowDownloads(page) {
+  const folder = join(page.outDir, 'downloads');
+  mkdirSync(folder, { recursive: true });
+  await page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
+  return folder;
+}
+
+/** The text of the first finished download in [folder] whose name matches [pattern]. */
+async function downloaded(folder, pattern) {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const name = readdirSync(folder).find((file) => pattern.test(file));
+    if (name) return { name, text: readFileSync(join(folder, name), 'utf8') };
+    await sleep(250);
+  }
+  throw new Error('no download arrived');
+}
+
+/** Splits CSV text (RFC 4180: quoted cells may hold commas, quotes and line breaks) into rows. */
+function csvRows(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        cell += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += char;
+    }
+  }
+  if (cell !== '' || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** Waits until the address starts with [prefix] (a page with an id) and returns the id. */
+async function atRecord(page, prefix) {
+  await page.waitFor(`an address under ${prefix}`, `location.hash.split('?')[0].startsWith('#${prefix}/')`);
+  const hash = (await page.evaluate('location.hash')).split('?')[0];
+  log(page.name, 'at', hash.slice(1));
+  return hash.slice(prefix.length + 2);
+}
+
+/** Opens [path] in the running app, as a link inside the app would. */
+async function go(page, path) {
+  await page.evaluate(`location.hash = '#${path}'`);
+  await page.at(path.split('?')[0]);
+}
+
+/** Taps the innermost tappable entry (a card or a row) that contains [text]. */
+async function tapEntry(page, text) {
+  const entry = `__all('flt-semantics[flt-tappable]')
+    .filter((node) => __label(node).includes(${JSON.stringify(text)}))
+    .sort((a, b) => __label(a).length - __label(b).length)[0]`;
+  await page.waitFor(`an entry with "${text}"`, entry);
+  await page.evaluate(`${entry}.click()`);
+  await sleep(400);
+}
+
+/** Opens the drop-down [label] and chooses [option] from its menu. */
+async function choose(page, label, option) {
+  await page.tap(label);
+  const item = `__all('flt-semantics').filter((node) => __label(node) === ${JSON.stringify(option)}).at(-1)`;
+  await page.waitFor(`the choice "${option}"`, item);
+  await page.evaluate(`${item}.click()`);
+  await sleep(800); // The menu closes.
+}
+
+/** Turns the switch [label] on or off, whichever it is now. */
+async function setSwitch(page, label, on) {
+  const node = `__find('flt-semantics[role="switch"]', ${JSON.stringify(label)})`;
+  await page.waitFor(`the switch "${label}"`, node);
+  if ((await page.evaluate(`${node}.getAttribute('aria-checked')`)) !== String(on)) {
+    await page.evaluate(`${node}.click()`);
+    await page.waitFor(`the switch "${label}" ${on ? 'on' : 'off'}`, `${node}.getAttribute('aria-checked') === '${on}'`);
+  }
+}
+
+/** Chooses a date in the date picker of the field [label], typed in the picker's input mode. */
+async function pickDate(page, label, typed, shown) {
+  await page.tap(label); // A button for screen readers.
+  await page.tap('Switch to input');
+  await page.type('Enter Date', typed);
+  await page.tap('OK');
+  await page.waitFor(`the date ${shown}`, page.shows(`${label} ${shown}`));
+}
+
+/** Signs a staff account in that already has its text-message second factor. */
+async function signInWithCode(page, account) {
+  const before = await latestTextMessage();
+  await signIn(page, account);
+  const code = await newTextMessageCode(before);
+  await page.waitFor('the sign-in code step', page.shows('We sent a 6-digit code by text message to'));
+  await page.type('6-digit code', code);
+  await page.tap('Confirm');
+}
+
+/** Signs out in Settings ([area]: parent, therapist or admin). */
+async function signOut(page, area) {
+  await go(page, `/${area}/more/settings`);
+  await page.tap('Sign out');
+  await page.at('/welcome');
+}
+
+/** Answers the reason dialog that is open: [reason], then [confirm]. */
+async function giveReason(page, reason, confirm) {
+  await page.type('Reason', reason);
+  await page.tap(confirm);
+}
+
 const FLOWS = {
   /** Sign-up, email verification, registration, sign out of all devices, wrong and right password. */
   async parent(page) {
@@ -1037,6 +1187,268 @@ const FLOWS = {
     await page.waitFor('the request in the list', page.shows('Correct my information'));
     await page.waitFor('its reference', page.shows(`Reference: ${recorded.items[0].id}`));
     await page.screenshot('privacy-requests');
+  },
+
+  /**
+   * M04 families (workflows 1, 2 and 5): a parent registers a child; the clinic admin verifies
+   * the relationship with chosen permissions, activates the patient and allocates a therapist;
+   * the therapist sees the patient, the parent the child, the permissions and the care team (no
+   * contact details); a changed permission, the ended assignment and the revoked relationship
+   * apply to the next request; the child's address then answers "not found".
+   */
+  async family(page) {
+    await registeredParent(FAMILY_PARENT, FAMILY_PARENT_PHONE);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, FAMILY_PARENT);
+    await page.at('/parent');
+    await page.tap('Your children');
+    await page.at('/parent/children');
+    await page.waitFor('no children yet', including('No children are linked to your account yet'));
+    await page.tap('Register a child');
+    await page.at('/parent/children/register');
+    await page.tap('Continue');
+    await page.waitFor('the missing first name', including("Enter the child's first name"));
+    await page.type('First name', CHILD_FIRST_NAME);
+    await page.type('Last name (optional)', CHILD_LAST_NAME);
+    await pickDate(page, 'Date of birth', '02/15/2019', '15 Feb 2019');
+    await choose(page, 'Your relationship to the child', 'Mother');
+    await page.tap('Continue');
+    await page.waitFor('the check step', including('Check the details'));
+    await page.screenshot('family-register-check');
+    await page.tap('Confirm registration');
+    await page.waitFor('the registration', including(`${CHILD_NAME} is registered`));
+    await page.tap('Back to your children');
+    await page.at('/parent/children');
+    await page.waitFor('the pending child', including(CHILD_NAME));
+    await page.waitFor('the pending notice', including('Waiting for the clinic to verify your relationship'));
+    await page.screenshot('family-pending');
+    await signOut(page, 'parent');
+
+    // The clinic admin verifies with chosen permissions, activates the patient, allocates.
+    await resetSeededSignIn(CLINIC_ADMIN);
+    await signIn(page, CLINIC_ADMIN);
+    await enrolTextMessages(page);
+    await page.at('/admin');
+    await go(page, '/admin/more/guardians');
+    await page.type('Search by parent or child name', CHILD_NAME);
+    await tapEntry(page, CHILD_NAME);
+    await atRecord(page, '/admin/more/guardians');
+    await page.tap('Verify');
+    await page.waitFor('the missing method', including('Choose how the relationship was checked'));
+    await choose(page, 'How was it checked?', 'Documents checked in person');
+    await page.type('What was checked', 'Synthetic web check: a sample birth certificate seen in person.');
+    await setSwitch(page, 'May book appointments', true);
+    await setSwitch(page, 'May view clinical reports', false);
+    await setSwitch(page, 'May message the care team', true);
+    await setSwitch(page, 'May manage bills', false);
+    await page.screenshot('family-verify');
+    await page.tap('Verify');
+    await page.waitFor('the verification dialog', including('Verify this relationship?'));
+    await page.tap('Verify');
+    await page.waitFor('the verified relationship', including('Relationship verified.'));
+    await page.tap('Open patient');
+    await atRecord(page, '/admin/patients');
+    await page.tap('Activate');
+    await page.waitFor('the activation dialog', including(`${CHILD_NAME} becomes an active patient`));
+    await page.tap('Activate');
+    await page.waitFor('the patient number', including('Activated'));
+    await page.tap('Allocate a therapist');
+    await page.at('/admin/more/allocation/new');
+    await page.waitFor('the chosen patient', including(CHILD_NAME));
+    await choose(page, 'Service', 'Speech and Language Therapy');
+    await tapEntry(page, 'Sample Speech Therapist');
+    await page.waitFor('the summary', including(`Sample Speech Therapist will be assigned to ${CHILD_NAME}`));
+    await page.tap('Allocate a therapist');
+    await atRecord(page, '/admin/patients');
+    await page.waitFor('the assignment', including('Sample Speech Therapist'));
+    await page.screenshot('family-patient');
+    await signOut(page, 'admin');
+
+    // The therapist sees the new patient and the guardian; later sections are marked as such.
+    await resetSeededSignIn(THERAPIST);
+    await signIn(page, THERAPIST);
+    await enrolTextMessages(page);
+    await page.at('/therapist');
+    await go(page, '/therapist/patients');
+    await tapEntry(page, CHILD_NAME);
+    await atRecord(page, '/therapist/patients');
+    await page.waitFor('the overview', including('Patient overview'));
+    await page.waitFor('the guardian', including(FAMILY_PARENT.name));
+    await page.waitFor('the later sections', including('Coming in later versions'));
+    await page.screenshot('family-therapist-overview');
+    await signOut(page, 'therapist');
+
+    // The parent sees the child, each permission on its own and the care team without contacts.
+    await signIn(page, FAMILY_PARENT);
+    await page.at('/parent');
+    await go(page, '/parent/children');
+    await tapEntry(page, CHILD_NAME);
+    const patientId = await atRecord(page, '/parent/children');
+    await page.waitFor('the patient number', including('Patient number'));
+    await page.waitFor('booking allowed', including('Can book appointments Yes'));
+    await page.waitFor('reports not allowed', including('Can view clinical reports No'));
+    await page.waitFor('messages allowed', including('Can message the care team Yes'));
+    await page.waitFor('billing not allowed', including('Can manage billing No'));
+    await page.waitFor('the care team', including('Sample Speech Therapist'));
+    await expectNotShown(page, ['speech.therapist@example.com', '@example.com']);
+    await page.screenshot('family-child-profile');
+    await signOut(page, 'parent');
+
+    // The clinic ends the assignment and stops the booking permission.
+    await signInWithCode(page, CLINIC_ADMIN);
+    await page.at('/admin');
+    await go(page, '/admin/more/allocation');
+    // Newest first: this run's assignment. The dialog names the patient before anything ends.
+    await page.tap('End');
+    await page.waitFor('the end dialog for this child', including(`Sample Speech Therapist stops seeing ${CHILD_NAME}'s record`));
+    await giveReason(page, 'Synthetic web check: care plan finished.', 'End');
+    await page.waitFor('the ended assignment', including('Assignment ended.'));
+    await go(page, '/admin/more/guardians');
+    await choose(page, 'Status', 'Verified');
+    await page.type('Search by parent or child name', CHILD_NAME);
+    await tapEntry(page, CHILD_NAME);
+    await atRecord(page, '/admin/more/guardians');
+    await setSwitch(page, 'May book appointments', false);
+    await page.tap('Save');
+    await page.waitFor('the saved permissions', including('Saved.'));
+    await signOut(page, 'admin');
+
+    await signIn(page, FAMILY_PARENT);
+    await page.at('/parent');
+    await go(page, `/parent/children/${patientId}`);
+    await page.waitFor('booking no longer allowed', including('Can book appointments No'));
+    await page.waitFor('no care team', including('No therapist is assigned yet.'));
+    await signOut(page, 'parent');
+
+    // Revoked: the parent's next request no longer finds the child.
+    await signInWithCode(page, CLINIC_ADMIN);
+    await page.at('/admin');
+    await go(page, '/admin/more/guardians');
+    await choose(page, 'Status', 'Verified');
+    await page.type('Search by parent or child name', CHILD_NAME);
+    await tapEntry(page, CHILD_NAME);
+    await atRecord(page, '/admin/more/guardians');
+    await page.tap('Revoke');
+    await page.waitFor('the revocation dialog', including('Revoke this relationship?'));
+    await giveReason(page, 'Synthetic web check: relationship ended.', 'Revoke');
+    await page.waitFor('the revoked relationship', including('Relationship revoked.'));
+    await signOut(page, 'admin');
+
+    await signIn(page, FAMILY_PARENT);
+    await page.at('/parent');
+    await go(page, '/parent/children');
+    await page.waitFor('no children again', including('No children are linked to your account yet'));
+    await go(page, `/parent/children/${patientId}`);
+    await page.waitFor('not found', including("We couldn't find this."));
+    await expectNotShown(page, [CHILD_NAME]);
+    await page.screenshot('family-revoked');
+  },
+
+  /**
+   * M04 clinic administration (workflows 3, 7, 8 and 9): the clinic admin adds an employee, which
+   * grants nothing, and creates an invitation for it; adds a service CIMHANS has not configured,
+   * which stays unbookable and is refused as bookable; sees the clinic details marked as not
+   * confirmed; another account type's address leads back to the admin area. The super admin then
+   * finds the service in the audit log and exports the entries: CSV, without IP addresses, no
+   * cell a spreadsheet would run as a formula.
+   */
+  async clinic(page) {
+    await resetSeededSignIn(CLINIC_ADMIN);
+    await page.open();
+    await page.at('/welcome');
+    await signIn(page, CLINIC_ADMIN);
+    await enrolTextMessages(page);
+    await page.at('/admin');
+    await page.evaluate(`location.hash = '#/therapist/patients'`);
+    await page.waitFor('the admin area again', `location.hash.startsWith('#/admin')`);
+
+    // An employee: the profile grants nothing; an invitation is a separate step.
+    await go(page, '/admin/more/employees');
+    await page.tap('Add an employee');
+    await page.at('/admin/more/employees/new');
+    await page.waitFor('the notice', including('Creating the profile grants nothing yet'));
+    await page.type('Name', EMPLOYEE_NAME);
+    await page.type('Designation', 'Sample Centre Assistant');
+    await choose(page, 'Category', 'Administration');
+    await setSwitch(page, 'Clinical staff', false);
+    await page.tap('Add an employee');
+    await atRecord(page, '/admin/more/employees');
+    await page.waitFor('the employee', including(EMPLOYEE_NAME));
+    await page.waitFor('not in the directory', including('Not in the directory'));
+    await page.waitFor('no account yet', including('The employee creates their account from an invitation link.'));
+    await page.screenshot('clinic-employee');
+    await page.tap('Create an invitation');
+    await page.waitFor('the invitation form', including(`${EMPLOYEE_NAME} receives a single-use link`));
+    await page.type('Work email', EMPLOYEE_EMAIL);
+    await choose(page, 'Role', 'Front desk');
+    await page.tap('Create an invitation');
+    await page.waitFor('the invitation', including('Invitation created'));
+    await page.waitFor('the link shown once', including('This link is shown only now'));
+    await page.tap('Done');
+    await page.waitFor('the open invitation', including('Front desk, valid until'));
+
+    // A service CIMHANS has not configured: no duration, no fee, not bookable (D5).
+    await go(page, '/admin/more/services');
+    await page.waitFor('the D5 notice', including('Fees, durations and booking settings come from CIMHANS'));
+    await page.tap('Add a service');
+    await page.at('/admin/more/services/new');
+    await page.type('Code', SERVICE_CODE);
+    await page.type('Name', SERVICE_NAME);
+    await page.tap('Save');
+    await atRecord(page, '/admin/more/services');
+    await page.waitFor('not ready for parents', including('No: it needs to be clinical and active, with a duration'));
+    await page.waitFor('nobody offers it yet', including('Offered by no employee; no active assignments'));
+    // Making it bookable is refused while it is inactive and has no duration.
+    await setSwitch(page, 'Parents can book it', true);
+    await page.tap('Save');
+    await page.waitFor('the refusal', including('parent booking needs a duration'));
+    await page.screenshot('clinic-service-refused');
+    await go(page, '/admin/more/services');
+    await page.type('Search', SERVICE_NAME);
+    // The search leaves this run's service alone in the list; its status chips are nodes of
+    // their own.
+    await page.waitFor(
+      'the catalogue entry, without duration or fee',
+      `__all(__NODES).some((node) => __label(node).startsWith(${JSON.stringify(SERVICE_NAME)})
+        && __label(node).includes('No duration set · Fee not published'))`,
+    );
+    await page.waitFor('not bookable', including('Not bookable by parents'));
+    await page.screenshot('clinic-services');
+
+    // The clinic's details: development placeholders are marked as not confirmed.
+    await go(page, '/admin/more/settings/clinic');
+    await page.waitFor('the not-confirmed notice', including('Not confirmed by CIMHANS'));
+    await signOut(page, 'admin');
+
+    // The super admin finds the change in the audit log and exports it.
+    await resetSeededSignIn(SUPER_ADMIN);
+    await signIn(page, SUPER_ADMIN);
+    await enrolTextMessages(page);
+    await page.at('/admin');
+    await go(page, '/admin/more/audit-log');
+    await page.waitFor('nothing searched yet', including('Choose filters and press Search.'));
+    await page.type('Action (optional)', 'service.create');
+    await page.tap('Search');
+    await page.waitFor('the entry', including(`code=${SERVICE_CODE}`));
+    await page.waitFor('the person who acted', including('Sample Clinic Admin (Administrative staff)'));
+    await page.screenshot('clinic-audit');
+    const folder = await allowDownloads(page);
+    await page.tap('Export CSV');
+    await page.waitFor('the export dialog', including('Export these entries?'));
+    await page.tap('Export CSV');
+    await page.waitFor('the export', including('Export downloaded.'));
+    const { name, text } = await downloaded(folder, /^cimhans-audit-\d{8}-\d{4}\.csv$/);
+    const [header, ...rows] = csvRows(text.replace(/^\uFEFF/, ''));
+    const expected = 'id,occurred_at,actor_user_id,actor_account_type,actor_name,action,category,outcome,entity_type,entity_id,patient_id,request_id,details';
+    if (header.join(',') !== expected) throw new Error(`the export's columns are ${header.join(',')}`);
+    if (!rows.some((row) => row[5] === 'service.create' && row[12].includes(SERVICE_CODE))) {
+      throw new Error("the export does not hold this run's service");
+    }
+    if (rows.some((row) => row[5] !== 'service.create')) throw new Error('the export holds other actions');
+    const formula = rows.flat().find((cell) => /^[=+\-@\t\r]/.test(cell));
+    if (formula !== undefined) throw new Error(`a cell would run as a formula: ${JSON.stringify(formula.slice(0, 40))}`);
+    log(page.name, 'export', name, `${rows.length} entries`);
   },
 
   /** An account the clinic deactivated: the account screen says so, and signing out works. */
