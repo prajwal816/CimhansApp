@@ -92,9 +92,11 @@ Development assumptions, never approvals.
     first is pending or verified is refused (`409 already_exists`); other families'
     registrations are never consulted. Links that are not verified show the child's name only to
     the parent who registered the child; details need a verified link (`404` otherwise).
-11. **Assignments.** Only for active patients, clinical active services, and therapists with an
-    active therapist account, approved clinical access and the service among their active
-    services. The database refuses a second active assignment of the same therapist, patient and
+11. **Assignments.** Only for patients who are active or on hold (as the database allows, so a
+    transfer is possible during a hold), clinical active services, and therapists with an
+    active therapist account, approved clinical access, not inactive, and the service among their
+    active services. A start date may be today or later, never earlier; an assignment that has
+    not started ends on its start date. The database refuses a second active assignment of the same therapist, patient and
     service (`409 already_exists`), and migration 0011 adds the state machine `active` → `ended`.
     Ending needs a reason; a transfer ends the assignment and creates the new one in one
     transaction, keeping history. Enrolled services shown to families are the services of active
@@ -131,6 +133,13 @@ Development assumptions, never approvals.
 19. **Verification queue.** Oldest request first. Verification needs a method and a note
     (5–500 characters); flags left out keep their values; `validUntil` may not be in the past;
     one verified primary guardian per patient (`409 conflict`).
+20. **Guardian contacts for therapists (THR-03).** The overview lists the verified, current
+    guardians by name, relationship and primary flag; email and phone only where the link allows
+    messaging (`can_message`). Supervisors and the clinical director see no more than their own
+    assignments allow (supervision and break-glass come with M06).
+21. **Clinical access changes** need step-up, are audited with the previous state and the number
+    of active assignments, and do not end assignments: the clinic reassigns them. A therapist
+    profile without an account can be approved in advance.
 
 ## Requirement mapping
 
@@ -263,7 +272,7 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Backend 2 · shared pieces | done (key cursors, If-Match/ETag, date and boolean DTO helpers, account status service, staff deactivation) |
 | Backend 3 · employees, directory, therapist profile | done (`test/e2e/employees.spec.ts`; full suite green) |
 | Backend 4 · children, patients, guardian links, parents | done (`children`, `patients`, `guardian-links`, `parents` e2e; migration 0012 applied to the backed-up dev database) |
-| Backend 5 · assignments, clinical access, therapist patients | not started |
+| Backend 5 · assignments, clinical access, therapist patients | done (`clinical-access`, `assignments`, `therapist-patients` e2e incl. concurrent creates and transfers) |
 | Backend 6 · services, clinic settings | not started |
 | Backend 7 · audit viewer and export | not started |
 | Flutter 1 · client, shared helpers | not started |

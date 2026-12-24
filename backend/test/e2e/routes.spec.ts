@@ -148,6 +148,8 @@ describe('Routes and their access policies', () => {
       'POST /admin/users/:userId/deactivate',
       'POST /admin/users/:userId/roles',
       'DELETE /admin/users/:userId/roles/:roleKey',
+      'POST /therapist/clinical-access/:therapistProfileId/approve',
+      'POST /therapist/clinical-access/:therapistProfileId/revoke',
       'POST /therapist/staff/:userId/clinical-roles',
       'DELETE /therapist/staff/:userId/clinical-roles/:roleKey',
     ]);

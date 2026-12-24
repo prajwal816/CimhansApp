@@ -13,6 +13,10 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 
 | Method | Path | Policy | Before MFA | Consents pending | Step-up | Rate limit |
 |---|---|---|---|---|---|---|
+| GET | `/admin/assignments` | `assignments.manage` |  |  |  |  |
+| POST | `/admin/assignments` | `assignments.manage` |  |  |  |  |
+| POST | `/admin/assignments/:id/end` | `assignments.manage` |  |  |  |  |
+| POST | `/admin/assignments/:id/transfer` | `assignments.manage` |  |  |  |  |
 | GET | `/admin/dashboard` | Authenticated |  |  |  |  |
 | GET | `/admin/employees` | `employees.manage` |  |  |  |  |
 | POST | `/admin/employees` | `employees.manage` |  |  |  |  |
@@ -57,6 +61,7 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | POST | `/admin/profile-changes/:id/approve` | `employees.manage` |  |  |  |  |
 | POST | `/admin/profile-changes/:id/reject` | `employees.manage` |  |  |  |  |
 | GET | `/admin/roles` | `roles.view` |  |  |  |  |
+| GET | `/admin/therapists` | `assignments.manage` |  |  |  |  |
 | POST | `/admin/users/:userId/deactivate` | `users.manage_security` |  |  | yes |  |
 | POST | `/admin/users/:userId/roles` | `roles.manage` |  |  | yes |  |
 | DELETE | `/admin/users/:userId/roles/:roleKey` | `roles.manage` |  |  | yes |  |
@@ -81,7 +86,12 @@ fails when this file is out of date. Do not edit it by hand. Paths are below `/a
 | GET | `/parent/children/:patientId` | `children.view_own` |  |  |  |  |
 | GET | `/parent/children/:patientId/care-team` | `children.view_own` |  |  |  |  |
 | GET | `/parent/dashboard` | `children.view_own` |  |  |  |  |
+| GET | `/therapist/clinical-access` | `clinical_access.approve` |  |  |  |  |
+| POST | `/therapist/clinical-access/:therapistProfileId/approve` | `clinical_access.approve` |  |  | yes |  |
+| POST | `/therapist/clinical-access/:therapistProfileId/revoke` | `clinical_access.approve` |  |  | yes |  |
 | GET | `/therapist/dashboard` | `patients.view_assigned` |  |  |  |  |
+| GET | `/therapist/patients` | `patients.view_assigned` |  |  |  |  |
+| GET | `/therapist/patients/:patientId` | `patients.view_assigned` |  |  |  |  |
 | GET | `/therapist/profile` | `profile.manage_own` |  |  |  |  |
 | PATCH | `/therapist/profile` | `profile.manage_own` |  |  |  |  |
 | DELETE | `/therapist/profile/pending-change` | `profile.manage_own` |  |  |  |  |
