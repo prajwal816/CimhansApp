@@ -258,13 +258,13 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
             formGap,
             LabeledTextField(
               label: l10n.auditActor,
-              helperText: l10n.auditIdHelp,
+              helperText: l10n.auditActorHelp,
               controller: _actor,
             ),
             formGap,
             LabeledTextField(
               label: l10n.auditPatient,
-              helperText: l10n.auditIdHelp,
+              helperText: l10n.auditPatientHelp,
               controller: _patient,
             ),
             formGap,

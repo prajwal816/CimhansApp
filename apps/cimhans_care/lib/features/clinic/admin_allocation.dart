@@ -468,20 +468,31 @@ class _AllocationCreatePageState extends ConsumerState<AllocationCreatePage> {
       return Loader<api.AdminPatientDto>(
         key: ValueKey<String>(chosen),
         load: (client) => client.admin.adminPatientsGet(id: chosen),
-        builder: (context, patient, reload) => ListRow(
-          title: patient.displayName,
-          lines: <String>[
-            patient.patientNumber ?? l10n.adminPatientNoNumber,
-            patientStatusLabel(l10n, patient.status),
-          ],
-          status: TextButton(
-            onPressed: () => setState(() {
-              _patientId = null;
-              _patientName = null;
-            }),
-            child: Text(l10n.allocationChangePatient),
-          ),
-        ),
+        builder: (context, patient, reload) {
+          // The summary names the patient also when the page was opened for one (from the
+          // patient's record), not only after a search.
+          if (_patientName == null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _patientId == patient.id && _patientName == null) {
+                setState(() => _patientName = patient.displayName);
+              }
+            });
+          }
+          return ListRow(
+            title: patient.displayName,
+            lines: <String>[
+              patient.patientNumber ?? l10n.adminPatientNoNumber,
+              patientStatusLabel(l10n, patient.status),
+            ],
+            status: TextButton(
+              onPressed: () => setState(() {
+                _patientId = null;
+                _patientName = null;
+              }),
+              child: Text(l10n.allocationChangePatient),
+            ),
+          );
+        },
       );
     }
     return Column(

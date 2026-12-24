@@ -288,10 +288,10 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> {
       _failure = null;
     });
     try {
-      final admin = clinicApi(ref).admin;
-      final saved = await callApi(
-        () => _s == null
-            ? admin.adminServicesCreate(
+      final saved = await sendChange(
+        ref,
+        (client) => _s == null
+            ? client.admin.adminServicesCreate(
                 body: api.CreateServiceDto(
                   code: _code.text.trim(),
                   division: _division,
@@ -307,7 +307,7 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> {
                   bookableForProspective: _prospective,
                 ),
               )
-            : admin.adminServicesUpdate(
+            : client.admin.adminServicesUpdate(
                 id: _s.id,
                 ifMatch: '"${_s.version}"',
                 body: api.UpdateServiceDto(

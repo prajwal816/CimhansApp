@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cimhans_api/cimhans_api.dart' as api;
 import 'package:cimhans_care/core/api/api_problem.dart';
 import 'package:cimhans_care/core/api/api_providers.dart';
+import 'package:cimhans_care/core/api/data_changes.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,11 +50,14 @@ final selectedChildProvider = NotifierProvider<SelectedChild, String?>(
   SelectedChild.new,
 );
 
-// Failures are shown with a "Try again" button; nothing retries by itself.
+// Failures are shown with a "Try again" button; nothing retries by itself. A change the API
+// accepted (dataChangesProvider) loads the dashboards again: the parent's children, the
+// therapist's patients and the admin's queues may have changed.
 
 final parentDashboardProvider =
     FutureProvider.autoDispose<api.ParentDashboardDto>((ref) {
       final patientId = ref.watch(selectedChildProvider);
+      ref.watch(dataChangesProvider);
       return _forSignedIn(
         ref,
         (client) => client.dashboards.parentDashboardGet(patientId: patientId),
@@ -61,20 +65,22 @@ final parentDashboardProvider =
     }, retry: (_, _) => null);
 
 final therapistDashboardProvider =
-    FutureProvider.autoDispose<api.TherapistDashboardDto>(
-      (ref) => _forSignedIn(
+    FutureProvider.autoDispose<api.TherapistDashboardDto>((ref) {
+      ref.watch(dataChangesProvider);
+      return _forSignedIn(
         ref,
         (client) => client.dashboards.therapistDashboardGet(),
-      ),
-      retry: (_, _) => null,
-    );
+      );
+    }, retry: (_, _) => null);
 
 final adminDashboardProvider =
-    FutureProvider.autoDispose<api.AdminDashboardDto>(
-      (ref) =>
-          _forSignedIn(ref, (client) => client.dashboards.adminDashboardGet()),
-      retry: (_, _) => null,
-    );
+    FutureProvider.autoDispose<api.AdminDashboardDto>((ref) {
+      ref.watch(dataChangesProvider);
+      return _forSignedIn(
+        ref,
+        (client) => client.dashboards.adminDashboardGet(),
+      );
+    }, retry: (_, _) => null);
 
 /// Announcements shown on a dashboard: the newest few.
 const int dashboardAnnouncementCount = 3;

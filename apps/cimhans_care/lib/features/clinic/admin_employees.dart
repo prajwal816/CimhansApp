@@ -309,8 +309,9 @@ class _EmployeeCreatePageState extends ConsumerState<EmployeeCreatePage> {
       _failure = null;
     });
     try {
-      final created = await callApi(
-        () => clinicApi(ref).admin.adminEmployeesCreate(
+      final created = await sendChange(
+        ref,
+        (client) => client.admin.adminEmployeesCreate(
           body: api.CreateEmployeeDto(
             fullName: _name.text.trim(),
             designation: _designation.text.trim(),
@@ -409,7 +410,11 @@ class _EmployeeCreatePageState extends ConsumerState<EmployeeCreatePage> {
         formGap,
         _LanguageChips(selected: _languages, onChanged: () => setState(() {})),
         formGap,
-        LabeledTextField(label: l10n.profileBio, controller: _bio, maxLines: 4),
+        LabeledTextField(
+          label: l10n.employeeBio,
+          controller: _bio,
+          maxLines: 4,
+        ),
         formGap,
         LabeledTextField(
           label: l10n.profileExperienceYears,
@@ -808,7 +813,7 @@ class _EmployeeDetailPageState extends ConsumerState<EmployeeDetailPage> {
                   ? l10n.profileEmpty
                   : l10n.directoryYears(years: employee.experienceYears!),
             ),
-            LabelValue(l10n.profileBio, employee.bio ?? l10n.profileEmpty),
+            LabelValue(l10n.employeeBio, employee.bio ?? l10n.profileEmpty),
             if (therapist != null) ...<Widget>[
               LabelValue(
                 l10n.directorySpecialization,
@@ -1439,8 +1444,9 @@ class _EmployeeEditDialogState extends ConsumerState<_EmployeeEditDialog> {
       _error = null;
     });
     try {
-      await callApi(
-        () => clinicApi(ref).admin.adminEmployeesUpdate(
+      await sendChange(
+        ref,
+        (client) => client.admin.adminEmployeesUpdate(
           id: _e.id,
           ifMatch: '"${_e.version}"',
           body: api.UpdateEmployeeDto(
@@ -1533,7 +1539,7 @@ class _EmployeeEditDialogState extends ConsumerState<_EmployeeEditDialog> {
               ),
               formGap,
               LabeledTextField(
-                label: l10n.profileBio,
+                label: l10n.employeeBio,
                 controller: _bio,
                 maxLines: 4,
               ),
@@ -1830,7 +1836,7 @@ class _ProfileChangesPageState extends ConsumerState<ProfileChangesPage> {
         values.languages.map((value) => languageName(l10n, value)).join(', ');
     final rows = <(String, String, String)>[
       (
-        l10n.profileBio,
+        l10n.employeeBio,
         current.bio ?? l10n.profileEmpty,
         proposed.bio ?? l10n.profileEmpty,
       ),

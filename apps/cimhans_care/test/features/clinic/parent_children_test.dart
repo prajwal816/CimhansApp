@@ -101,6 +101,22 @@ void main() {
       },
     );
 
+    testWidgets('a row that opens a child is a button for screen readers', (
+      tester,
+    ) async {
+      backend.on('GET', _children, FakeResponse.json(200, childListBody()));
+      await open(tester, ParentChildrenPaths.list);
+      expect(
+        tester.getSemantics(find.text('Sample Child One')),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      // A registration still waiting opens nothing, so it is no button.
+      expect(
+        tester.getSemantics(find.text('Sample Child Three')),
+        isSemantics(isButton: false, hasTapAction: false),
+      );
+    });
+
     testWidgets('without children, the empty state leads to registration', (
       tester,
     ) async {
@@ -184,6 +200,116 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'back from a registration, the list and the home page show the new child',
+      (tester) async {
+        final pending = childItem(
+          sampleChildThreeId,
+          'Sample',
+          linkStatus: 'pending',
+        );
+        backend
+          ..on(
+            'GET',
+            parentDashboardPath,
+            FakeResponse.json(200, parentDashboardBody()),
+          )
+          // The list beneath the registration: empty, then with the new child.
+          ..on(
+            'GET',
+            _children,
+            FakeResponse.json(
+              200,
+              childListBody(items: <Map<String, Object?>>[]),
+            ),
+          )
+          ..on(
+            'GET',
+            _children,
+            FakeResponse.json(
+              200,
+              childListBody(items: <Map<String, Object?>>[pending]),
+            ),
+          )
+          ..on('POST', _children, FakeResponse.json(201, pending));
+        await open(tester, ParentChildrenPaths.register);
+        expect(backend.requestsTo('GET', _children), hasLength(1));
+        expect(backend.requestsTo('GET', parentDashboardPath), hasLength(1));
+
+        await tester.enterText(
+          find.widgetWithText(TextField, l10n.registerChildFirstName),
+          'Sample',
+        );
+        await _pickFirstOfMonth(tester, l10n.registerChildDateOfBirth);
+        await _choose(
+          tester,
+          l10n.registerChildRelationship,
+          l10n.relationshipMother,
+        );
+        await tester.tap(find.text(l10n.registerChildReview));
+        await settle(tester);
+        await tester.tap(find.text(l10n.registerChildConfirm));
+        await settle(tester);
+
+        // Accepted: the pages beneath load again while this one shows the outcome.
+        expect(backend.requestsTo('GET', _children), hasLength(2));
+        expect(backend.requestsTo('GET', parentDashboardPath), hasLength(2));
+
+        await tester.tap(find.text(l10n.registerChildBackToList));
+        await settle(tester);
+        expect(find.text('Sample'), findsOneWidget);
+        expect(find.text(l10n.childLinkPending), findsOneWidget);
+        expect(find.text(l10n.childrenEmpty), findsNothing);
+        expect(backend.requestsTo('GET', _children), hasLength(2));
+      },
+    );
+
+    testWidgets('while the details are checked, none of them can change', (
+      tester,
+    ) async {
+      await open(tester, ParentChildrenPaths.register);
+      await tester.enterText(
+        find.widgetWithText(TextField, l10n.registerChildFirstName),
+        'Sample',
+      );
+      await _pickFirstOfMonth(tester, l10n.registerChildDateOfBirth);
+      await _choose(
+        tester,
+        l10n.registerChildRelationship,
+        l10n.relationshipMother,
+      );
+      await tester.tap(find.text(l10n.registerChildReview));
+      await settle(tester);
+      expect(find.text(l10n.registerChildConfirmTitle), findsOneWidget);
+
+      // The date: a button for screen readers, switched off; no date picker opens.
+      final date = find.bySemanticsLabel(
+        RegExp('^${RegExp.escape(l10n.registerChildDateOfBirth)}'),
+      );
+      expect(
+        tester.getSemantics(date),
+        isSemantics(isButton: true, isEnabled: false),
+      );
+      await tester.tap(find.text(l10n.registerChildDateOfBirth));
+      await settle(tester);
+      expect(find.byType(DatePickerDialog), findsNothing);
+      // The choices: no menu opens.
+      await tester.tap(find.text(l10n.relationshipMother));
+      await settle(tester);
+      expect(find.text(l10n.relationshipFather), findsNothing);
+
+      // "Change details" opens the form again.
+      await tester.tap(find.text(l10n.registerChildEdit));
+      await settle(tester);
+      expect(
+        tester.getSemantics(date),
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+      );
+      await tester.tap(find.text(l10n.registerChildDateOfBirth));
+      await settle(tester);
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+    });
 
     testWidgets(
       'a duplicate is explained without anything about another family',

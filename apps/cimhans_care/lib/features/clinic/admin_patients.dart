@@ -324,8 +324,9 @@ class AdminPatientCreatePage extends ConsumerWidget {
           submitLabel: l10n.adminPatientsRegister,
           onSubmit: (values) async {
             try {
-              final created = await callApi(
-                () => clinicApi(ref).admin.adminPatientsCreate(
+              final created = await sendChange(
+                ref,
+                (client) => client.admin.adminPatientsCreate(
                   body: api.CreatePatientDto(
                     firstName: values.firstName,
                     lastName: values.lastName,
@@ -464,8 +465,9 @@ class _AdminPatientDetailPageState
               submitLabel: l10n.actionSave,
               onSubmit: (values) async {
                 try {
-                  await callApi(
-                    () => clinicApi(ref).admin.adminPatientsUpdate(
+                  await sendChange(
+                    ref,
+                    (client) => client.admin.adminPatientsUpdate(
                       id: patient.id,
                       ifMatch: '"${patient.version}"',
                       body: api.UpdatePatientDto(
@@ -705,8 +707,9 @@ class _AddGuardianDialogState extends ConsumerState<_AddGuardianDialog> {
     });
     try {
       final note = _note.text.trim();
-      final created = await callApi(
-        () => clinicApi(ref).admin.adminPatientsAddGuardianLink(
+      final created = await sendChange(
+        ref,
+        (client) => client.admin.adminPatientsAddGuardianLink(
           id: widget.patient.id,
           body: api.AddGuardianLinkDto(
             parentEmail: email,

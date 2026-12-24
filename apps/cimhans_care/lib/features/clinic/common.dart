@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cimhans_api/cimhans_api.dart' as api;
 import 'package:cimhans_care/core/api/api_problem.dart';
 import 'package:cimhans_care/core/api/api_providers.dart';
+import 'package:cimhans_care/core/api/data_changes.dart';
 import 'package:cimhans_care/core/design_system/design_system.dart';
 import 'package:cimhans_care/core/session/session.dart';
 import 'package:cimhans_care/core/time/clinic_time.dart';
@@ -125,8 +126,12 @@ class ClinicPage extends StatelessWidget {
                 ),
                 buttonGap,
               ],
+              // Its own node, as on the dashboards: merged with what follows, the heading and a
+              // control would become one node, announced as a heading instead of the control.
               Semantics(
+                container: true,
                 header: true,
+                headingLevel: 1,
                 child: Text(title, style: textTheme.headlineMedium),
               ),
               if (actions.isNotEmpty) ...<Widget>[
@@ -175,8 +180,12 @@ class ClinicSection extends StatelessWidget {
             spacing: CimhansSpacing.xs,
             runSpacing: CimhansSpacing.xxs,
             children: <Widget>[
+              // Its own node: a section with a single control (a drop-down, say) would otherwise
+              // merge the two, and the control would be announced as the section's heading.
               Semantics(
+                container: true,
                 header: true,
+                headingLevel: 2,
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium,
@@ -254,6 +263,15 @@ class _LoaderState<T> extends ConsumerState<Loader<T>> {
   void initState() {
     super.initState();
     unawaited(_run());
+    ref.listenManual<int>(dataChangesProvider, (_, _) => _changedElsewhere());
+  }
+
+  /// A change made on another page: load again unless this is the page in use (which loads
+  /// its own data again after its changes).
+  void _changedElsewhere() {
+    if (mounted && !isPageInUse(context)) {
+      unawaited(_run());
+    }
   }
 
   Future<void> _run() async {
@@ -325,21 +343,34 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
   bool _loading = true;
   bool _loadedOnce = false;
   ApiProblem? _problem;
+  // Only the newest load counts: loading again from the first page replaces a "show more"
+  // still on its way.
+  int _generation = 0;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load(null));
+    ref.listenManual<int>(dataChangesProvider, (_, _) => _changedElsewhere());
+  }
+
+  /// A change made on another page: start again from the first page unless this is the page
+  /// in use (which loads its own data again after its changes).
+  void _changedElsewhere() {
+    if (mounted && !isPageInUse(context)) {
+      unawaited(_load(null));
+    }
   }
 
   Future<void> _load(String? cursor) async {
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _problem = null;
     });
     try {
       final page = await callApi(() => widget.load(clinicApi(ref), cursor));
-      if (!mounted) {
+      if (!mounted || generation != _generation) {
         return;
       }
       setState(() {
@@ -352,7 +383,7 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
         _loadedOnce = true;
       });
     } on ApiProblem catch (problem) {
-      if (!mounted) {
+      if (!mounted || generation != _generation) {
         return;
       }
       setState(() {
@@ -424,35 +455,36 @@ class ListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = CimhansPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final card = CimhansCard(
+      onTap: onTap,
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(title, style: textTheme.titleMedium),
+                for (final line in lines)
+                  Text(
+                    line,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                if (status != null) ...<Widget>[
+                  const SizedBox(height: CimhansSpacing.xxs),
+                  status!,
+                ],
+              ],
+            ),
+          ),
+          if (onTap != null) const Icon(Icons.chevron_right),
+        ],
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: CimhansSpacing.xs),
-      child: CimhansCard(
-        onTap: onTap,
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(title, style: textTheme.titleMedium),
-                  for (final line in lines)
-                    Text(
-                      line,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                  if (status != null) ...<Widget>[
-                    const SizedBox(height: CimhansSpacing.xxs),
-                    status!,
-                  ],
-                ],
-              ),
-            ),
-            if (onTap != null) const Icon(Icons.chevron_right),
-          ],
-        ),
-      ),
+      child: card,
     );
   }
 }
@@ -513,6 +545,7 @@ class FilterChoice<T> extends StatelessWidget {
     required this.optionLabel,
     required this.onChanged,
     this.allowAny = true,
+    this.enabled = true,
   });
 
   final String label;
@@ -521,6 +554,9 @@ class FilterChoice<T> extends StatelessWidget {
   final String Function(T option) optionLabel;
   final ValueChanged<T?> onChanged;
   final bool allowAny;
+
+  /// False while the choice must not change (for example while a form is being checked).
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -535,9 +571,21 @@ class FilterChoice<T> extends StatelessWidget {
         for (final option in options)
           DropdownMenuItem<T?>(value: option, child: Text(optionLabel(option))),
       ],
-      onChanged: onChanged,
+      onChanged: enabled ? onChanged : null,
     );
   }
+}
+
+/// Sends a change to the API and, once the API accepted it, lets the other pages that show
+/// data load it again ([dataChangesProvider]). Fails with an [ApiProblem] as [callApi] does.
+Future<T> sendChange<T>(
+  WidgetRef ref,
+  Future<T> Function(api.CimhansApi client) change,
+) async {
+  final changes = ref.read(dataChangesProvider.notifier);
+  final result = await callApi(() => change(clinicApi(ref)));
+  changes.changed();
+  return result;
 }
 
 /// Runs a change on the API and tells the person how it went. A sign-in that is too old for a
@@ -552,7 +600,7 @@ Future<T?> runChange<T>(
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
-    final result = await callApi(() => change(clinicApi(ref)));
+    final result = await sendChange(ref, change);
     if (done != null) {
       messenger?.showSnackBar(SnackBar(content: Text(done)));
     }
@@ -738,6 +786,7 @@ class DateField extends StatelessWidget {
     required this.first,
     required this.last,
     this.errorText,
+    this.enabled = true,
   });
 
   final String label;
@@ -747,31 +796,43 @@ class DateField extends StatelessWidget {
   final DateTime last;
   final String? errorText;
 
+  /// False while the date must not change (for example while a form is being checked).
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = value == null
         ? l10n.dateNotChosen
         : readableDate(value!, l10n.localeName);
-    return InkWell(
-      onTap: () async {
-        final picked = await pickClinicDate(
-          context,
-          initial: value,
-          first: first,
-          last: last,
-        );
-        if (picked != null) {
-          onChanged(picked);
-        }
-      },
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          errorText: errorText,
-          suffixIcon: const Icon(Icons.calendar_today_outlined),
+    // A button for screen readers: with an error under it the field has a node of its own, and
+    // the web would otherwise announce a "group".
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: InkWell(
+        onTap: enabled
+            ? () async {
+                final picked = await pickClinicDate(
+                  context,
+                  initial: value,
+                  first: first,
+                  last: last,
+                );
+                if (picked != null) {
+                  onChanged(picked);
+                }
+              }
+            : null,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            enabled: enabled,
+            labelText: label,
+            errorText: errorText,
+            suffixIcon: const Icon(Icons.calendar_today_outlined),
+          ),
+          child: Text(text),
         ),
-        child: Text(text),
       ),
     );
   }

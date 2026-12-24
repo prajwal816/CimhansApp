@@ -2588,7 +2588,7 @@ abstract class AppLocalizations {
   /// A service without a published fee.
   ///
   /// In en, this message translates to:
-  /// **'Fee confirmed by the clinic'**
+  /// **'Fee not published'**
   String get feeNotPublished;
 
   /// A fee in rupees.
@@ -3307,6 +3307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Families see your changes only after an admin has approved them. Do not include personal phone numbers or email addresses.'**
   String get profileProposeIntro;
+
+  /// Label: an employee's profile text, as clinic staff see it (the therapist's own profile says "About you").
+  ///
+  /// In en, this message translates to:
+  /// **'Biography'**
+  String get employeeBio;
 
   /// Label: years of experience.
   ///
@@ -5205,10 +5211,10 @@ abstract class AppLocalizations {
   /// **'{minutes} minutes'**
   String serviceMinutes({required int minutes});
 
-  /// How a service is used.
+  /// How a service is used: the active employees offering it and its active therapist assignments.
   ///
   /// In en, this message translates to:
-  /// **'Offered by {offeredBy}; {assignments} active assignments'**
+  /// **'{offeredBy, plural, =0{Offered by no employee} =1{Offered by 1 employee} other{Offered by {offeredBy} employees}}; {assignments, plural, =0{no active assignments} =1{1 active assignment} other{{assignments} active assignments}}'**
   String serviceUse({required int offeredBy, required int assignments});
 
   /// Label: how a service is used.
@@ -5749,7 +5755,7 @@ abstract class AppLocalizations {
   /// Audit actor account type: admin.
   ///
   /// In en, this message translates to:
-  /// **'Clinic staff (admin)'**
+  /// **'Administrative staff'**
   String get auditActorAdmin;
 
   /// Introduction of the audit log.
@@ -5800,11 +5806,17 @@ abstract class AppLocalizations {
   /// **'Patient'**
   String get auditPatient;
 
-  /// Help text of the id filters.
+  /// Help text of the filter by the person who acted: an account (user) id, not an employee record id.
   ///
   /// In en, this message translates to:
-  /// **'Optional: the record id (from the patient or employee page)'**
-  String get auditIdHelp;
+  /// **'Optional: the complete account id of the person who acted'**
+  String get auditActorHelp;
+
+  /// Help text of the filter by patient: the patient's record id, not the patient number.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: the complete record id of the patient'**
+  String get auditPatientHelp;
 
   /// Label: start date of the search.
   ///

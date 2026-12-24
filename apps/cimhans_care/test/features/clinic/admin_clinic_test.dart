@@ -90,9 +90,20 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Nothing is invented for a service CIMHANS has not configured.
+      // Nothing is invented for a service CIMHANS has not configured, and an empty fee never
+      // reads as a confirmed one (D5): in plain words, not only the text's key.
       expect(
         find.text('${l10n.serviceNoDuration} · ${l10n.feeNotPublished}'),
+        findsOneWidget,
+      );
+      expect(find.text('No duration set · Fee not published'), findsOneWidget);
+      // Counts read as words, in the singular where it is one.
+      expect(
+        find.text('Offered by 2 employees; 1 active assignment'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Offered by no employee; no active assignments'),
         findsOneWidget,
       );
       expect(find.text(l10n.serviceInactive), findsOneWidget);

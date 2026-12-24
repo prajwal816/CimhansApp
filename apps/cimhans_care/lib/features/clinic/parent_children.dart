@@ -173,8 +173,9 @@ class _RegisterChildPageState extends ConsumerState<RegisterChildPage> {
       _failure = null;
     });
     try {
-      final created = await callApi(
-        () => clinicApi(ref).parent.parentChildrenRegister(
+      final created = await sendChange(
+        ref,
+        (client) => client.parent.parentChildrenRegister(
           body: api.RegisterChildDto(
             firstName: _firstName.text.trim(),
             lastName: _optional(_lastName),
@@ -275,6 +276,7 @@ class _RegisterChildPageState extends ConsumerState<RegisterChildPage> {
           errorText: _errors['dateOfBirth'],
           first: DateTime(1900, 1, 2),
           last: today,
+          enabled: !_confirming,
           onChanged: (value) => setState(() => _dateOfBirth = value),
         ),
         formGap,
@@ -283,6 +285,7 @@ class _RegisterChildPageState extends ConsumerState<RegisterChildPage> {
           value: _language,
           allowAny: false,
           options: api.Language.values,
+          enabled: !_confirming,
           optionLabel: (value) => languageName(l10n, value),
           onChanged: (value) =>
               setState(() => _language = value ?? api.Language.en),
@@ -293,6 +296,7 @@ class _RegisterChildPageState extends ConsumerState<RegisterChildPage> {
           value: _relationship,
           allowAny: false,
           options: api.GuardianRelationship.values,
+          enabled: !_confirming,
           optionLabel: (value) => relationshipLabel(l10n, value),
           onChanged: (value) => setState(() => _relationship = value),
         ),

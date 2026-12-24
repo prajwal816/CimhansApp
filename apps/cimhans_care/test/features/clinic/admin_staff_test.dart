@@ -223,7 +223,7 @@ void main() {
       );
       await settle(tester);
       await tester.enterText(
-        _inDialog(find.widgetWithText(TextField, l10n.profileBio)),
+        _inDialog(find.widgetWithText(TextField, l10n.employeeBio)),
         '',
       );
       await _confirm(tester, l10n.actionSave);
@@ -477,7 +477,7 @@ void main() {
       expect(find.text('6'), findsOneWidget);
       expect(find.text('7'), findsOneWidget);
       // Unchanged fields are left out.
-      expect(find.text(l10n.profileBio), findsNothing);
+      expect(find.text(l10n.employeeBio), findsNothing);
     });
 
     testWidgets('approving reloads the list', (tester) async {
@@ -672,6 +672,16 @@ void main() {
         '${AdminAllocationPaths.create}?patientId=$sampleChildOneId',
       );
       expect(find.text(l10n.allocationChangePatient), findsOneWidget);
+      // The section's title is a heading of its own; the service drop-down, the only control
+      // in its section, stays a button for screen readers (merged, it read as the heading).
+      expect(
+        tester.getSemantics(find.text(l10n.allocationStepService).first),
+        isSemantics(isHeader: true, label: l10n.allocationStepService),
+      );
+      expect(
+        tester.getSemantics(find.byType(DropdownButtonFormField<String?>)),
+        isSemantics(isButton: true, isHeader: false),
+      );
       // The therapist step appears only once a service is chosen.
       expect(find.text(l10n.allocationStepTherapist), findsNothing);
       await tester.tap(
@@ -684,6 +694,16 @@ void main() {
       expect(find.text(l10n.allocationStepTherapist), findsOneWidget);
       await tester.tap(find.text('Sample Speech Therapist'));
       await settle(tester);
+      // The summary names the patient the page was opened for.
+      expect(
+        find.text(
+          l10n.allocationSummary(
+            patient: 'Sample Child Three',
+            therapist: 'Sample Speech Therapist',
+          ),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(
         find.widgetWithText(FilledButton, l10n.allocationCreate),
       );

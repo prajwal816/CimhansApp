@@ -1434,7 +1434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountStatusDeactivated => 'Deactivated';
 
   @override
-  String get feeNotPublished => 'Fee confirmed by the clinic';
+  String get feeNotPublished => 'Fee not published';
 
   @override
   String feeRupees({required String amount}) {
@@ -1867,6 +1867,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileProposeIntro =>
       'Families see your changes only after an admin has approved them. Do not include personal phone numbers or email addresses.';
+
+  @override
+  String get employeeBio => 'Biography';
 
   @override
   String get profileExperienceYears => 'Years of experience';
@@ -2975,7 +2978,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serviceUse({required int offeredBy, required int assignments}) {
-    return 'Offered by $offeredBy; $assignments active assignments';
+    String _temp0 = intl.Intl.pluralLogic(
+      offeredBy,
+      locale: localeName,
+      other: 'Offered by $offeredBy employees',
+      one: 'Offered by 1 employee',
+      zero: 'Offered by no employee',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      assignments,
+      locale: localeName,
+      other: '$assignments active assignments',
+      one: '1 active assignment',
+      zero: 'no active assignments',
+    );
+    return '$_temp0; $_temp1';
   }
 
   @override
@@ -3290,7 +3307,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditOutcomeError => 'Failed';
 
   @override
-  String get auditActorAdmin => 'Clinic staff (admin)';
+  String get auditActorAdmin => 'Administrative staff';
 
   @override
   String get auditIntro =>
@@ -3319,8 +3336,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditPatient => 'Patient';
 
   @override
-  String get auditIdHelp =>
-      'Optional: the record id (from the patient or employee page)';
+  String get auditActorHelp =>
+      'Optional: the complete account id of the person who acted';
+
+  @override
+  String get auditPatientHelp =>
+      'Optional: the complete record id of the patient';
 
   @override
   String get auditFrom => 'From';

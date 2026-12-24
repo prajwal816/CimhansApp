@@ -524,6 +524,92 @@ void main() {
       expect(find.text(l10n.guardianPermissionsIntro), findsOneWidget);
     });
 
+    testWidgets(
+      'after a decision, the queue beneath and a patient in another tab load again',
+      (tester) async {
+        backend
+          // The queue beneath the link: waiting, then empty once decided.
+          ..on('GET', _links, FakeResponse.json(200, guardianLinkPage()))
+          ..on(
+            'GET',
+            _links,
+            FakeResponse.json(200, guardianLinkPage(empty: true)),
+          )
+          ..on(
+            'GET',
+            '$_links/$pendingLinkId',
+            FakeResponse.json(200, guardianLinkDetail()),
+          )
+          ..on(
+            'GET',
+            '$_links/$pendingLinkId',
+            FakeResponse.json(
+              200,
+              guardianLinkDetail(status: 'verified', version: 2),
+            ),
+          )
+          ..on(
+            'POST',
+            '$_links/$pendingLinkId/verify',
+            FakeResponse.json(
+              200,
+              guardianLinkDetail(status: 'verified', version: 2),
+            ),
+          )
+          ..on(
+            'GET',
+            '$_patients/$sampleChildThreeId',
+            FakeResponse.json(200, adminPatientBody()),
+          );
+        // The patient first, in the Patients tab; then the link, in the More tab.
+        final router = await open(
+          tester,
+          AdminPatientsPaths.patient(sampleChildThreeId),
+        );
+        router.go(AdminGuardiansPaths.link(pendingLinkId));
+        await settle(tester);
+        expect(
+          backend.requestsTo('GET', '$_patients/$sampleChildThreeId'),
+          hasLength(1),
+        );
+        expect(backend.requestsTo('GET', _links), hasLength(1));
+
+        await _choose(
+          tester,
+          l10n.guardianVerifyMethod,
+          l10n.verifyMethodDocuments,
+        );
+        await tester.enterText(
+          find.widgetWithText(TextField, l10n.guardianVerifyNote),
+          'Synthetic: documents seen at the desk.',
+        );
+        await tester.tap(
+          find.widgetWithText(FilledButton, l10n.guardianVerify),
+        );
+        await settle(tester);
+        await tester.tap(
+          _inDialog(find.widgetWithText(FilledButton, l10n.guardianVerify)),
+        );
+        await settle(tester);
+
+        // The page in use read the link once more, as it always did; the others loaded again.
+        expect(
+          backend.requestsTo('GET', '$_links/$pendingLinkId'),
+          hasLength(2),
+        );
+        expect(backend.requestsTo('GET', _links), hasLength(2));
+        expect(
+          backend.requestsTo('GET', '$_patients/$sampleChildThreeId'),
+          hasLength(2),
+        );
+
+        router.go(AdminGuardiansPaths.queue);
+        await settle(tester);
+        expect(find.text(l10n.guardianQueueEmpty), findsOneWidget);
+        expect(backend.requestsTo('GET', _links), hasLength(2));
+      },
+    );
+
     testWidgets('rejecting asks for a reason of at least five characters', (
       tester,
     ) async {
