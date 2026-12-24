@@ -240,7 +240,7 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Step | Status |
 |---|---|
 | Stage 0 · inspection, backup bundle, branch, brief | done |
-| Backend 1 · migration 0011, seeds, database tests, types | not started |
+| Backend 1 · migration 0011, seeds, database tests, types | done (dev database backed up and migrated) |
 | Backend 2 · shared pieces | not started |
 | Backend 3 · employees, directory, therapist profile | not started |
 | Backend 4 · children, patients, guardian links, parents | not started |
