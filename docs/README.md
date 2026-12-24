@@ -16,7 +16,7 @@ authoritative where a document describes something already implemented.
 | 08 | [Milestones](08-milestones.md) | Everyone | Status, acceptance criteria, definition of done, Git workflow |
 | — | [Milestone briefs](milestone-briefs/README.md) | Developers | Step-by-step implementation checklists, written when each milestone starts |
 | — | [Decisions](decisions/) | CIMHANS, developers | Decision records too long for the log in `02-architecture.md` §12 (ADR-020: second factor and App Check) |
-| — | [Operations](operations/) | Developers, whoever runs the deployment | How to operate the system safely, e.g. [PostgreSQL logging and privacy](operations/postgresql-logging.md) (recommended settings, verified with synthetic values) and [testing the development app on an Android phone](operations/android-device-testing.md) |
-| — | [Reports](reports/) | Everyone | Verification reports, e.g. the M02.5 engineering verification with the M03 recommendation, and the M03 integration and dashboard report, and the M03.5 physical Android verification |
+| — | [Operations](operations/) | Developers, whoever runs the deployment | How to operate the system safely, e.g. [PostgreSQL logging and privacy](operations/postgresql-logging.md) (recommended settings, verified with synthetic values) and [testing the development app on an Android phone](operations/android-device-testing.md); the [security backlog](operations/security-backlog.md) (known items awaiting a decision or a later milestone) |
+| — | [Reports](reports/) | Everyone | Verification reports: the M02.5 engineering verification with the M03 recommendation, the M03 integration and dashboard report, the M03.5 physical Android verification and the [M04 clinic management report](reports/M04_CLINIC_MANAGEMENT_IMPLEMENTATION_REPORT.md) |
 
 Rules for changing the code: [`../AGENTS.md`](../AGENTS.md).

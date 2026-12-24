@@ -353,4 +353,4 @@ Updated as steps are committed. If work stops, continue at the first step not ma
 | Verification · gates, PostgreSQL 17, browser | done (backend gates and coverage on PGlite; the suite and the emulator suite on PostgreSQL 17; Flutter gates, 691 tests; all 14 browser flows on PostgreSQL 17; ten defects found and fixed, report section S) |
 | Verification · Android | blocked: the Galaxy A34 was not connected (`adb devices` empty); the dev debug APK builds. Continue here: report section Q |
 | Docs, report | done (`../reports/M04_CLINIC_MANAGEMENT_IMPLEMENTATION_REPORT.md`, `../operations/security-backlog.md`) |
-| Push, PR, CI | see the report, section T |
+| Push, PR, CI | done: pull request #8; CI run 51588710801 passed all 7 jobs on `f3c393c` (report section T) |

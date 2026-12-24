@@ -14,8 +14,9 @@ progress reports and secure messages, with clinic administration in the same sys
 > foundation) is done and verified locally. M01-B (Flutter app shell and design system), M02
 > (sign-in and accounts) and M03 (role dashboards) are implemented and verified locally against
 > the Firebase Auth emulator and in CI: the backend, and the app on the web and on an Android
-> phone (M03.5); iOS has not run on a device yet. M03 is conditionally complete
-> (`docs/reports/`).
+> phone (M03.5); iOS has not run on a device yet. M03 is conditionally complete. M04 (clinic,
+> employee, patient and family management) is conditionally complete: verified locally, on the
+> web, on PostgreSQL 17 and in CI, not yet on a phone (`docs/reports/`).
 > Before any real use, CIMHANS must take the open decisions in `docs/00-plan-review.md` §5 and
 > obtain professional review of privacy, clinical workflows and security
 > (`docs/08-milestones.md`).
@@ -25,13 +26,13 @@ progress reports and secure messages, with clinic administration in the same sys
 | Part | State |
 |---|---|
 | Planning documents (`docs/`) | Plan review, PRD, architecture, schema, API, permissions, UI, structure, milestones, milestone briefs |
-| Database (`database/`) | 10 migrations, 55 tables, rules enforced by triggers and constraints; reference and synthetic seeds |
-| Backend (`backend/`) | API foundation (configuration checks, deny-by-default access guard, error format, security headers, health endpoints) and M02: Firebase sign-in with roles from the database, staff second factor, consent gate, step-up, rate limits, parent registration, staff invitations, role management, privacy requests, audit log writes, one-time bootstrap command. M03: the clinic's public details, announcements and one dashboard endpoint per account type. Automated tests, also on PostgreSQL 17 in CI (results in `docs/reports/`) |
+| Database (`database/`) | 12 migrations, 56 tables, rules enforced by triggers and constraints; reference and synthetic seeds |
+| Backend (`backend/`) | API foundation (configuration checks, deny-by-default access guard, error format, security headers, health endpoints) and M02: Firebase sign-in with roles from the database, staff second factor, consent gate, step-up, rate limits, parent registration, staff invitations, role management, privacy requests, audit log writes, one-time bootstrap command. M03: the clinic's public details, announcements and one dashboard endpoint per account type. M04: employees and the directory, children and patients, guardian verification, parent accounts, clinical access, therapist allocation, My Patients, services, clinic settings, the audit log viewer and export. Automated tests, also on PostgreSQL 17 in CI (results in `docs/reports/`) |
 | Contract (`contracts/`) | `openapi.json` generated from the backend; `access-policies.md` lists every route's access policy |
-| Flutter app (`apps/cimhans_care/`) | Shell and design system: themes and components, the three role shells (navigation with placeholder pages), router guard, `dev`-only design gallery and API diagnostics. M02: sign-in, parent registration, email verification, password reset, staff invitations, the staff second factor (text message), consents, Settings with sign out and sign out of all devices. M03: the parent home, the therapist's "Today", the admin overview, the support screen and the staff idle lock (web) |
+| Flutter app (`apps/cimhans_care/`) | Shell and design system: themes and components, the three role shells (navigation with placeholder pages), router guard, `dev`-only design gallery and API diagnostics. M02: sign-in, parent registration, email verification, password reset, staff invitations, the staff second factor (text message), consents, Settings with sign out and sign out of all devices. M03: the parent home, the therapist's "Today", the admin overview, the support screen and the staff idle lock (web). M04: the clinic management screens for parents, therapists and admins (`docs/06-ui-spec.md` §6.7) |
 | API client (`packages/cimhans_api/`) | Generated from the contract |
 | Sign-in in the app | Verified on the web against the Auth emulator, also in a real browser (`infrastructure/local/web-check`), and on an Android phone over USB (`docs/operations/android-device-testing.md`); iOS not verified; real sign-in waits for CIMHANS's Firebase projects (D3) |
-| Patients, appointments, tasks, messaging, billing | Not started (M04–M08); the M03 dashboards only summarise what the database holds (in development: synthetic seed data) |
+| Appointments, tasks, messaging, billing | Not started (M05–M08) |
 
 ## Run the backend locally
 
