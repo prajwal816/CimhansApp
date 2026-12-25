@@ -680,6 +680,9 @@ void main() {
       // The form opens below the patient's page, for that patient only.
       expect(location(router), AdminPatientsPaths.allocate(sampleChildOneId));
       expect(find.text(l10n.allocationChangePatient), findsNothing);
+      // Nothing asks to choose the patient here (found on a phone, M04).
+      expect(find.text(l10n.allocationCreateIntroForPatient), findsOneWidget);
+      expect(find.text(l10n.allocationCreateIntro), findsNothing);
       // The section's title is a heading of its own; the service drop-down, the only control
       // in its section, stays a button for screen readers (merged, it read as the heading).
       expect(
@@ -696,7 +699,8 @@ void main() {
         find.widgetWithText(FilledButton, l10n.allocationCreate),
       );
       await settle(tester);
-      expect(find.text(l10n.allocationIncomplete), findsOneWidget);
+      expect(find.text(l10n.allocationIncompleteForPatient), findsOneWidget);
+      expect(find.text(l10n.allocationIncomplete), findsNothing);
 
       await _choose(tester, l10n.directoryService, 'Sample speech therapy');
       expect(find.text(l10n.allocationStepTherapist), findsOneWidget);
@@ -754,6 +758,8 @@ void main() {
       );
       // Here the patient can be changed, and the back link leads to the list.
       expect(find.text(l10n.allocationChangePatient), findsOneWidget);
+      expect(find.text(l10n.allocationCreateIntro), findsOneWidget);
+      expect(find.text(l10n.allocationCreateIntroForPatient), findsNothing);
       expect(
         find.descendant(
           of: find.byType(AllocationCreatePage),

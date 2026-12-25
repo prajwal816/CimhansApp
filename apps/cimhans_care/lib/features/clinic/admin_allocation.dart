@@ -442,7 +442,11 @@ class _AllocationCreatePageState extends ConsumerState<AllocationCreatePage> {
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
     if (_patientId == null || _serviceCode == null || _therapist == null) {
-      setState(() => _failure = l10n.allocationIncomplete);
+      setState(
+        () => _failure = _forOnePatient
+            ? l10n.allocationIncompleteForPatient
+            : l10n.allocationIncomplete,
+      );
       return;
     }
     setState(() {
@@ -566,7 +570,11 @@ class _AllocationCreatePageState extends ConsumerState<AllocationCreatePage> {
       backPath: _returnPath,
       maxWidth: 720,
       children: <Widget>[
-        Text(l10n.allocationCreateIntro),
+        Text(
+          _forOnePatient
+              ? l10n.allocationCreateIntroForPatient
+              : l10n.allocationCreateIntro,
+        ),
         formGap,
         if (_failure != null) ...<Widget>[
           NoticeBanner(

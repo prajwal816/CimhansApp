@@ -765,6 +765,10 @@ Future<String?> pickClinicDate(
     // Written as in India, day first ("dd/mm/yyyy" when typed), like every date the app shows.
     // Plain English would read a typed 03/04/2020 as 4 March (found on a phone, M04).
     locale: Locale(Localizations.localeOf(context).languageCode, 'IN'),
+    // A keyboard that can type the "/". For the default (a date keyboard), the phone's own
+    // keyboard showed digits only, and digits alone are no date the picker accepts (a Galaxy
+    // A34, M04).
+    keyboardType: TextInputType.text,
     initialDate: start.isBefore(first)
         ? first
         : (start.isAfter(last) ? last : start),

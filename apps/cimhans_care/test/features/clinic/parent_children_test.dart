@@ -336,6 +336,25 @@ void main() {
       },
     );
 
+    testWidgets('the typed date gets a keyboard that can type the "/"', (
+      tester,
+    ) async {
+      await open(tester, ParentChildrenPaths.register);
+      await tester.tap(find.text(l10n.registerChildDateOfBirth));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Switch to input'));
+      await settle(tester);
+      // A date keyboard can be digits only (a Galaxy A34's own keyboard was, M04), and
+      // digits alone are no date the picker accepts.
+      final field = tester.widget<TextField>(
+        find.descendant(
+          of: find.byType(DatePickerDialog),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(field.keyboardType, TextInputType.text);
+    });
+
     testWidgets(
       'a duplicate is explained without anything about another family',
       (tester) async {

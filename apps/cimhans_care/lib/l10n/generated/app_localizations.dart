@@ -5118,11 +5118,23 @@ abstract class AppLocalizations {
   /// **'Choose the patient, the clinical service and the therapist. The clinic decides who is assigned; nothing is assigned automatically.'**
   String get allocationCreateIntro;
 
+  /// Introduction of the allocation form opened from a patient's page, where the patient is already chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the clinical service and the therapist. The clinic decides who is assigned; nothing is assigned automatically.'**
+  String get allocationCreateIntroForPatient;
+
   /// Allocation form incomplete.
   ///
   /// In en, this message translates to:
   /// **'Choose the patient, the service and the therapist.'**
   String get allocationIncomplete;
+
+  /// Allocation form opened from a patient's page (the patient is already chosen) incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the service and the therapist.'**
+  String get allocationIncompleteForPatient;
 
   /// Shown after creating an assignment.
   ///

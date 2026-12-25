@@ -2922,8 +2922,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the patient, the clinical service and the therapist. The clinic decides who is assigned; nothing is assigned automatically.';
 
   @override
+  String get allocationCreateIntroForPatient =>
+      'Choose the clinical service and the therapist. The clinic decides who is assigned; nothing is assigned automatically.';
+
+  @override
   String get allocationIncomplete =>
       'Choose the patient, the service and the therapist.';
+
+  @override
+  String get allocationIncompleteForPatient =>
+      'Choose the service and the therapist.';
 
   @override
   String get allocationCreated => 'Therapist assigned.';
