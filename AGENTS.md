@@ -10,11 +10,10 @@ locally, the app on the web and, since M03.5, on an Android phone (iOS not yet);
 engineering verification checked them again, also on PostgreSQL 17; M03 (role dashboards) is
 conditionally complete: verified on the web, in CI and on an Android phone, not yet on iOS;
 M04 (clinic, employee, patient and family management) is conditionally complete: verified
-locally on the web and on PostgreSQL 17, on an Android phone (its last fixes by tests only) and in
-CI, not yet on iOS (`docs/reports/`); see
-`docs/08-milestones.md`. Never describe any part as production-ready, complete or compliant
-unless the milestone's acceptance criteria were verified and, for production, the M10 sign-offs
-exist.
+locally on the web and on PostgreSQL 17, on an Android phone and in CI, not yet on iOS
+(`docs/reports/`); see `docs/08-milestones.md`. Never describe any part as production-ready,
+complete or compliant unless the milestone's acceptance criteria were verified and, for
+production, the M10 sign-offs exist.
 
 ## 1. Non-negotiable rules
 

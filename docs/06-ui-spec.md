@@ -256,7 +256,7 @@ handles requests or how long they take (D10): the app promises no response time.
 | Admin | Queues tab | The work queues: guardian verifications and profile changes open their screens; later queues say which milestone brings them |
 | Admin | More → Guardians, Parents | Verification queue (oldest first; method and note required; the four permissions set one by one; reject and revoke need a reason) · parent accounts (suspend, reactivate, deactivate) |
 | Admin | More → Employees | List, add an employee (the notice that a profile grants nothing yet), employee record (employment, services, credentials, directory publication, invitation, account status, roles) and profile changes to approve or reject |
-| Admin | More → Allocation | Assignments (active and ended), assign in three steps (patient, service, therapist), end and transfer with a reason. From a patient's record the same form opens below the record, with the patient chosen, and returns there |
+| Admin | More → Allocation | Assignments (active and ended), assign in three steps (patient, service, therapist), end and transfer with a reason. From a patient's record the same form opens below the record, with the patient chosen and texts that ask only for the service and the therapist, and returns there |
 | Admin | More → Services | Catalogue (the D5 notice; "No duration set · Fee not published" where CIMHANS has not configured a service) and the service form; parent booking cannot be turned on for an unconfigured service |
 | Admin | Settings → Clinic, Roles and access | Clinic details marked "Not confirmed by CIMHANS" until CIMHANS confirms them, branches, opening hours, holidays · roles and who holds them (M02 endpoints) |
 | Admin (super admin) | More → Audit log | Search by action, category, outcome, person, patient and dates; every search is itself audited; CSV export after a recent sign-in, on the web only (phones say it is available on the web) |
@@ -305,7 +305,9 @@ again, and so do the dashboards.
   sentences; ICU plurals and placeholders.
 - Dates and times shown in Asia/Kolkata, formatted for the user's language
   ("Mon 21 Dec, 10:00 am"). Dates are written day first, also when typed: the date picker uses
-  the language as written in India ("dd/mm/yyyy" in English).
+  the language as written in India ("dd/mm/yyyy" in English). A typed date asks for a text
+  keyboard: a phone's date keyboard may offer digits only, without the "/" (found on a Galaxy
+  A34).
 - Lock-screen notifications: "CIMHANS Care — You have a new update." Details only in the app.
 
 ## 10. Quality gates for UI work

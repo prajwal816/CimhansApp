@@ -94,6 +94,19 @@ needed for testing ("Don't allow"). The order and labels TalkBack reads can also
 without it: `adb shell uiautomator dump` writes the accessibility tree, in the order that
 TalkBack moves through (M04 found headings read after their section's text this way).
 
+## Typing, loading and screenshots
+
+- Type into each form with the phone's own keyboard at least once. `adb shell input text` puts
+  the characters into the field without the keyboard, so it hides a keyboard that cannot type
+  what the field needs: in M04 the date keyboard had no "/" (S-22 in the M04 report).
+- Loading and retry, without stopping anything on the computer: `adb reverse --remove tcp:3000`
+  cuts the app off from the API, `adb reverse tcp:3000 tcp:3000` connects it again, then "Try
+  again".
+- A screenshot (`adb exec-out screencap -p`) shows the whole screen, also another app's
+  notification at the top and the keyboard's suggestions, which can hold words typed elsewhere.
+  Look at every screenshot before keeping it, delete any that shows something from outside the
+  app, and never commit screenshots from the phone.
+
 ## When something stops working
 
 | The app says | Usually |
