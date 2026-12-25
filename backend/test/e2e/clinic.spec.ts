@@ -70,7 +70,14 @@ describe('Clinic information (GET /clinic)', () => {
     const { services } = (await api.get('/clinic')).body as {
       services: Array<Record<string, unknown>>;
     };
-    expect(services).toHaveLength(16);
+    // 16 clinical and assessment services plus the 8 programmes of reference seed 0003.
+    expect(services).toHaveLength(24);
+    expect(services.find((service) => service.code === 'internships')).toEqual({
+      code: 'internships',
+      division: 'training_internships',
+      name: 'Internships',
+      description: null,
+    });
     expect(services[0]).toEqual({
       code: 'early_intervention',
       division: 'child_development_centre',

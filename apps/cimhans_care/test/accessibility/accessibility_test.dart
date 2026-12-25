@@ -8,16 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/auth_screens.dart';
+import '../helpers/heading_order.dart';
 import '../helpers/test_app.dart';
 
 /// Flutter's accessibility guidelines (`docs/06-ui-spec.md` §8): touch targets of at least
 /// 48 × 48 (Android) and 44 × 44 (iOS), a label on every tappable control, and text contrast of
-/// at least 4.5:1 (3:1 for large text).
+/// at least 4.5:1 (3:1 for large text); and ours: headings read before the text of their
+/// section.
 Future<void> _expectGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await expectLater(tester, meetsGuideline(headingOrderGuideline));
 }
 
 Session _sessionFor(AccountType type) => SignedIn(

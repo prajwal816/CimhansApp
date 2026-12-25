@@ -18,8 +18,9 @@ milestone.
 │   ├── 00-plan-review.md … 08-milestones.md
 │   ├── milestone-briefs/          ✅ implementation checklists, written when a milestone starts
 │   ├── decisions/                 ✅ decision records too long for the log (02-architecture §12)
-│   ├── operations/                ✅ operating and testing safely (PostgreSQL logging, Android phone)
-│   └── reports/                   ✅ verification reports (M02.5, M03, M03.5)
+│   ├── operations/                ✅ operating and testing safely (PostgreSQL logging, Android phone,
+│   │                                 security backlog)
+│   └── reports/                   ✅ verification reports (M02.5, M03, M03.5, M04)
 │
 ├── contracts/
 │   ├── openapi.json               ✅ generated API contract (never edit by hand)
@@ -37,7 +38,12 @@ milestone.
 │   │   ├── cli/                   db-migrate, db-seed, export-openapi, bootstrap
 │   │   ├── core/                  audit, auth, config, database, errors, http, logging
 │   │   ├── modules/               ✅ health (M01); consents, users, accounts, permissions,
-│   │   │                             privacy-requests (M02); others ⏳ M03–M08 (02-architecture.md §4.1)
+│   │   │                             privacy-requests (M02); clinic, announcements, dashboards
+│   │   │                             (M03); employees (with the directory and professional
+│   │   │                             profiles), families (children, patients, guardian links,
+│   │   │                             parent accounts), allocation (assignments, clinical access,
+│   │   │                             My Patients), clinic-admin (services, clinic settings),
+│   │   │                             audit-logs (M04); others ⏳ M05–M08 (02-architecture.md §4.1)
 │   │   └── worker/                ⏳ M05 background jobs (pg-boss)
 │   ├── test/
 │   │   ├── database/              ✅ rule tests per migration area
@@ -53,15 +59,20 @@ milestone.
 │   └── cimhans_care/              ✅ Flutter app (Android, iOS, web)
 │       ├── lib/
 │       │   ├── main.dart  app.dart
-│       │   ├── core/              ✅ api/, auth/ (identity provider gateway), branding/, config/,
+│       │   ├── core/              ✅ api/ (providers, problems, the count of accepted changes),
+│       │   │                         auth/ (identity provider gateway), branding/, config/,
 │       │   │                         design_system/, routing/, session/ (state from GET /me, staff
 │       │   │                         idle lock), time/ (clinic time, clock)
 │       │   ├── features/          ✅ auth/ (welcome, sign-in, sign-up, verification, registration,
 │       │   │                         invitation, second factor, consents), settings/, shells/,
 │       │   │                         shared/, dev/ (gallery, diagnostics), dashboards/ (M03: parent
 │       │   │                         home, therapist "Today", admin overview, their shared parts
-│       │   │                         and data), support/ (clinic details, urgent help);
-│       │   │                         parent/, therapist/, admin/ ⏳ M04–M08
+│       │   │                         and data), support/ (clinic details, urgent help),
+│       │   │                         clinic/ (M04: children, directory, My Patients, professional
+│       │   │                         profile, clinical access and the admin screens for patients,
+│       │   │                         guardians, parents, employees, allocation, services, clinic
+│       │   │                         settings and the audit log; common.dart holds their shared
+│       │   │                         lists, loaders and forms); parent/, therapist/, admin/ ⏳ M05–M08
 │       │   └── l10n/              ✅ app_en.arb; generated/ (committed, checked in CI)
 │       ├── config/                ✅ dev.json, staging.json, prod.json (no secrets)
 │       ├── assets/fonts/          ✅ Noto Sans, Telugu, Devanagari (with their OFL licences)
@@ -83,8 +94,8 @@ milestone.
 │   ├── local/compose.yaml         ✅ PostgreSQL 17 for local work (password from an ignored .env)
 │   ├── local/firebase-emulator/   ✅ pinned Firebase CLI and firebase.json: the Auth emulator for
 │   │                                 development and tests (demo- project, no credentials)
-│   ├── local/web-check/           ✅ drives the web build through the sign-in flows in a browser
-│   │                                 (development only; refuses every other server)
+│   ├── local/web-check/           ✅ drives the web build through the sign-in, dashboard and M04
+│   │                                 flows in a browser (development only; refuses every other server)
 │   ├── local/postgres-logging/    ✅ what a PostgreSQL 17 server log keeps, with synthetic values
 │   │                                 (CI job postgres-logging; docs/operations/postgresql-logging.md)
 │   └── gcp/                       ⏳ M10 infrastructure as code (proposed: Terraform)

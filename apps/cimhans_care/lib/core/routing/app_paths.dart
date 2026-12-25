@@ -32,6 +32,9 @@ abstract final class AppPaths {
   /// The parents' support screen: clinic contact details and urgent-help numbers (PAR-14).
   static const String parentSupport = '/parent/more/support';
 
+  /// The parent's children: their registrations and profiles (M04).
+  static const String parentChildren = '/parent/children';
+
   /// Settings in each account type's shell, and the privacy requests in it (AUTH-13).
   static String settingsOf(AccountType type) => '${homeOf(type)}/more/settings';
 

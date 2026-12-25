@@ -2,21 +2,116 @@
 
 import 'dart:convert' as convert;
 
-import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
+import 'package:dio/dio.dart' show Dio, Options, ResponseType, ResponseBody, CancelToken;
 
+import '../clinic/models/service_division.dart' as models show ServiceDivision;
+import '../parent/models/patient_status.dart' as models show PatientStatus;
+import 'models/account_status_dto.dart' as models show AccountStatusDto;
+import 'models/add_guardian_link_dto.dart' as models show AddGuardianLinkDto;
+import 'models/admin_branch_dto.dart' as models show AdminBranchDto;
+import 'models/admin_patient_dto.dart' as models show AdminPatientDto;
+import 'models/admin_patient_page_dto.dart' as models show AdminPatientPageDto;
+import 'models/admin_service_dto.dart' as models show AdminServiceDto;
+import 'models/admin_service_list_dto.dart' as models show AdminServiceListDto;
+import 'models/allocatable_therapist_page_dto.dart' as models show AllocatableTherapistPageDto;
+import 'models/assignment_dto.dart' as models show AssignmentDto;
+import 'models/assignment_page_dto.dart' as models show AssignmentPageDto;
+import 'models/assignment_status.dart' as models show AssignmentStatus;
+import 'models/audit_category.dart' as models show AuditCategory;
+import 'models/audit_log_page_dto.dart' as models show AuditLogPageDto;
+import 'models/audit_outcome.dart' as models show AuditOutcome;
+import 'models/clinic_settings_dto.dart' as models show ClinicSettingsDto;
+import 'models/create_assignment_dto.dart' as models show CreateAssignmentDto;
+import 'models/create_credential_dto.dart' as models show CreateCredentialDto;
+import 'models/create_employee_dto.dart' as models show CreateEmployeeDto;
+import 'models/create_holiday_dto.dart' as models show CreateHolidayDto;
 import 'models/create_invitation_dto.dart' as models show CreateInvitationDto;
+import 'models/create_patient_dto.dart' as models show CreatePatientDto;
+import 'models/create_service_dto.dart' as models show CreateServiceDto;
 import 'models/created_invitation_dto.dart' as models show CreatedInvitationDto;
+import 'models/deactivate_account_dto.dart' as models show DeactivateAccountDto;
+import 'models/directory_category.dart' as models show DirectoryCategory;
+import 'models/employee_dto.dart' as models show EmployeeDto;
+import 'models/employee_page_dto.dart' as models show EmployeePageDto;
+import 'models/employment_status.dart' as models show EmploymentStatus;
+import 'models/end_assignment_dto.dart' as models show EndAssignmentDto;
 import 'models/grant_role_dto.dart' as models show GrantRoleDto;
+import 'models/guardian_link_detail_dto.dart' as models show GuardianLinkDetailDto;
+import 'models/guardian_link_dto.dart' as models show GuardianLinkDto;
+import 'models/guardian_link_page_dto.dart' as models show GuardianLinkPageDto;
+import 'models/guardian_link_reason_dto.dart' as models show GuardianLinkReasonDto;
+import 'models/guardian_link_status.dart' as models show GuardianLinkStatus;
+import 'models/holiday_dto.dart' as models show HolidayDto;
+import 'models/holiday_list_dto.dart' as models show HolidayListDto;
 import 'models/invitation_dto.dart' as models show InvitationDto;
 import 'models/invitation_page_dto.dart' as models show InvitationPageDto;
 import 'models/invitation_status.dart' as models show InvitationStatus;
+import 'models/parent_account_dto.dart' as models show ParentAccountDto;
+import 'models/parent_page_dto.dart' as models show ParentPageDto;
+import 'models/profile_change_dto.dart' as models show ProfileChangeDto;
+import 'models/profile_change_page_dto.dart' as models show ProfileChangePageDto;
+import 'models/profile_change_status.dart' as models show ProfileChangeStatus;
+import 'models/reject_profile_change_dto.dart' as models show RejectProfileChangeDto;
 import 'models/role_list_dto.dart' as models show RoleListDto;
+import 'models/set_branch_hours_dto.dart' as models show SetBranchHoursDto;
+import 'models/set_employee_services_dto.dart' as models show SetEmployeeServicesDto;
+import 'models/set_employment_dto.dart' as models show SetEmploymentDto;
+import 'models/transfer_assignment_dto.dart' as models show TransferAssignmentDto;
+import 'models/transfer_result_dto.dart' as models show TransferResultDto;
+import 'models/update_branch_dto.dart' as models show UpdateBranchDto;
+import 'models/update_clinic_settings_dto.dart' as models show UpdateClinicSettingsDto;
+import 'models/update_credential_dto.dart' as models show UpdateCredentialDto;
+import 'models/update_employee_dto.dart' as models show UpdateEmployeeDto;
+import 'models/update_guardian_link_dto.dart' as models show UpdateGuardianLinkDto;
+import 'models/update_patient_dto.dart' as models show UpdatePatientDto;
+import 'models/update_service_dto.dart' as models show UpdateServiceDto;
 import 'models/user_roles_dto.dart' as models show UserRolesDto;
+import 'models/user_status.dart' as models show UserStatus;
+import 'models/verify_credential_dto.dart' as models show VerifyCredentialDto;
+import 'models/verify_guardian_link_dto.dart' as models show VerifyGuardianLinkDto;
 
 class AdminClient {
   AdminClient(this._transport);
 
   final Dio _transport;
+
+  Future<models.AccountStatusDto> adminUsersDeactivate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    required models.DeactivateAccountDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/users/" + Uri.encodeComponent(userId) + "/deactivate",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AccountStatusDto.fromJson(response.data as Map<String, Object?>);
+  }
 
   Future<models.InvitationPageDto> adminInvitationsList({
     Map<String, Object?> extra = const {
@@ -221,5 +316,2101 @@ class AdminClient {
       cancelToken: cancelToken,
     );
     return models.UserRolesDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeePageDto> adminEmployeesList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+
+    /// Name or employee code
+    String? q,
+    models.DirectoryCategory? category,
+    models.EmploymentStatus? employmentStatus,
+    bool? isClinical,
+
+    /// Shown in the directory or not
+    bool? published,
+    String? serviceCode,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (q != null) "q": q,
+        if (category != null) "category": category.toJson(),
+        if (employmentStatus != null) "employmentStatus": employmentStatus.toJson(),
+        if (isClinical != null) "isClinical": isClinical,
+        if (published != null) "published": published,
+        if (serviceCode != null) "serviceCode": serviceCode,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.EmployeePageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CreateEmployeeDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+
+    /// The version the change is based on, in quotes, e.g. "3" (the record’s version field or ETag).
+    required String ifMatch,
+    required models.UpdateEmployeeDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "If-Match": ifMatch,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesSetEmployment({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.SetEmploymentDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/employment",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesSetServices({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.SetEmployeeServicesDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/services",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesAddCredential({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.CreateCredentialDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/credentials",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesUpdateCredential({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String credentialId,
+    required models.UpdateCredentialDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(credentialId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" +
+          Uri.encodeComponent(id) +
+          "/credentials/" +
+          Uri.encodeComponent(credentialId),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesVerifyCredential({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String credentialId,
+    required models.VerifyCredentialDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(credentialId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" +
+          Uri.encodeComponent(id) +
+          "/credentials/" +
+          Uri.encodeComponent(credentialId) +
+          "/verify",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesRejectCredential({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String credentialId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(credentialId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" +
+          Uri.encodeComponent(id) +
+          "/credentials/" +
+          Uri.encodeComponent(credentialId) +
+          "/reject",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesPublish({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/directory/publish",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesUnpublish({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/directory/unpublish",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesSuspend({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/account/suspend",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.EmployeeDto> adminEmployeesReactivate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/employees/" + Uri.encodeComponent(id) + "/account/reactivate",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.EmployeeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ProfileChangePageDto> adminProfileChangesList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+    models.ProfileChangeStatus? status,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/profile-changes",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (status != null) "status": status.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.ProfileChangePageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ProfileChangeDto> adminProfileChangesApprove({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/profile-changes/" + Uri.encodeComponent(id) + "/approve",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ProfileChangeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ProfileChangeDto> adminProfileChangesReject({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.RejectProfileChangeDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/profile-changes/" + Uri.encodeComponent(id) + "/reject",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ProfileChangeDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientPageDto> adminPatientsList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+
+    /// Name or patient number
+    String? q,
+    models.PatientStatus? status,
+    String? branchCode,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (q != null) "q": q,
+        if (status != null) "status": status.toJson(),
+        if (branchCode != null) "branchCode": branchCode,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CreatePatientDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+
+    /// The version the change is based on, in quotes, e.g. "3" (the record’s version field or ETag).
+    required String ifMatch,
+    required models.UpdatePatientDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "If-Match": ifMatch,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsActivate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/activate",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsHold({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/hold",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsResume({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/resume",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsDischarge({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/discharge",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsReadmit({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/readmit",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminPatientDto> adminPatientsArchive({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/archive",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminPatientDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkDto> adminPatientsAddGuardianLink({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.AddGuardianLinkDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/patients/" + Uri.encodeComponent(id) + "/guardian-links",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkPageDto> adminGuardianLinksList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+    models.GuardianLinkStatus? status,
+
+    /// Child's name, parent's name or email
+    String? q,
+    String? patientId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/guardian-links",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (status != null) "status": status.toJson(),
+        if (q != null) "q": q,
+        if (patientId != null) "patientId": patientId,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkDetailDto> adminGuardianLinksGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/guardian-links/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkDetailDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkDetailDto> adminGuardianLinksUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+
+    /// The version the change is based on, in quotes, e.g. "3" (the record’s version field or ETag).
+    required String ifMatch,
+    required models.UpdateGuardianLinkDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "If-Match": ifMatch,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/guardian-links/" + Uri.encodeComponent(id),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkDetailDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkDetailDto> adminGuardianLinksVerify({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.VerifyGuardianLinkDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/guardian-links/" + Uri.encodeComponent(id) + "/verify",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkDetailDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkDetailDto> adminGuardianLinksReject({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.GuardianLinkReasonDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/guardian-links/" + Uri.encodeComponent(id) + "/reject",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkDetailDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.GuardianLinkDetailDto> adminGuardianLinksRevoke({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.GuardianLinkReasonDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/guardian-links/" + Uri.encodeComponent(id) + "/revoke",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.GuardianLinkDetailDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ParentPageDto> adminParentsList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+
+    /// Name or email
+    String? q,
+    models.UserStatus? status,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/parents",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (q != null) "q": q,
+        if (status != null) "status": status.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.ParentPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ParentAccountDto> adminParentsGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/parents/" + Uri.encodeComponent(userId),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ParentAccountDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ParentAccountDto> adminParentsSuspend({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/parents/" + Uri.encodeComponent(userId) + "/suspend",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ParentAccountDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ParentAccountDto> adminParentsReactivate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/parents/" + Uri.encodeComponent(userId) + "/reactivate",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ParentAccountDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ParentAccountDto> adminParentsDeactivate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    required models.DeactivateAccountDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/parents/" + Uri.encodeComponent(userId) + "/deactivate",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ParentAccountDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AssignmentPageDto> adminAllocationList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+    String? patientId,
+    String? therapistProfileId,
+    String? serviceCode,
+    models.AssignmentStatus? status,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/assignments",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (patientId != null) "patientId": patientId,
+        if (therapistProfileId != null) "therapistProfileId": therapistProfileId,
+        if (serviceCode != null) "serviceCode": serviceCode,
+        if (status != null) "status": status.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.AssignmentPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AssignmentDto> adminAllocationCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CreateAssignmentDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/assignments",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AssignmentDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AllocatableTherapistPageDto> adminAllocationTherapists({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+
+    /// Therapists offering this service
+    String? serviceCode,
+
+    /// Name
+    String? q,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/therapists",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (serviceCode != null) "serviceCode": serviceCode,
+        if (q != null) "q": q,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.AllocatableTherapistPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AssignmentDto> adminAllocationEnd({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.EndAssignmentDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/assignments/" + Uri.encodeComponent(id) + "/end",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AssignmentDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.TransferResultDto> adminAllocationTransfer({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.TransferAssignmentDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/assignments/" + Uri.encodeComponent(id) + "/transfer",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.TransferResultDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminServiceListDto> adminServicesList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    models.ServiceDivision? division,
+    bool? isActive,
+
+    /// Name or code
+    String? q,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/services",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (division != null) "division": division.toJson(),
+        if (isActive != null) "isActive": isActive,
+        if (q != null) "q": q,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.AdminServiceListDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminServiceDto> adminServicesCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CreateServiceDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/services",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AdminServiceDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminServiceDto> adminServicesGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/services/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AdminServiceDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminServiceDto> adminServicesUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+
+    /// The version the change is based on, in quotes, e.g. "3" (the record’s version field or ETag).
+    required String ifMatch,
+    required models.UpdateServiceDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "If-Match": ifMatch,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/services/" + Uri.encodeComponent(id),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AdminServiceDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ClinicSettingsDto> adminClinicSettingsGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/clinic-settings",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ClinicSettingsDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ClinicSettingsDto> adminClinicSettingsUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.UpdateClinicSettingsDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/clinic-settings",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ClinicSettingsDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminBranchDto> adminBranchesUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+
+    /// The version the change is based on, in quotes, e.g. "3" (the record’s version field or ETag).
+    required String ifMatch,
+    required models.UpdateBranchDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "If-Match": ifMatch,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/branches/" + Uri.encodeComponent(id),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AdminBranchDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.AdminBranchDto> adminBranchesSetHours({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.SetBranchHoursDto body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/branches/" + Uri.encodeComponent(id) + "/hours",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.AdminBranchDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.HolidayListDto> adminHolidaysList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Default: today
+    String? from,
+    String? to,
+
+    /// The branch's holidays and the clinic-wide ones
+    String? branchCode,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/holidays",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+        if (branchCode != null) "branchCode": branchCode,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.HolidayListDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.HolidayDto> adminHolidaysCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CreateHolidayDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/holidays",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.HolidayDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<void> adminHolidaysRemove({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/admin/holidays/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<models.AuditLogPageDto> adminAuditLogsSearch({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The user who acted
+    String? actorUserId,
+    String? patientId,
+    String? action,
+    models.AuditCategory? category,
+    models.AuditOutcome? outcome,
+
+    /// From this clinic date
+    String? from,
+
+    /// To this clinic date, inclusive
+    String? to,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/audit-logs",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (actorUserId != null) "actorUserId": actorUserId,
+        if (patientId != null) "patientId": patientId,
+        if (action != null) "action": action,
+        if (category != null) "category": category.toJson(),
+        if (outcome != null) "outcome": outcome.toJson(),
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.AuditLogPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<String> adminAuditLogsExport({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The user who acted
+    String? actorUserId,
+    String? patientId,
+    String? action,
+    models.AuditCategory? category,
+    models.AuditOutcome? outcome,
+
+    /// From this clinic date
+    String? from,
+
+    /// To this clinic date, inclusive
+    String? to,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.stream,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "text/csv"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/audit-logs/export",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (actorUserId != null) "actorUserId": actorUserId,
+        if (patientId != null) "patientId": patientId,
+        if (action != null) "action": action,
+        if (category != null) "category": category.toJson(),
+        if (outcome != null) "outcome": outcome.toJson(),
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+      },
+      cancelToken: cancelToken,
+    );
+    return await convert.utf8.decoder.bind((response.data as ResponseBody).stream).join();
   }
 }

@@ -1292,4 +1292,2169 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get problemReauthenticate =>
+      'For your security, sign in again to continue.';
+
+  @override
+  String get problemStale =>
+      'Someone changed this record meanwhile. Reload it and make the change again.';
+
+  @override
+  String get problemAlreadyExists =>
+      'A record with these details already exists.';
+
+  @override
+  String get problemVerifiedGuardianRequired =>
+      'A patient under 18 needs a verified guardian first.';
+
+  @override
+  String get problemActiveAssignments =>
+      'End the patient\'s therapist assignments first.';
+
+  @override
+  String get problemExportTooLarge =>
+      'Too many entries to export at once (at most 5,000). Narrow the filters.';
+
+  @override
+  String get problemForbidden => 'Your account cannot do this.';
+
+  @override
+  String get problemNotFound => 'This record was not found.';
+
+  @override
+  String get problemApprovalRequired => 'This needs another authorised person.';
+
+  @override
+  String problemWithReasons({
+    required String message,
+    required String reasons,
+  }) {
+    return '$message ($reasons)';
+  }
+
+  @override
+  String get listShowMore => 'Show more';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get stepUpTitle => 'Sign in again to continue';
+
+  @override
+  String get stepUpMessage =>
+      'This change needs a sign-in within the last 5 minutes. Sign in again, then make the change again.';
+
+  @override
+  String get stepUpSignIn => 'Sign in again';
+
+  @override
+  String get reasonLabel => 'Reason';
+
+  @override
+  String reasonLength({required int min, required int max}) {
+    return 'Write between $min and $max characters.';
+  }
+
+  @override
+  String get dateNotChosen => 'Not chosen';
+
+  @override
+  String get relationshipMother => 'Mother';
+
+  @override
+  String get relationshipFather => 'Father';
+
+  @override
+  String get relationshipLegalGuardian => 'Legal guardian';
+
+  @override
+  String get relationshipGrandparent => 'Grandparent';
+
+  @override
+  String get relationshipSibling => 'Sibling';
+
+  @override
+  String get relationshipOtherFamily => 'Other family member';
+
+  @override
+  String get relationshipCaregiver => 'Caregiver';
+
+  @override
+  String get relationshipOther => 'Other';
+
+  @override
+  String get patientStatusProspective => 'Prospective';
+
+  @override
+  String get patientStatusActive => 'Active';
+
+  @override
+  String get patientStatusOnHold => 'On hold';
+
+  @override
+  String get patientStatusDischarged => 'Discharged';
+
+  @override
+  String get patientStatusArchived => 'Archived';
+
+  @override
+  String get assignmentRolePrimary => 'Primary therapist';
+
+  @override
+  String get assignmentRoleSecondary => 'Secondary therapist';
+
+  @override
+  String get assignmentRoleAssessor => 'Assessor';
+
+  @override
+  String get divisionChildDevelopment => 'Child Development Centre';
+
+  @override
+  String get divisionPsychologyMemory => 'Psychology and Memory Clinic';
+
+  @override
+  String get divisionTraining => 'Training and Professional Development';
+
+  @override
+  String get divisionResearch => 'Research and CSR';
+
+  @override
+  String get accountStatusPending => 'Pending';
+
+  @override
+  String get accountStatusActive => 'Active';
+
+  @override
+  String get accountStatusSuspended => 'Suspended';
+
+  @override
+  String get accountStatusDeactivated => 'Deactivated';
+
+  @override
+  String get feeNotPublished => 'Fee not published';
+
+  @override
+  String feeRupees({required String amount}) {
+    return '₹$amount';
+  }
+
+  @override
+  String get childrenTitle => 'Your children';
+
+  @override
+  String get childrenRegister => 'Register a child';
+
+  @override
+  String get childrenEmpty =>
+      'No children are linked to your account yet. Register your child to start.';
+
+  @override
+  String childPatientNumber({required String number}) {
+    return 'Patient number $number';
+  }
+
+  @override
+  String get childPendingGuidance =>
+      'Waiting for the clinic to verify your relationship. The child\'s details appear once it is verified.';
+
+  @override
+  String get childLinkPending => 'Waiting for verification';
+
+  @override
+  String get childRejectedGuidance =>
+      'The clinic could not verify this registration. Please contact the clinic, or register again with corrected details.';
+
+  @override
+  String get childLinkRejected => 'Not verified';
+
+  @override
+  String get registerChildFirstNameError =>
+      'Enter the child\'s first name (up to 80 characters).';
+
+  @override
+  String fieldTooLong({required int max}) {
+    return 'Up to $max characters.';
+  }
+
+  @override
+  String get registerChildDateOfBirthError => 'Choose the date of birth.';
+
+  @override
+  String get registerChildRelationshipError =>
+      'Choose your relationship to the child.';
+
+  @override
+  String get registerChildDuplicate =>
+      'This child may already be registered. Please contact the clinic.';
+
+  @override
+  String get registerChildDoneTitle => 'Registration sent';
+
+  @override
+  String registerChildDoneMessage({required String name}) {
+    return '$name is registered. The clinic will verify your relationship before the child\'s details appear in the app.';
+  }
+
+  @override
+  String get registerChildBackToList => 'Back to your children';
+
+  @override
+  String get registerChildTitle => 'Register a child';
+
+  @override
+  String get registerChildIntro =>
+      'Tell us about your child. The clinic verifies your relationship before you can see the child\'s records.';
+
+  @override
+  String get registerChildFirstName => 'First name';
+
+  @override
+  String get registerChildLastName => 'Last name (optional)';
+
+  @override
+  String get registerChildPreferredName => 'Preferred name (optional)';
+
+  @override
+  String get registerChildDateOfBirth => 'Date of birth';
+
+  @override
+  String get registerChildLanguage => 'Preferred language';
+
+  @override
+  String get registerChildRelationship => 'Your relationship to the child';
+
+  @override
+  String get registerChildRelationshipNote =>
+      'About the relationship (optional)';
+
+  @override
+  String get registerChildConfirmTitle => 'Check the details';
+
+  @override
+  String get registerChildConfirmMessage =>
+      'Please check the details above. After you confirm, the clinic will verify your relationship.';
+
+  @override
+  String get registerChildConfirm => 'Confirm registration';
+
+  @override
+  String get registerChildEdit => 'Change details';
+
+  @override
+  String get registerChildReview => 'Continue';
+
+  @override
+  String get childProfileTitle => 'Child profile';
+
+  @override
+  String get valueYes => 'Yes';
+
+  @override
+  String get valueNo => 'No';
+
+  @override
+  String get childDateOfBirth => 'Date of birth';
+
+  @override
+  String get childPatientNumberLabel => 'Patient number';
+
+  @override
+  String get childBranch => 'Branch';
+
+  @override
+  String get childYourLink => 'Your link to this child';
+
+  @override
+  String get childPrimaryGuardian => 'Primary guardian';
+
+  @override
+  String get permissionCanBook => 'Can book appointments';
+
+  @override
+  String get permissionCanViewReports => 'Can view clinical reports';
+
+  @override
+  String get permissionCanMessage => 'Can message the care team';
+
+  @override
+  String get permissionCanManageBilling => 'Can manage billing';
+
+  @override
+  String get childServices => 'Services';
+
+  @override
+  String get childServicesNone => 'No services yet.';
+
+  @override
+  String get careTeamNone => 'No therapist is assigned yet.';
+
+  @override
+  String get childOtherGuardians => 'Other guardians';
+
+  @override
+  String get childOtherGuardiansNone => 'No other verified guardians.';
+
+  @override
+  String get careTeamNoChildren =>
+      'Your child\'s care team appears here once the clinic has verified your child.';
+
+  @override
+  String get careTeamChild => 'Child';
+
+  @override
+  String get careTeamLaterFeatures =>
+      'Booking appointments and messaging the care team come in later updates of the app.';
+
+  @override
+  String get careTeamBookLater => 'Book an appointment (coming later)';
+
+  @override
+  String get careTeamMessageLater => 'Message (coming later)';
+
+  @override
+  String get directorySearch => 'Search by name';
+
+  @override
+  String get directorySpecialization => 'Specialisation';
+
+  @override
+  String get directoryService => 'Service';
+
+  @override
+  String get directoryLanguage => 'Language';
+
+  @override
+  String get directoryEmpty => 'No profiles match these filters.';
+
+  @override
+  String get directoryProfileTitle => 'Profile';
+
+  @override
+  String get directoryExperience => 'Experience';
+
+  @override
+  String directoryYears({required int years}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get directoryCredentials => 'Verified credentials';
+
+  @override
+  String get directoryBookLater => 'Book an appointment';
+
+  @override
+  String get directoryBookLaterNote =>
+      'Booking opens in a later update of the app.';
+
+  @override
+  String get navClinicalAccess => 'Clinical access';
+
+  @override
+  String get myPatientsNoAccessTitle => 'Clinical access not approved';
+
+  @override
+  String get myPatientsNoAccess =>
+      'Patients appear here once the clinical director has approved your clinical access and the clinic has assigned patients to you.';
+
+  @override
+  String get patientsSearch => 'Search by name or patient number';
+
+  @override
+  String get myPatientsEmpty =>
+      'No patients to show. Patients appear here when the clinic assigns them to you.';
+
+  @override
+  String myPatientsSince({required String date}) {
+    return 'Since $date';
+  }
+
+  @override
+  String get patientOverviewTitle => 'Patient overview';
+
+  @override
+  String get patientOverviewMyServices => 'Your services';
+
+  @override
+  String patientOverviewYou({required String name}) {
+    return '$name (you)';
+  }
+
+  @override
+  String get patientOverviewGuardians => 'Parents and guardians';
+
+  @override
+  String get patientOverviewNoGuardians =>
+      'No verified guardians are linked yet.';
+
+  @override
+  String get patientOverviewNoContact =>
+      'Messaging is not enabled for this guardian; contact them through the clinic.';
+
+  @override
+  String get patientOverviewLater => 'Coming in later versions';
+
+  @override
+  String get patientOverviewLaterIntro =>
+      'These parts of the record are not in this version of the app, so nothing is shown for them yet.';
+
+  @override
+  String get patientOverviewPlans => 'Therapy plans and goals';
+
+  @override
+  String get patientOverviewActivities => 'Home activities';
+
+  @override
+  String get patientOverviewSubmissions => 'Activity submissions';
+
+  @override
+  String get patientOverviewNotes => 'Session notes';
+
+  @override
+  String get patientOverviewNotYet => 'Not available yet';
+
+  @override
+  String get clinicalAccessIntro =>
+      'Approve a therapist\'s clinical access after their credentials have been checked. Approval lets them see the patients the clinic assigns to them. Revoking it hides those patients at once; the assignments stay until the clinic ends or transfers them.';
+
+  @override
+  String get employeesSearch => 'Search by name';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get clinicalAccessEmpty => 'No therapists to show.';
+
+  @override
+  String get clinicalAccessPending => 'Waiting for approval';
+
+  @override
+  String get clinicalAccessApproved => 'Approved';
+
+  @override
+  String get clinicalAccessRevoked => 'Revoked';
+
+  @override
+  String clinicalAccessAssignments({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active assignments',
+      one: '1 active assignment',
+      zero: 'No active assignments',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clinicalAccessNoAccount => 'No sign-in account yet';
+
+  @override
+  String clinicalAccessApprovedOn({required String date}) {
+    return 'Approved on $date';
+  }
+
+  @override
+  String get clinicalAccessSelf =>
+      'Your own clinical access is changed by another clinical director.';
+
+  @override
+  String get clinicalAccessApproveTitle => 'Approve clinical access?';
+
+  @override
+  String clinicalAccessApproveMessage({required String name}) {
+    return '$name will see the patients the clinic assigns to them. Approve only after their credentials have been checked.';
+  }
+
+  @override
+  String get clinicalAccessApprove => 'Approve';
+
+  @override
+  String get clinicalAccessRevokeTitle => 'Revoke clinical access?';
+
+  @override
+  String clinicalAccessRevokeMessage({
+    required String name,
+    required int count,
+  }) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name will no longer see any patient. Their $count active assignments stay until the clinic ends or transfers them.',
+      one:
+          '$name will no longer see any patient. Their active assignment stays until the clinic ends or transfers it.',
+      zero: '$name will no longer see any patient.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clinicalAccessRevoke => 'Revoke';
+
+  @override
+  String get profileTitle => 'Professional profile';
+
+  @override
+  String get profileTileSubtitle => 'Your profile in the clinic\'s directory';
+
+  @override
+  String get profilePublished =>
+      'Your profile is published in the clinic\'s directory. Changes you propose appear there after an admin approves them.';
+
+  @override
+  String get profileNotPublished =>
+      'Your profile is not published in the clinic\'s directory. The clinic decides when to publish it; changes you propose also need an admin\'s approval.';
+
+  @override
+  String get profileCurrent => 'Current profile';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileDesignation => 'Designation';
+
+  @override
+  String get profileBio => 'About you';
+
+  @override
+  String get profileEmpty => 'Not given';
+
+  @override
+  String get profileLastApproved => 'Your last proposed change was approved.';
+
+  @override
+  String profileLastRejected({required String note}) {
+    return 'Your last proposed change was not approved. Note from the clinic: $note';
+  }
+
+  @override
+  String get profileLastRejectedNoNote =>
+      'Your last proposed change was not approved.';
+
+  @override
+  String profilePending({required String date}) {
+    return 'Waiting for approval (sent $date)';
+  }
+
+  @override
+  String get profileWithdraw => 'Withdraw the proposed change';
+
+  @override
+  String get profileWithdrawTitle => 'Withdraw the proposed change?';
+
+  @override
+  String get profileWithdrawMessage =>
+      'The clinic will no longer review it. Your current profile stays as it is.';
+
+  @override
+  String get profileWithdrawn => 'Proposed change withdrawn.';
+
+  @override
+  String get profileProposeTitle => 'Propose a change';
+
+  @override
+  String get profileProposeIntro =>
+      'Families see your changes only after an admin has approved them. Do not include personal phone numbers or email addresses.';
+
+  @override
+  String get employeeBio => 'Biography';
+
+  @override
+  String get profileExperienceYears => 'Years of experience';
+
+  @override
+  String get profileSpecializations => 'Specialisations';
+
+  @override
+  String get profileSpecializationsHelp =>
+      'Separate them with commas: up to 12, each 2 to 60 characters.';
+
+  @override
+  String get profileFormInvalid =>
+      'Check the form: up to 2000 characters about you, 0 to 70 years of experience, at least one language, and up to 12 specialisations of 2 to 60 characters each.';
+
+  @override
+  String get profileSubmit => 'Send for approval';
+
+  @override
+  String get profileSubmitted => 'Sent for approval.';
+
+  @override
+  String get roleParent => 'Parent or guardian';
+
+  @override
+  String get roleTherapist => 'Therapist';
+
+  @override
+  String get roleClinicalSupervisor => 'Clinical supervisor';
+
+  @override
+  String get roleClinicalDirector => 'Clinical director';
+
+  @override
+  String get roleFrontDesk => 'Front desk';
+
+  @override
+  String get roleClinicAdmin => 'Clinic administrator';
+
+  @override
+  String get roleBillingOfficer => 'Billing officer';
+
+  @override
+  String get roleSuperAdmin => 'Super administrator';
+
+  @override
+  String get rolesChanged => 'Roles updated.';
+
+  @override
+  String clinicalRolesHeld({required String roles}) {
+    return 'Clinical roles: $roles';
+  }
+
+  @override
+  String clinicalRoleGrantAction({required String role}) {
+    return 'Grant the $role role';
+  }
+
+  @override
+  String clinicalRoleRemoveAction({required String role}) {
+    return 'Remove the $role role';
+  }
+
+  @override
+  String clinicalRoleGrantTitle({required String role}) {
+    return 'Grant the $role role?';
+  }
+
+  @override
+  String clinicalRoleRevokeTitle({required String role}) {
+    return 'Remove the $role role?';
+  }
+
+  @override
+  String clinicalRoleGrantMessage({
+    required String name,
+    required String role,
+  }) {
+    return '$name will hold the $role role and its permissions from their next request.';
+  }
+
+  @override
+  String clinicalRoleRevokeMessage({
+    required String name,
+    required String role,
+  }) {
+    return '$name will lose the $role role and its permissions from their next request.';
+  }
+
+  @override
+  String get clinicalRoleGrant => 'Grant';
+
+  @override
+  String get clinicalRoleRevoke => 'Remove';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get changeSaved => 'Saved.';
+
+  @override
+  String get adminPatientsNotInRole =>
+      'Patient records are not part of your role.';
+
+  @override
+  String get adminPatientsRegister => 'Register a patient';
+
+  @override
+  String get adminPatientsEmpty => 'No patients to show.';
+
+  @override
+  String get adminPatientNoNumber => 'No patient number yet';
+
+  @override
+  String adminPatientGuardianCounts({
+    required int verified,
+    required int pending,
+  }) {
+    return 'Guardians: $verified verified, $pending waiting';
+  }
+
+  @override
+  String get adminPatientRegisterIntro =>
+      'The patient is registered as prospective. Link a parent account and verify it next; the patient number is given on activation.';
+
+  @override
+  String get adminPatientRegistered => 'Patient registered.';
+
+  @override
+  String get adminPatientDuplicate =>
+      'A patient with this name and date of birth is already registered. Search the patient list instead.';
+
+  @override
+  String get adminPatientTitle => 'Patient';
+
+  @override
+  String get adminPatientMinor => 'Minor';
+
+  @override
+  String get adminPatientRegisteredBy => 'Registered';
+
+  @override
+  String get adminPatientActivated => 'Activated';
+
+  @override
+  String adminPatientByOn({required String name, required String date}) {
+    return '$name, $date';
+  }
+
+  @override
+  String get adminPatientEdit => 'Edit details';
+
+  @override
+  String get adminPatientNoLinks => 'No parent account is linked yet.';
+
+  @override
+  String get adminPatientAssignments => 'Therapist assignments';
+
+  @override
+  String get adminPatientNoAssignments => 'No therapist is assigned.';
+
+  @override
+  String get allocationCreate => 'Allocate a therapist';
+
+  @override
+  String get patientActivate => 'Activate';
+
+  @override
+  String get patientHold => 'Put on hold';
+
+  @override
+  String get patientResume => 'Resume';
+
+  @override
+  String get patientDischarge => 'Discharge';
+
+  @override
+  String get patientReadmit => 'Readmit';
+
+  @override
+  String get patientArchive => 'Archive';
+
+  @override
+  String patientActivateMessage({required String name}) {
+    return '$name becomes an active patient and receives a patient number. A verified guardian is needed first.';
+  }
+
+  @override
+  String patientHoldMessage({required String name}) {
+    return '$name is put on hold. Assignments and guardian links stay as they are.';
+  }
+
+  @override
+  String patientResumeMessage({required String name}) {
+    return '$name becomes active again.';
+  }
+
+  @override
+  String patientDischargeMessage({required String name}) {
+    return '$name is discharged. End or transfer their therapist assignments first.';
+  }
+
+  @override
+  String patientReadmitMessage({required String name}) {
+    return '$name becomes active again. A verified guardian is needed.';
+  }
+
+  @override
+  String patientArchiveMessage({required String name}) {
+    return '$name\'s record is archived and can no longer be changed. Records are never deleted. Decide guardian links that are waiting first.';
+  }
+
+  @override
+  String get linkStatusPending => 'Waiting for verification';
+
+  @override
+  String get linkStatusVerified => 'Verified';
+
+  @override
+  String get linkStatusRejected => 'Not verified';
+
+  @override
+  String get linkStatusRevoked => 'Revoked';
+
+  @override
+  String get guardianCanBook => 'book appointments';
+
+  @override
+  String get guardianCanViewReports => 'view clinical reports';
+
+  @override
+  String get guardianCanMessage => 'message the care team';
+
+  @override
+  String get guardianCanManageBilling => 'manage bills';
+
+  @override
+  String get guardianNoPermissions => 'No permissions granted';
+
+  @override
+  String guardianPermissionsList({required String list}) {
+    return 'May $list';
+  }
+
+  @override
+  String get adminGuardianLinkAdd => 'Link a parent account';
+
+  @override
+  String adminGuardianLinkIntro({required String name}) {
+    return 'The parent must already have an account. The link to $name waits for verification like any other.';
+  }
+
+  @override
+  String get adminGuardianLinkEmail => 'Parent\'s account email';
+
+  @override
+  String get adminGuardianLinkFormError =>
+      'Enter the parent\'s account email and choose the relationship.';
+
+  @override
+  String get adminGuardianLinkExists =>
+      'This parent account is already linked to the patient.';
+
+  @override
+  String get adminGuardianLinkNoAccount =>
+      'No parent account uses this email address. The parent needs to create an account first.';
+
+  @override
+  String get adminGuardianLinkAdded =>
+      'Parent account linked. Verify the link next.';
+
+  @override
+  String get verifyMethodDocuments => 'Documents checked in person';
+
+  @override
+  String get verifyMethodCourtOrder => 'Court order reviewed';
+
+  @override
+  String get verifyMethodClinicRecord => 'Existing clinic record';
+
+  @override
+  String get verifyMethodOther => 'Other (described in the note)';
+
+  @override
+  String get linkEventRegistered => 'Registered by the parent';
+
+  @override
+  String get linkEventCreated => 'Added by the clinic';
+
+  @override
+  String get linkEventVerified => 'Verified';
+
+  @override
+  String get linkEventRejected => 'Not verified';
+
+  @override
+  String get linkEventRevoked => 'Revoked';
+
+  @override
+  String get linkEventUpdated => 'Permissions or details changed';
+
+  @override
+  String guardianEventBy({required String event, required String name}) {
+    return '$event by $name';
+  }
+
+  @override
+  String get guardianQueueIntro =>
+      'A parent sees a child only after the clinic has verified the relationship. Check the documents before verifying, and record what you checked.';
+
+  @override
+  String get guardianQueueSearch => 'Search by parent or child name';
+
+  @override
+  String get guardianQueueEmpty =>
+      'No relationships are waiting for verification.';
+
+  @override
+  String get guardianListEmpty => 'No guardian links to show.';
+
+  @override
+  String guardianLinkTitle({required String parent, required String patient}) {
+    return '$parent → $patient';
+  }
+
+  @override
+  String guardianRequestedByParent({required String date}) {
+    return 'Registered by the parent on $date';
+  }
+
+  @override
+  String guardianAddedByClinic({required String date}) {
+    return 'Added by the clinic on $date';
+  }
+
+  @override
+  String get guardianLinkHeading => 'Guardian relationship';
+
+  @override
+  String get guardianLinkChild => 'Child';
+
+  @override
+  String get guardianLinkParent => 'Parent or guardian';
+
+  @override
+  String get guardianLinkDetails => 'Relationship';
+
+  @override
+  String get guardianRelationship => 'Relationship to the child';
+
+  @override
+  String get guardianRelationshipNote => 'About the relationship';
+
+  @override
+  String get guardianOpenPatient => 'Open patient';
+
+  @override
+  String get guardianOpenParent => 'Open account';
+
+  @override
+  String get guardianPermissions => 'Permissions';
+
+  @override
+  String get guardianPermissionsIntro =>
+      'Each permission is checked on its own. Changes apply to the parent\'s next request.';
+
+  @override
+  String get guardianValidity => 'Valid';
+
+  @override
+  String guardianValidFrom({required String date}) {
+    return 'From $date, no end date';
+  }
+
+  @override
+  String guardianValidBetween({required String from, required String until}) {
+    return 'From $from until $until';
+  }
+
+  @override
+  String get guardianValidUntil => 'Valid until (optional)';
+
+  @override
+  String get guardianNoEndDate => 'Remove the end date';
+
+  @override
+  String get guardianVerification => 'Verified';
+
+  @override
+  String guardianVerifiedBy({
+    required String method,
+    required String name,
+    required String date,
+  }) {
+    return '$method, by $name on $date';
+  }
+
+  @override
+  String get guardianRejectedReason => 'Reason not verified (staff only)';
+
+  @override
+  String get guardianRevocation => 'Revoked';
+
+  @override
+  String get guardianHistory => 'History';
+
+  @override
+  String get guardianDecide => 'Decide';
+
+  @override
+  String get guardianDecideIntro =>
+      'Verify only after checking the relationship. The parent then sees the child\'s details with the permissions below.';
+
+  @override
+  String get guardianVerifyMethod => 'How was it checked?';
+
+  @override
+  String get guardianVerifyMethodError =>
+      'Choose how the relationship was checked.';
+
+  @override
+  String get guardianVerifyNote => 'What was checked';
+
+  @override
+  String get guardianVerifyNoteHelp =>
+      'Required, 5 to 500 characters. Describe the document, not its number.';
+
+  @override
+  String get guardianFlagBook => 'May book appointments';
+
+  @override
+  String get guardianFlagReports => 'May view clinical reports';
+
+  @override
+  String get guardianFlagMessage => 'May message the care team';
+
+  @override
+  String get guardianFlagBilling => 'May manage bills';
+
+  @override
+  String get guardianVerify => 'Verify';
+
+  @override
+  String get guardianVerifyTitle => 'Verify this relationship?';
+
+  @override
+  String guardianVerifyMessage({
+    required String parent,
+    required String patient,
+  }) {
+    return '$parent will see $patient\'s details with the permissions chosen.';
+  }
+
+  @override
+  String get guardianVerified => 'Relationship verified.';
+
+  @override
+  String get guardianReject => 'Do not verify';
+
+  @override
+  String get guardianRejectTitle => 'Do not verify this relationship?';
+
+  @override
+  String get guardianRejectMessage =>
+      'The parent is told only that the clinic could not verify the registration; the reason stays with the clinic.';
+
+  @override
+  String get guardianRejected => 'Marked as not verified.';
+
+  @override
+  String get guardianRevoke => 'Revoke';
+
+  @override
+  String get guardianRevokeTitle => 'Revoke this relationship?';
+
+  @override
+  String guardianRevokeMessage({
+    required String parent,
+    required String patient,
+  }) {
+    return '$parent loses access to $patient from their next request. The record of the relationship is kept.';
+  }
+
+  @override
+  String get guardianRevoked => 'Relationship revoked.';
+
+  @override
+  String get parentsSearch => 'Search by name or email';
+
+  @override
+  String get parentsEmpty => 'No parent accounts to show.';
+
+  @override
+  String parentLinkCounts({required int verified, required int pending}) {
+    return 'Children: $verified verified, $pending waiting';
+  }
+
+  @override
+  String get parentAccountTitle => 'Parent account';
+
+  @override
+  String get parentEmail => 'Email';
+
+  @override
+  String get parentEmailVerified => 'Email confirmed';
+
+  @override
+  String get parentPhone => 'Phone';
+
+  @override
+  String get parentAccount => 'Account';
+
+  @override
+  String get parentCreated => 'Account created';
+
+  @override
+  String get parentDeactivated => 'Deactivated';
+
+  @override
+  String get parentChildren => 'Children';
+
+  @override
+  String get parentNoChildren => 'No child is linked to this account.';
+
+  @override
+  String get accountSuspend => 'Suspend';
+
+  @override
+  String get accountSuspendTitle => 'Suspend this account?';
+
+  @override
+  String get accountReactivate => 'Reactivate';
+
+  @override
+  String get accountReactivateTitle => 'Reactivate this account?';
+
+  @override
+  String get accountDeactivate => 'Deactivate';
+
+  @override
+  String get accountDeactivateTitle => 'Deactivate this account?';
+
+  @override
+  String parentSuspendMessage({required String name}) {
+    return '$name is signed out and cannot sign in until the account is reactivated.';
+  }
+
+  @override
+  String parentReactivateMessage({required String name}) {
+    return '$name can sign in again.';
+  }
+
+  @override
+  String parentDeactivateMessage({required String name}) {
+    return '$name\'s account is closed for good and cannot be reactivated. Records stay. This needs a recent sign-in.';
+  }
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get categoryClinicalPsychologist => 'Clinical psychologist';
+
+  @override
+  String get categorySpeech => 'Speech and language pathologist';
+
+  @override
+  String get categoryOccupational => 'Occupational therapist';
+
+  @override
+  String get categoryBehavioural => 'Behavioural therapist';
+
+  @override
+  String get categorySpecialEducator => 'Special educator';
+
+  @override
+  String get categoryRehabilitation => 'Rehabilitation psychologist';
+
+  @override
+  String get categoryCounsellor => 'Child counsellor';
+
+  @override
+  String get categoryTraining => 'Training professional';
+
+  @override
+  String get categoryLeadership => 'Founding leadership';
+
+  @override
+  String get categoryAdministration => 'Administration';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get employmentActive => 'Employed';
+
+  @override
+  String get employmentOnLeave => 'On leave';
+
+  @override
+  String get employmentInactive => 'Left the clinic';
+
+  @override
+  String get credentialDegree => 'Degree';
+
+  @override
+  String get credentialRegistration => 'Registration';
+
+  @override
+  String get credentialCertification => 'Certification';
+
+  @override
+  String get credentialLicense => 'Licence';
+
+  @override
+  String get credentialOther => 'Other';
+
+  @override
+  String get credentialUnverified => 'Not checked yet';
+
+  @override
+  String get credentialVerified => 'Checked';
+
+  @override
+  String get credentialRejected => 'Not accepted';
+
+  @override
+  String get credentialExpired => 'Expired';
+
+  @override
+  String get employeesAdd => 'Add an employee';
+
+  @override
+  String get employeesEmpty => 'No employees to show.';
+
+  @override
+  String get employeeCategory => 'Category';
+
+  @override
+  String get employeeEmployment => 'Employment';
+
+  @override
+  String get employeeNoAccount => 'No account';
+
+  @override
+  String employeeInvitation({required String status}) {
+    return 'Invitation: $status';
+  }
+
+  @override
+  String get employeePublished => 'In the directory';
+
+  @override
+  String get employeeNotPublished => 'Not in the directory';
+
+  @override
+  String get employeeChangeWaiting => 'Profile change waiting';
+
+  @override
+  String get employeeCreateIntro =>
+      'Creating the profile grants nothing yet: no account, no clinical access and no directory entry. Those are separate steps.';
+
+  @override
+  String get employeeFormIncomplete =>
+      'Enter the name, a designation (at least 2 characters), the category and at least one language. Experience must be a whole number.';
+
+  @override
+  String get employeeCreated => 'Employee added.';
+
+  @override
+  String get employeeIsClinical => 'Clinical staff';
+
+  @override
+  String get employeeIsClinicalHelp =>
+      'Clinical staff can get a therapist account; clinical access still needs the clinical director\'s approval.';
+
+  @override
+  String get employeeCode => 'Employee code (optional)';
+
+  @override
+  String get employeeWorkEmail => 'Work email';
+
+  @override
+  String get employeeWorkPhone => 'Work phone (optional)';
+
+  @override
+  String get employeeCodeShown => 'Employee code';
+
+  @override
+  String get employeeWorkPhoneShown => 'Work phone';
+
+  @override
+  String get employeeWorkPhoneHelp =>
+      'International format, for example +91 followed by the number. Never shown to families.';
+
+  @override
+  String get employeeJoinedOn => 'Joined on';
+
+  @override
+  String get employeeLeftOn => 'Last day';
+
+  @override
+  String get employeeInactiveHelp =>
+      'Leaving ends nothing else by itself: end or transfer the employee\'s assignments, and suspend the account if needed.';
+
+  @override
+  String get employeeTitle => 'Employee';
+
+  @override
+  String get employeeConsultationModes => 'Consultation modes';
+
+  @override
+  String get employeeChangeEmployment => 'Change employment';
+
+  @override
+  String get employeeClinicalAccessNote =>
+      'Only the clinical director approves or revokes clinical access. Changes here never grant it.';
+
+  @override
+  String get employeeServices => 'Services';
+
+  @override
+  String get employeeChangeServices => 'Change';
+
+  @override
+  String get employeeNoServices => 'No services assigned.';
+
+  @override
+  String get employeeServicesNonClinical =>
+      'Clinical services can only be offered by clinical staff.';
+
+  @override
+  String get employeeCredentials => 'Credentials';
+
+  @override
+  String get employeeNoCredentials => 'No credentials recorded.';
+
+  @override
+  String get credentialAdd => 'Add a credential';
+
+  @override
+  String get credentialAddIntro =>
+      'Record the credential\'s details; check the original document before marking it as checked. Do not upload documents here.';
+
+  @override
+  String get credentialType => 'Type';
+
+  @override
+  String get credentialTitle => 'Title';
+
+  @override
+  String get credentialTitleError => 'Enter a title of 2 to 200 characters.';
+
+  @override
+  String get credentialIssuer => 'Issued by (optional)';
+
+  @override
+  String get credentialNumber => 'Number (optional, staff only)';
+
+  @override
+  String get credentialValidUntilLabel => 'Valid until (optional)';
+
+  @override
+  String credentialValidUntil({required String date}) {
+    return 'valid until $date';
+  }
+
+  @override
+  String get credentialInDirectory => 'Title and issuer shown in the directory';
+
+  @override
+  String get credentialNotInDirectory => 'Not shown in the directory';
+
+  @override
+  String get credentialVerify => 'Mark as checked';
+
+  @override
+  String get credentialVerifyTitle => 'Mark this credential as checked?';
+
+  @override
+  String credentialVerifyMessage({required String title}) {
+    return 'Confirm that you have seen the original of \"$title\".';
+  }
+
+  @override
+  String get credentialShowInDirectory =>
+      'Show its title and issuer in the directory';
+
+  @override
+  String get credentialReject => 'Not accepted';
+
+  @override
+  String get credentialRejectTitle => 'Mark this credential as not accepted?';
+
+  @override
+  String credentialRejectMessage({required String title}) {
+    return '\"$title\" stays on record as not accepted.';
+  }
+
+  @override
+  String get employeeDirectoryNote =>
+      'Families see only approved profile details: never personal phone numbers, emails, addresses, credential numbers or internal notes.';
+
+  @override
+  String get employeeDirectoryApproved => 'Approved for the directory';
+
+  @override
+  String get employeeReviewChange => 'Review the proposed change';
+
+  @override
+  String get employeePublish => 'Publish in the directory';
+
+  @override
+  String get employeePublishTitle => 'Publish this profile?';
+
+  @override
+  String employeePublishMessage({required String name}) {
+    return 'Families will see $name\'s approved profile in the directory. This grants no clinical access.';
+  }
+
+  @override
+  String get employeeUnpublish => 'Remove from the directory';
+
+  @override
+  String get employeeUnpublishTitle =>
+      'Remove this profile from the directory?';
+
+  @override
+  String employeeUnpublishMessage({required String name}) {
+    return 'Families will no longer find $name in the directory. Assignments stay as they are.';
+  }
+
+  @override
+  String get employeeAccount => 'Account';
+
+  @override
+  String get employeeNoAccountHelp =>
+      'The employee creates their account from an invitation link.';
+
+  @override
+  String get employeeRoles => 'Roles';
+
+  @override
+  String get employeeRolesManage => 'Roles (security administration)';
+
+  @override
+  String get employeeClinicalRolesNote =>
+      'Clinical supervisor and clinical director roles are granted by the clinical director, in Clinical access.';
+
+  @override
+  String get employeeStepUpNote =>
+      'Suspending, reactivating and deactivating need a recent sign-in.';
+
+  @override
+  String employeeDeactivateMessage({required String name}) {
+    return '$name\'s account is closed for good and cannot be reactivated. The employee record stays.';
+  }
+
+  @override
+  String get invitationOpen => 'sent, not used yet';
+
+  @override
+  String get invitationAccepted => 'accepted';
+
+  @override
+  String get invitationRevoked => 'revoked';
+
+  @override
+  String get invitationExpired => 'expired';
+
+  @override
+  String invitationDetails({required String role, required String date}) {
+    return '$role, valid until $date';
+  }
+
+  @override
+  String get invitationSend => 'Create an invitation';
+
+  @override
+  String invitationIntro({required String name}) {
+    return '$name receives a single-use link to create their account with the role chosen. It needs a recent sign-in.';
+  }
+
+  @override
+  String get invitationRole => 'Role';
+
+  @override
+  String get invitationEmailError => 'Enter the employee\'s email address.';
+
+  @override
+  String get invitationCreatedTitle => 'Invitation created';
+
+  @override
+  String get invitationCreatedMessage =>
+      'This link is shown only now. Give it to the employee yourself; anyone with it can create the account. Invitation emails come in a later version.';
+
+  @override
+  String get invitationCopy => 'Copy link';
+
+  @override
+  String get invitationCopied => 'Link copied.';
+
+  @override
+  String get invitationRevokeAction => 'Revoke the invitation';
+
+  @override
+  String get invitationRevokeTitle => 'Revoke this invitation?';
+
+  @override
+  String get invitationRevokeMessage =>
+      'The link stops working at once. You can create a new invitation later.';
+
+  @override
+  String get profileChangesTitle => 'Profile changes';
+
+  @override
+  String get profileChangesIntro =>
+      'Therapists propose changes to their directory profile; families see them only after approval.';
+
+  @override
+  String get profileChangesEmpty => 'No profile changes to show.';
+
+  @override
+  String profileChangeSubmitted({required String date}) {
+    return 'Sent on $date';
+  }
+
+  @override
+  String get profileChangeBefore => 'Now';
+
+  @override
+  String get profileChangeAfter => 'Proposed';
+
+  @override
+  String get profileChangeNoDifference =>
+      'The proposal matches the current profile.';
+
+  @override
+  String get profileChangeNote => 'Note to the therapist';
+
+  @override
+  String get profileChangeWithdrawn => 'Withdrawn';
+
+  @override
+  String get profileChangeApproveTitle => 'Approve this change?';
+
+  @override
+  String profileChangeApproveMessage({required String name}) {
+    return '$name\'s directory profile will show the proposed details.';
+  }
+
+  @override
+  String get profileChangeRejectTitle => 'Do not approve this change?';
+
+  @override
+  String get profileChangeRejectMessage =>
+      'The therapist sees your note. Their current profile stays as it is.';
+
+  @override
+  String get problemClinicalAccessNotApproved =>
+      'This therapist\'s clinical access is not approved, so no patient can be assigned to them.';
+
+  @override
+  String get problemEmployeeInactive =>
+      'This employee no longer works at the clinic.';
+
+  @override
+  String get problemAccountDeactivated => 'This account is deactivated.';
+
+  @override
+  String get problemInvalidStatusChange =>
+      'This change is not possible in the record\'s current status. Reload the page to see it.';
+
+  @override
+  String get assignmentActive => 'Active';
+
+  @override
+  String get assignmentEnded => 'Ended';
+
+  @override
+  String get assignmentEnd => 'End';
+
+  @override
+  String get assignmentEndTitle => 'End this assignment?';
+
+  @override
+  String assignmentEndMessage({
+    required String therapist,
+    required String patient,
+  }) {
+    return '$therapist stops seeing $patient\'s record from their next request. The assignment stays in the history.';
+  }
+
+  @override
+  String get assignmentEndedDone => 'Assignment ended.';
+
+  @override
+  String get assignmentTransfer => 'Transfer';
+
+  @override
+  String assignmentTransferIntro({
+    required String patient,
+    required String therapist,
+  }) {
+    return 'Choose who takes over $patient from $therapist. The current assignment ends today with your reason, and the new one starts today.';
+  }
+
+  @override
+  String get assignmentTransferError =>
+      'Choose a therapist and give a reason of 5 to 500 characters.';
+
+  @override
+  String get assignmentTransferred => 'Assignment transferred.';
+
+  @override
+  String get assignmentRole => 'Role in the care team';
+
+  @override
+  String assignmentPeriod({required String from, required String until}) {
+    return '$from to $until';
+  }
+
+  @override
+  String assignmentBy({required String name, required String date}) {
+    return 'Assigned by $name on $date';
+  }
+
+  @override
+  String get allocationIntro =>
+      'Assign therapists to patients for a clinical service. A therapist sees a patient only with an active assignment and approved clinical access.';
+
+  @override
+  String get allocationEmpty => 'No assignments to show.';
+
+  @override
+  String get allocationNoTherapists =>
+      'No therapist with approved clinical access offers this service.';
+
+  @override
+  String allocationSelected({required String name}) {
+    return '$name (chosen)';
+  }
+
+  @override
+  String get allocationNotAccepting => 'not taking new patients';
+
+  @override
+  String get allocationCreateIntro =>
+      'Choose the patient, the clinical service and the therapist. The clinic decides who is assigned; nothing is assigned automatically.';
+
+  @override
+  String get allocationCreateIntroForPatient =>
+      'Choose the clinical service and the therapist. The clinic decides who is assigned; nothing is assigned automatically.';
+
+  @override
+  String get allocationIncomplete =>
+      'Choose the patient, the service and the therapist.';
+
+  @override
+  String get allocationIncompleteForPatient =>
+      'Choose the service and the therapist.';
+
+  @override
+  String get allocationCreated => 'Therapist assigned.';
+
+  @override
+  String get allocationStepPatient => 'Patient';
+
+  @override
+  String get allocationStepService => 'Service';
+
+  @override
+  String get allocationStepTherapist => 'Therapist';
+
+  @override
+  String get allocationStepDetails => 'Details';
+
+  @override
+  String get allocationTherapistHelp =>
+      'Only therapists with approved clinical access who offer this service are listed.';
+
+  @override
+  String get allocationChangePatient => 'Change';
+
+  @override
+  String get allocationStartsOn => 'Starts on';
+
+  @override
+  String get allocationPatientChosen => 'the chosen patient';
+
+  @override
+  String allocationSummary({
+    required String patient,
+    required String therapist,
+  }) {
+    return '$therapist will be assigned to $patient.';
+  }
+
+  @override
+  String get servicesD5Notice =>
+      'Fees, durations and booking settings come from CIMHANS (decision D5). Leave a value empty until the clinic has confirmed it; an empty fee is shown to families as not published.';
+
+  @override
+  String get servicesSearch => 'Search by name or code';
+
+  @override
+  String get servicesEmpty => 'No services to show.';
+
+  @override
+  String get serviceAdd => 'Add a service';
+
+  @override
+  String get serviceEdit => 'Service';
+
+  @override
+  String get serviceDivision => 'Division';
+
+  @override
+  String get serviceNoDuration => 'No duration set';
+
+  @override
+  String serviceMinutes({required int minutes}) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String serviceUse({required int offeredBy, required int assignments}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      offeredBy,
+      locale: localeName,
+      other: 'Offered by $offeredBy employees',
+      one: 'Offered by 1 employee',
+      zero: 'Offered by no employee',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      assignments,
+      locale: localeName,
+      other: '$assignments active assignments',
+      one: '1 active assignment',
+      zero: 'no active assignments',
+    );
+    return '$_temp0; $_temp1';
+  }
+
+  @override
+  String get serviceUseLabel => 'In use';
+
+  @override
+  String get serviceActive => 'Active';
+
+  @override
+  String get serviceInactive => 'Inactive';
+
+  @override
+  String get serviceBookable => 'Parents can book';
+
+  @override
+  String get serviceNotBookable => 'Not bookable by parents';
+
+  @override
+  String get serviceReady => 'Ready for parent booking';
+
+  @override
+  String get serviceNotReady =>
+      'No: it needs to be clinical and active, with a duration';
+
+  @override
+  String get serviceCode => 'Code';
+
+  @override
+  String get serviceCodeHelp =>
+      'Lower-case letters, digits and underscores, for example speech_therapy. It cannot be changed later.';
+
+  @override
+  String get serviceCodeError =>
+      'Enter a code of 2 to 60 lower-case letters, digits or underscores.';
+
+  @override
+  String get serviceName => 'Name';
+
+  @override
+  String get serviceNameError => 'Enter a name of 2 to 120 characters.';
+
+  @override
+  String get serviceDescription => 'Description (optional)';
+
+  @override
+  String get serviceClinical => 'Clinical service';
+
+  @override
+  String get serviceClinicalHelp =>
+      'Clinical services are offered by clinical staff and can be booked once ready. It cannot be changed later.';
+
+  @override
+  String get serviceDuration => 'Default duration in minutes (optional)';
+
+  @override
+  String get serviceDurationHelp =>
+      '5 to 480 minutes, as confirmed by the clinic.';
+
+  @override
+  String get serviceDurationError => 'The duration must be 5 to 480 minutes.';
+
+  @override
+  String get serviceFee => 'Fee in rupees (optional)';
+
+  @override
+  String get serviceFeeHelp =>
+      'As confirmed by the clinic, for example 1500 or 1500.50. Leave empty while not confirmed.';
+
+  @override
+  String get serviceFeeError =>
+      'Enter the fee as a number of rupees with up to two decimals.';
+
+  @override
+  String get serviceSortOrder => 'Position in lists';
+
+  @override
+  String get serviceSortError =>
+      'The position must be a whole number from 0 to 10000.';
+
+  @override
+  String get serviceModesError => 'Choose at least one consultation mode.';
+
+  @override
+  String get serviceActiveSwitch => 'Active';
+
+  @override
+  String get serviceBookableSwitch => 'Parents can book it';
+
+  @override
+  String get serviceBookableHelp =>
+      'Only an active clinical service with a duration can be bookable; the API refuses anything else.';
+
+  @override
+  String get serviceProspectiveSwitch =>
+      'Families not yet registered can book it';
+
+  @override
+  String get serviceExists =>
+      'A service with this code or name exists already.';
+
+  @override
+  String get clinicSettingsTitle => 'Clinic';
+
+  @override
+  String get clinicSettingsNotInRole =>
+      'Clinic settings are not part of your role.';
+
+  @override
+  String get clinicNotConfirmedTitle => 'Not confirmed by CIMHANS';
+
+  @override
+  String get clinicNotConfirmed =>
+      'Some clinic details are development placeholders that CIMHANS has not confirmed. Changing them here does not make them approved clinic policy.';
+
+  @override
+  String get clinicDetails => 'Clinic details';
+
+  @override
+  String get clinicDetailsError =>
+      'Enter a name, a website starting with https:// (or none), at least one mode and one language.';
+
+  @override
+  String get clinicWebsite => 'Website';
+
+  @override
+  String get clinicWebsiteHelp => 'Starts with https://';
+
+  @override
+  String get clinicAddress => 'Address';
+
+  @override
+  String get clinicAddressLine1 => 'Address line 1';
+
+  @override
+  String get clinicAddressLine2 => 'Address line 2';
+
+  @override
+  String get clinicCity => 'City';
+
+  @override
+  String get clinicState => 'State';
+
+  @override
+  String get clinicPostalCode => 'PIN code';
+
+  @override
+  String get clinicBranchPhone => 'Clinic phone';
+
+  @override
+  String get clinicBranchEmail => 'Clinic email';
+
+  @override
+  String get clinicBranchActive => 'Branch active';
+
+  @override
+  String get clinicBranchIntro =>
+      'These are the clinic\'s public contact details, as published by CIMHANS.';
+
+  @override
+  String get clinicBranchError =>
+      'Enter a name of at least 2 characters and a phone number in international format (+91…), or none.';
+
+  @override
+  String get clinicEditBranch => 'Edit branch';
+
+  @override
+  String get clinicEditHours => 'Edit opening hours';
+
+  @override
+  String get clinicHours => 'Opening hours';
+
+  @override
+  String get clinicHoursNotSet => 'Not set';
+
+  @override
+  String clinicHoursEntry({
+    required String day,
+    required String opens,
+    required String closes,
+  }) {
+    return '$day $opens–$closes';
+  }
+
+  @override
+  String get clinicHoursIntro =>
+      'Enter the hours CIMHANS has confirmed, as HH:MM in 24-hour time.';
+
+  @override
+  String get clinicHoursError =>
+      'Each open day needs times as HH:MM, opening before closing.';
+
+  @override
+  String get clinicOpen => 'Open';
+
+  @override
+  String get clinicClosed => 'Closed';
+
+  @override
+  String get clinicOpensAt => 'Opens';
+
+  @override
+  String get clinicClosesAt => 'Closes';
+
+  @override
+  String get clinicHolidays => 'Holidays';
+
+  @override
+  String get clinicHolidaysIntro =>
+      'Days the clinic is closed, from today on. Past holidays are kept as a record.';
+
+  @override
+  String get clinicNoHolidays => 'No holidays from today on.';
+
+  @override
+  String get clinicHolidayAdd => 'Add a holiday';
+
+  @override
+  String get clinicHolidayDate => 'Date';
+
+  @override
+  String get clinicHolidayName => 'Name';
+
+  @override
+  String get clinicHolidayBranchHelp =>
+      'Leave the branch empty for a holiday of the whole clinic.';
+
+  @override
+  String get clinicHolidayError =>
+      'Choose a date and enter a name of 2 to 120 characters.';
+
+  @override
+  String get clinicAllBranches => 'Whole clinic';
+
+  @override
+  String get clinicHolidayRemove => 'Remove';
+
+  @override
+  String get clinicHolidayRemoveTitle => 'Remove this holiday?';
+
+  @override
+  String clinicHolidayRemoveMessage({
+    required String name,
+    required String date,
+  }) {
+    return '$name on $date is removed.';
+  }
+
+  @override
+  String get rolesTitle => 'Roles and access';
+
+  @override
+  String get rolesNotInRole => 'Role management is not part of your role.';
+
+  @override
+  String get rolesIntro =>
+      'Roles give permissions; access to a patient also needs a relationship that the API checks on every request. Roles are granted from an employee\'s page and take effect on the next request.';
+
+  @override
+  String rolesHolders({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count holders',
+      one: '1 holder',
+      zero: 'No holders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rolesClinicalDirectorOnly =>
+      'Granted only by the clinical director.';
+
+  @override
+  String rolesPermissions({required String list}) {
+    return 'Permissions: $list';
+  }
+
+  @override
+  String rolesGranted({required String date, required String by}) {
+    return 'Since $date, granted by $by';
+  }
+
+  @override
+  String get auditCategoryStaff => 'Staff';
+
+  @override
+  String get auditCategoryAccounts => 'Accounts';
+
+  @override
+  String get auditCategoryAccess => 'Roles and clinical access';
+
+  @override
+  String get auditCategoryPatients => 'Patients and families';
+
+  @override
+  String get auditCategoryAllocation => 'Allocation';
+
+  @override
+  String get auditCategoryClinic => 'Clinic settings';
+
+  @override
+  String get auditCategoryAudit => 'Audit log use';
+
+  @override
+  String get auditOutcomeSuccess => 'Done';
+
+  @override
+  String get auditOutcomeDenied => 'Refused';
+
+  @override
+  String get auditOutcomeError => 'Failed';
+
+  @override
+  String get auditActorAdmin => 'Administrative staff';
+
+  @override
+  String get auditIntro =>
+      'Search the record of who did what. Each search and each export is itself recorded. Entries never contain clinical notes, messages, tokens or passwords.';
+
+  @override
+  String get auditFilters => 'Filters';
+
+  @override
+  String get auditCategory => 'Category';
+
+  @override
+  String get auditOutcome => 'Outcome';
+
+  @override
+  String get auditAction => 'Action (optional)';
+
+  @override
+  String get auditActionHelp =>
+      'Exact action, for example guardian_link.verify';
+
+  @override
+  String get auditActor => 'Person who acted';
+
+  @override
+  String get auditPatient => 'Patient';
+
+  @override
+  String get auditActorHelp =>
+      'Optional: the complete account id of the person who acted';
+
+  @override
+  String get auditPatientHelp =>
+      'Optional: the complete record id of the patient';
+
+  @override
+  String get auditFrom => 'From';
+
+  @override
+  String get auditTo => 'Until';
+
+  @override
+  String get auditFilterError =>
+      'Check the filters: ids must be complete record ids, the action looks like domain.verb, and the start is not after the end.';
+
+  @override
+  String get auditSearch => 'Search';
+
+  @override
+  String get auditNotSearched => 'Choose filters and press Search.';
+
+  @override
+  String get auditEmpty => 'No entries match the filters.';
+
+  @override
+  String get auditExport => 'Export CSV';
+
+  @override
+  String get auditExportTitle => 'Export these entries?';
+
+  @override
+  String get auditExportMessage =>
+      'The file contains staff names and record ids, no clinical content. Store it securely and delete it when it is no longer needed. The export is recorded and needs a recent sign-in; at most 5000 entries.';
+
+  @override
+  String get auditExported => 'Export downloaded.';
+
+  @override
+  String get auditExportWebOnly => 'Exports are available in the web app.';
+
+  @override
+  String get auditWhen => 'When';
+
+  @override
+  String get auditSystem => 'The system';
+
+  @override
+  String auditActorValue({required String name, required String type}) {
+    return '$name ($type)';
+  }
+
+  @override
+  String get auditEntity => 'Record';
+
+  @override
+  String get auditRequest => 'Request id';
+
+  @override
+  String get auditIp => 'IP address';
+
+  @override
+  String get auditDetails => 'Details';
+
+  @override
+  String queueWaiting({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting',
+      one: '1 waiting',
+      zero: 'Nothing waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueLaterAppointments =>
+      'Its screen comes with appointments (M05).';
+
+  @override
+  String get queueLaterMessages => 'Its screen comes with messaging (M07).';
+
+  @override
+  String get queueLaterPrivacy => 'Its screen comes in a later version.';
+
+  @override
+  String get queueCountsUnavailable =>
+      'The counts could not be loaded; the queues still open.';
+
+  @override
+  String get queuesNone => 'No queues for your role.';
+
+  @override
+  String get settingsClinicSubtitle =>
+      'Clinic details, branches, opening hours and holidays';
+
+  @override
+  String get settingsRolesSubtitle =>
+      'Roles, their permissions and who holds them';
 }

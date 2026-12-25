@@ -6,6 +6,13 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import '../admin/models/grant_role_dto.dart' as models show GrantRoleDto;
 import '../admin/models/user_roles_dto.dart' as models show UserRolesDto;
+import '../dashboards/models/clinical_access_state.dart' as models show ClinicalAccessState;
+import 'models/clinical_access_entry_dto.dart' as models show ClinicalAccessEntryDto;
+import 'models/clinical_access_page_dto.dart' as models show ClinicalAccessPageDto;
+import 'models/own_professional_profile_dto.dart' as models show OwnProfessionalProfileDto;
+import 'models/propose_profile_change_dto.dart' as models show ProposeProfileChangeDto;
+import 'models/therapist_patient_overview_dto.dart' as models show TherapistPatientOverviewDto;
+import 'models/therapist_patient_page_dto.dart' as models show TherapistPatientPageDto;
 
 class TherapistClient {
   TherapistClient(this._transport);
@@ -86,5 +93,267 @@ class TherapistClient {
       cancelToken: cancelToken,
     );
     return models.UserRolesDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.OwnProfessionalProfileDto> therapistProfileGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/profile",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.OwnProfessionalProfileDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.OwnProfessionalProfileDto> therapistProfilePropose({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.ProposeProfileChangeDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/profile",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.OwnProfessionalProfileDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<void> therapistProfileWithdraw({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/therapist/profile/pending-change",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<models.ClinicalAccessPageDto> clinicalAccessList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+
+    /// Name
+    String? q,
+    models.ClinicalAccessState? state,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/clinical-access",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (q != null) "q": q,
+        if (state != null) "state": state.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.ClinicalAccessPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ClinicalAccessEntryDto> clinicalAccessApprove({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String therapistProfileId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(therapistProfileId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/clinical-access/" + Uri.encodeComponent(therapistProfileId) + "/approve",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ClinicalAccessEntryDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.ClinicalAccessEntryDto> clinicalAccessRevoke({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String therapistProfileId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(therapistProfileId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/clinical-access/" + Uri.encodeComponent(therapistProfileId) + "/revoke",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ClinicalAccessEntryDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.TherapistPatientPageDto> therapistPatientsList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    num? limit,
+
+    /// nextCursor of the previous page
+    String? cursor,
+
+    /// Name or patient number
+    String? q,
+    String? serviceCode,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/patients",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (cursor != null) "cursor": cursor,
+        if (q != null) "q": q,
+        if (serviceCode != null) "serviceCode": serviceCode,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.TherapistPatientPageDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.TherapistPatientOverviewDto> therapistPatientsOverview({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"firebase": []},
+      ],
+      "openapi.securitySchemes": {
+        "firebase": {"type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(patientId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/therapist/patients/" + Uri.encodeComponent(patientId),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.TherapistPatientOverviewDto.fromJson(response.data as Map<String, Object?>);
   }
 }

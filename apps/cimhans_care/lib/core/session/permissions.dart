@@ -12,6 +12,18 @@ abstract final class Permissions {
   static const String analyticsView = 'analytics.view';
   static const String auditView = 'audit.view';
 
+  // Clinic management (M04).
+  static const String patientsViewAdmin = 'patients.view_admin';
+  static const String patientsManage = 'patients.manage';
+  static const String invitationsManage = 'invitations.manage';
+  static const String settingsManage = 'settings.manage';
+  static const String rolesView = 'roles.view';
+  static const String rolesManage = 'roles.manage';
+  static const String usersManageSecurity = 'users.manage_security';
+  static const String clinicalAccessApprove = 'clinical_access.approve';
+  static const String rolesGrantClinical = 'roles.grant_clinical';
+  static const String profileManageOwn = 'profile.manage_own';
+
   /// Privacy requests about one's own data, in Settings (AUTH-13): parents, therapists and
   /// every admin role.
   static const String privacySubmitOwn = 'privacy.submit_own';

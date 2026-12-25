@@ -11,8 +11,10 @@ import 'exports.dart'
         ClinicClient,
         ConsentsClient,
         DashboardsClient,
+        DirectoryClient,
         HealthClient,
         MeClient,
+        ParentClient,
         TherapistClient;
 
 export 'exports.dart';
@@ -36,7 +38,9 @@ final class CimhansApi {
   late final clients.ClinicClient clinic = clients.ClinicClient(_client);
   late final clients.ConsentsClient consents = clients.ConsentsClient(_client);
   late final clients.DashboardsClient dashboards = clients.DashboardsClient(_client);
+  late final clients.DirectoryClient directory = clients.DirectoryClient(_client);
   late final clients.HealthClient health = clients.HealthClient(_client);
   late final clients.MeClient me = clients.MeClient(_client);
+  late final clients.ParentClient parent = clients.ParentClient(_client);
   late final clients.TherapistClient therapist = clients.TherapistClient(_client);
 }

@@ -114,10 +114,13 @@ final class SignedIn extends Session {
 /// revoked, the account was deactivated, or a step (second factor, new documents) is now due.
 /// A screen whose API call fails with one of them asks for the session again
 /// ([SessionController.recheckAfter]); the router then opens the screen for the new state.
+///
+/// Not `employee_inactive`: that is a conflict about another employee (inviting, assigning or
+/// approving someone who no longer works at the clinic, M04), which the screen explains. An
+/// inactive account of one's own is `account_inactive`.
 const Set<String> sessionProblemCodes = <String>{
   'authentication_required',
   'account_inactive',
-  'employee_inactive',
   'registration_required',
   'mfa_required',
   'consent_required',

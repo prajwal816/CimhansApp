@@ -49,40 +49,45 @@ class DashboardHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: CimhansSpacing.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Its own node: merged into the row, the title and the refresh button would
-                // become one landmark on the web instead of the page's heading.
-                Semantics(
-                  container: true,
-                  header: true,
-                  headingLevel: 1,
-                  child: Text(title, style: textTheme.headlineMedium),
-                ),
-                if (subtitle != null) ...<Widget>[
-                  const SizedBox(height: CimhansSpacing.xxs),
-                  Text(
-                    subtitle!,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: palette.textSecondary,
-                    ),
+      // Each text a node of its own: merged into the list item, the line under the heading
+      // became the item's own text, which screen readers read before the heading.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Its own node: merged into the row, the title and the refresh button would
+                  // become one landmark on the web instead of the page's heading.
+                  Semantics(
+                    container: true,
+                    header: true,
+                    headingLevel: 1,
+                    child: Text(title, style: textTheme.headlineMedium),
                   ),
+                  if (subtitle != null) ...<Widget>[
+                    const SizedBox(height: CimhansSpacing.xxs),
+                    Text(
+                      subtitle!,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          if (onRefresh != null)
-            IconButton(
-              onPressed: onRefresh,
-              tooltip: l10n.actionRefresh,
-              icon: const Icon(Icons.refresh),
-            ),
-        ],
+            if (onRefresh != null)
+              IconButton(
+                onPressed: onRefresh,
+                tooltip: l10n.actionRefresh,
+                icon: const Icon(Icons.refresh),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -114,21 +119,26 @@ class DashboardSection extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: CimhansSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (trailing == null)
-            heading
-          else
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: CimhansSpacing.sm,
-              runSpacing: CimhansSpacing.xxs,
-              children: <Widget>[heading, trailing!],
-            ),
-          const SizedBox(height: CimhansSpacing.sm),
-          child,
-        ],
+      // Each text a node of its own, as in DashboardHeader: merged into the list item, a plain
+      // line of the section became the item's own text, read before the heading.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (trailing == null)
+              heading
+            else
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: CimhansSpacing.sm,
+                runSpacing: CimhansSpacing.xxs,
+                children: <Widget>[heading, trailing!],
+              ),
+            const SizedBox(height: CimhansSpacing.sm),
+            child,
+          ],
+        ),
       ),
     );
   }

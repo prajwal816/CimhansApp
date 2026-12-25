@@ -19,11 +19,12 @@
 | Formats | JSON in and out (`application/json`, ≤ 1 MB per request; uploads go to storage directly, §4). Field names camelCase. |
 | Time | ISO 8601 with offset. Instants are returned in UTC (`2026-12-21T04:30:00Z`); the app shows them in Asia/Kolkata. Calendar dates are `YYYY-MM-DD` in clinic time. |
 | IDs | UUIDs. Patients also have `patientNumber` (`CIM-YYYY-NNNNNN`) for display and front-desk search. |
-| Money | Integer paise: `feePaise: 150000` means ₹1,500.00. A fee the clinic has not configured is `null` ("fee confirmed by the clinic"). |
+| Money | Integer paise: `feePaise: 150000` means ₹1,500.00. A fee the clinic has not configured is `null`: not published, the clinic confirms the fee itself (APT-01's "fee confirmed by the clinic"; the admin catalogue says "Fee not published"). |
 | Caching | `Cache-Control: no-store` on every response. |
 | Request id | `X-Request-Id` returned on every response (the caller's value if it matches `^[A-Za-z0-9._-]{8,100}$`, else a new UUID) and included in error bodies as `requestId`. |
 | CORS | Only origins listed in `CORS_ORIGINS`; none by default; https only in staging and production. |
 | Versioning | Breaking changes go to `/api/v2`. Additive changes (new fields, endpoints) stay in v1; clients ignore unknown fields. |
+| Contract | `contracts/openapi.json` (OpenAPI 3.0.3), generated from the code (`npm run openapi:export`). A nullable property whose type is an enum is written `oneOf: [{ "$ref": … }, { "enum": [null] }]`, since 3.0.3 ignores `nullable` beside a `$ref` and the client generator would read the field as never null (M04). |
 
 ## 2. Errors (RFC 9457)
 
@@ -59,10 +60,12 @@ Error bodies never contain submitted values, database messages, stack traces or 
 | 404 | `invitation_invalid` | Unknown, used, revoked or expired invitation token |
 | 409 | `conflict`, `already_exists`, `time_unavailable`, `invalid_status_change`, `record_immutable`, `record_append_only` | State conflicts; `time_unavailable` = the slot was taken (double booking) |
 | 409 | `already_registered`, `email_in_use`, `consents_outdated`, `employee_has_account`, `employee_inactive`, `invitation_open`, `account_deactivated`, `clinical_access_not_approved` | Account and role conflicts (M02) |
+| 409 | `verified_guardian_required`, `active_assignments` | Patient lifecycle (M04): activating or readmitting a minor needs a verified guardian; discharge waits until the patient's therapist assignments have ended |
 | 412 | `precondition_failed` | `If-Match` does not match the current version |
 | 413 | `payload_too_large` | Body over 1 MB |
 | 415 | `unsupported_media_type` | Not JSON |
 | 422 | `validation_failed` (+ `errors[]`), `rule_violated`, `invalid_reference`, `missing_value`, `account_type_mismatch`, `role_not_invitable`, `role_not_grantable` | Invalid input |
+| 422 | `export_too_large` | An audit export would hold more than 5,000 entries: narrow the filters (M04) |
 | 428 | `precondition_required` | `If-Match` missing on an update that needs it |
 | 429 | `rate_limited` | Too many requests (`Retry-After` header) |
 | 500 | `internal_error` | Unexpected; details only in the server log, under the request id |
@@ -78,7 +81,12 @@ permissions the caller knows they lack (e.g. a front-desk user opening the audit
 - **Validation:** DTOs with class-validator; unknown fields are refused (`422`), strings are
   length-limited, enums are closed lists.
 - **Optimistic concurrency:** editable records return `version` and `ETag: "<version>"`; updates
-  send `If-Match: "<version>"` → `412` on mismatch, `428` when missing.
+  send `If-Match: "<version>"` → `412` on mismatch, `428` when missing. Since M04: employee
+  profiles, patients, services, branches and guardian links.
+- **Leaving out and clearing:** in a `PATCH` body a field that is left out keeps its value; `null`
+  clears an optional value (`feePaise: null`, `bio: null`); a required field is never `null`. The
+  generated Dart client sends this with presence records (`({T? value})?`: `(value: null)` clears,
+  leaving the field out keeps it).
 - **Idempotency:** bookings, task submissions, messages and file uploads require
   `Idempotency-Key` (16–128 characters `[A-Za-z0-9_-]`, a UUID is fine). A retry with the same key
   and body returns the stored response for 24 h; the same key with a different body → `422`.
@@ -143,25 +151,43 @@ Every count in these responses is a count of records (activities, appointments, 
 a percentage, score, ranking or comparison (PRD §8); `test/e2e/dashboards.spec.ts` checks the
 response shapes.
 
-### M04 · Clinic management
+### M04 · Clinic management · implemented (backend and app)
+
+SU = step-up (signed in within the last 5 minutes, `401 reauthentication_required` otherwise).
+Relationship checks answer `404` and are audited; status changes are explicit actions; every
+change is audited. Details and the design decisions: `milestone-briefs/m04-clinic-management.md`.
 
 | Method and path | Policy | Relationship / notes | Req. |
 |---|---|---|---|
-| POST /parent/children | children.register | Prospective patient + pending guardian link | PAR-03 |
-| GET /parent/children, GET /parent/children/{patientId} | children.view_own | Pending links show status only; details need a verified link | PAR-04 |
-| GET /parent/children/{patientId}/care-team | children.view_own | Verified guardian; work contact details are never included | PAR-07, COM-08 |
-| GET /directory/employees, GET /directory/employees/{id} | directory.view | Approved profiles only | PAR-08 |
-| GET /therapist/patients, GET /therapist/patients/{patientId} | patients.view_assigned | Active assignment and approved clinical access | THR-02, THR-03 |
-| PATCH /therapist/profile | profile.manage_own | Goes live after admin approval | THR-12 |
-| POST /therapist/clinical-access/{therapistProfileId}/approve, …/revoke | clinical_access.approve | Clinical director | — |
-| GET, POST /admin/patients; GET, PATCH /admin/patients/{id}; POST /admin/patients/{id}/activate, …/hold, …/discharge, …/readmit, …/archive | patients.view_admin / patients.manage | Administrative fields only | ADM-02 |
-| GET /admin/guardian-links; POST /admin/guardian-links/{id}/verify, …/reject, …/revoke; PATCH /admin/guardian-links/{id} (flags) | guardians.verify | Method and note required | ADM-03 |
-| GET /admin/parents/{id}; POST /admin/parents/{id}/suspend, …/reactivate, …/deactivate | parents.manage | | ADM-03 |
-| /admin/employees (+ credentials, services, directory approval) | employees.manage | | ADM-04 |
-| POST /admin/assignments; POST /admin/assignments/{id}/end, …/transfer | assignments.manage | | ADM-05 |
-| GET, POST, PATCH /admin/services | services.manage | Durations and fees only from the clinic | ADM-07 |
-| /admin/settings, /admin/branches/{id}/hours, /admin/holidays | settings.manage | | ADM-15 |
-| GET /admin/audit-logs | audit.view (export: SU) | Each search is itself audited | ADM-14 |
+| POST /parent/children | children.register | One transaction: prospective patient + pending link for the caller; never linked to another family's record; the same first name and date of birth while the first is pending or verified → `409 already_exists` | PAR-03 |
+| GET /parent/children | children.view_own | Verified, current links (with patient status and number) and the caller's own pending or rejected registrations (name and status only) | PAR-03, PAR-04 |
+| GET /parent/children/{patientId} | children.view_own | Verified, current link (`404` otherwise): details, the link's permissions, other verified guardians by name and relationship | PAR-04 |
+| GET /parent/children/{patientId}/care-team | children.view_own | Verified link; therapists of current assignments by name, designation and service; no contact details | PAR-07, COM-08 |
+| GET /directory/employees, GET /directory/employees/{id}, GET /directory/filters | directory.view | Published profiles of employees who still work at the clinic and whose account is not blocked; field allow-list (no codes, contact details, credential numbers, internal notes, unapproved changes) | PAR-08, COM-08 |
+| GET /therapist/patients, GET /therapist/patients/{patientId} | patients.view_assigned | Active assignment and approved clinical access (`404` otherwise); guardian email and phone only where the link allows messaging; later sections are not returned | THR-02, THR-03 |
+| GET /therapist/profile, PATCH /therapist/profile, DELETE /therapist/profile/pending-change | profile.manage_own | Therapist accounts; a proposal goes live after an admin's approval; one pending at a time | THR-12 |
+| GET /therapist/clinical-access | clinical_access.approve | Active clinical director (`403 approval_required` otherwise); entries carry the account's role keys | — |
+| POST /therapist/clinical-access/{therapistProfileId}/approve, …/revoke | clinical_access.approve, SU | Not for oneself; revocation applies from the next request; assignments are not ended | — |
+| GET /admin/patients, GET /admin/patients/{id} | patients.view_admin | Administrative fields only (E8) | ADM-02 |
+| POST /admin/patients, PATCH /admin/patients/{id} | patients.manage | PATCH: If-Match | ADM-02 |
+| POST /admin/patients/{id}/activate, …/hold, …/resume, …/discharge, …/readmit, …/archive | patients.manage | `409 verified_guardian_required`, `409 active_assignments`, `409 invalid_status_change`; patient numbers from a sequence; nothing is deleted | ADM-02 |
+| POST /admin/patients/{id}/guardian-links | guardians.verify | Existing parent account by exact email (`422 invalid_reference` otherwise); pending | ADM-03 |
+| GET /admin/guardian-links, GET /admin/guardian-links/{id} | guardians.verify | Oldest request first; with the link's history | ADM-03 |
+| POST /admin/guardian-links/{id}/verify, …/reject, …/revoke | guardians.verify | Verify: method and note (5–500), the four flags one by one; reject and revoke: reason | ADM-03 |
+| PATCH /admin/guardian-links/{id} | guardians.verify | Flags, primary, `validUntil`; If-Match | ADM-03 |
+| GET /admin/parents, GET /admin/parents/{userId}; POST …/suspend, …/reactivate | parents.manage | | ADM-03 |
+| POST /admin/parents/{userId}/deactivate | parents.manage, SU | Reason; final | ADM-03 |
+| GET, POST /admin/employees; GET, PATCH /admin/employees/{id} | employees.manage | PATCH: If-Match; creating grants no account, clinical access or publication | ADM-04 |
+| POST /admin/employees/{id}/employment, PUT …/services, POST …/credentials, PATCH …/credentials/{credentialId}, POST …/credentials/{credentialId}/verify, …/reject, POST …/directory/publish, …/unpublish | employees.manage | | ADM-04 |
+| POST /admin/employees/{id}/account/suspend, …/reactivate | employees.manage, SU | | ADM-04 |
+| POST /admin/users/{userId}/deactivate | users.manage_security, SU | Staff accounts; reason; the last active clinical director cannot be deactivated | ADM-04 |
+| GET /admin/profile-changes; POST /admin/profile-changes/{id}/approve, …/reject | employees.manage | Reject: a note the therapist sees | THR-12 |
+| GET /admin/assignments, GET /admin/therapists, POST /admin/assignments, POST /admin/assignments/{id}/end, …/transfer | assignments.manage | Eligible therapists only (approved access, service offered, active); one active assignment per therapist, patient and service; end and transfer need a reason; history kept | ADM-05 |
+| GET, POST /admin/services; GET, PATCH /admin/services/{id} | services.manage | PATCH: If-Match; durations and fees only from the clinic (`null` until set); parent booking needs an active clinical service with a duration | ADM-07 |
+| GET, PATCH /admin/clinic-settings; PATCH /admin/branches/{id}; PUT /admin/branches/{id}/hours; GET, POST /admin/holidays; DELETE /admin/holidays/{id} | settings.manage | Branch PATCH: If-Match; confirmation flags and the idle lock are not editable here | ADM-15 |
+| GET /admin/audit-logs | audit.view | Each search is recorded (`audit.search`) without listing itself | ADM-14 |
+| GET /admin/audit-logs/export | audit.view, SU | CSV, at most 5,000 entries (`422 export_too_large`), formula characters neutralised, no IP addresses; recorded as `audit.export` | ADM-14 |
+| M02 role endpoints (`GET /admin/roles`, `POST /admin/users/{userId}/roles`, `DELETE /admin/users/{userId}/roles/{roleKey}`, clinical roles through the clinical director) | unchanged | Used by the M04 screens; no new permission | ADM-13 |
 
 ### M05 · Appointments
 

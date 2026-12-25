@@ -181,27 +181,31 @@ class PrivacySettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        // A node of its own, as in SecondFactorSettings: inside a list item the heading would
-        // otherwise take in the text below it.
-        Semantics(
-          header: true,
-          container: true,
-          child: Text(
-            l10n.settingsPrivacyHeading,
-            style: textTheme.titleMedium,
+    // Each text a node of its own, in the order shown, as in SecondFactorSettings.
+    return Semantics(
+      explicitChildNodes: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // A node of its own, as in SecondFactorSettings: inside a list item the heading would
+          // otherwise take in the text below it.
+          Semantics(
+            header: true,
+            container: true,
+            child: Text(
+              l10n.settingsPrivacyHeading,
+              style: textTheme.titleMedium,
+            ),
           ),
-        ),
-        buttonGap,
-        Text(l10n.settingsPrivacyBody, style: textTheme.bodyMedium),
-        buttonGap,
-        OutlinedButton(
-          onPressed: () => context.go(AppPaths.privacyRequestsOf(area)),
-          child: Text(l10n.settingsPrivacyRequests),
-        ),
-      ],
+          buttonGap,
+          Text(l10n.settingsPrivacyBody, style: textTheme.bodyMedium),
+          buttonGap,
+          OutlinedButton(
+            onPressed: () => context.go(AppPaths.privacyRequestsOf(area)),
+            child: Text(l10n.settingsPrivacyRequests),
+          ),
+        ],
+      ),
     );
   }
 }

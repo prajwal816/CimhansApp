@@ -421,7 +421,8 @@ describe('Dashboards (/parent/dashboard, /therapist/dashboard, /admin/dashboard)
       expect(body).toEqual({
         // Children One, Three and Four are active; Child Two is prospective.
         patients: { registered: 4, active: 3, prospective: 1 },
-        employees: { active: 4, onLeave: 0, therapistsWithClinicalAccess: 3 },
+        // Six active: the M04 seed adds an occupational therapist (access not approved) and a coordinator.
+        employees: { active: 6, onLeave: 0, therapistsWithClinicalAccess: 3 },
         appointments: {
           today: { scheduled: 1, completed: 0, noShow: 0, cancelled: weekday(clock.today) === 3 ? 1 : 0 },
           thisWeek: 1,

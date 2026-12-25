@@ -215,6 +215,35 @@ void main() {
     },
   );
 
+  test('a conflict about another employee is not a session change', () async {
+    backend.on(
+      'GET',
+      _me,
+      FakeResponse.json(200, meBody(accountType: 'admin')),
+    );
+    auth.emit(_verified);
+    final container = start();
+    await _settle();
+    final lookups = backend.requestsTo('GET', _me).length;
+    final controller = container.read(sessionProvider.notifier);
+    // M04: assigning, inviting or approving an employee who left answers 409 employee_inactive;
+    // the screen says so and the session stays as it is.
+    expect(
+      await controller.recheckAfter(
+        const ApiProblem(status: 409, code: 'employee_inactive'),
+      ),
+      isFalse,
+    );
+    expect(
+      await controller.recheckAfter(
+        const ApiProblem(status: 401, code: 'account_inactive'),
+      ),
+      isTrue,
+    );
+    await _settle();
+    expect(backend.requestsTo('GET', _me).length, lookups + 1);
+  });
+
   for (final (status, code) in <(int, String)>[
     (401, 'account_inactive'),
     (500, 'internal_error'),

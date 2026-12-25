@@ -7,8 +7,10 @@ Rules for every change: [`AGENTS.md`](../../AGENTS.md). Status and acceptance cr
 **Not production-ready.** Sign-in (M02) works in `dev` against the Firebase Auth emulator and is
 verified on the web and on an Android phone (M03.5); iOS has not run on a device yet. `staging`
 and `prod` builds cannot sign in until CIMHANS has its Firebase projects (D3). After sign-in the
-server decides the shell; each shell opens on its dashboard (M03), and most other pages are
-placeholders for later milestones. `dev` builds also have a design gallery and a diagnostics
+server decides the shell; each shell opens on its dashboard (M03). The clinic management screens
+(M04: children, directory, My Patients, the admin's patients, guardians, employees, allocation,
+services, clinic settings and audit log) are verified on the web and on an Android phone; pages
+of later milestones are placeholders. `dev` builds also have a design gallery and a diagnostics
 screen.
 
 ## Requirements

@@ -21,13 +21,30 @@ describe('seed data', () => {
         fee_paise: number | null;
         bookable_by_parent: boolean;
         bookable_for_prospective: boolean;
+        is_clinical: boolean;
       }>(
-        `select code, division, default_duration_minutes, fee_paise, bookable_by_parent, bookable_for_prospective
+        `select code, division, default_duration_minutes, fee_paise, bookable_by_parent, bookable_for_prospective,
+                is_clinical
            from services`,
       );
-      expect(services.rows).toHaveLength(16);
+      expect(services.rows).toHaveLength(24);
       expect(services.rows.filter((row) => row.division === 'child_development_centre')).toHaveLength(9);
       expect(services.rows.filter((row) => row.division === 'psychology_memory_clinic')).toHaveLength(7);
+      // Training and research programmes (reference seed 0003): catalogue entries, never clinical.
+      const programmes = services.rows.filter((row) =>
+        ['training_internships', 'research_csr'].includes(row.division),
+      );
+      expect(programmes.map((row) => row.code).sort()).toEqual([
+        'community_awareness',
+        'corporate_wellness',
+        'fellowships',
+        'institutional_collaborations',
+        'internships',
+        'professional_training',
+        'research_initiatives',
+        'school_workshops',
+      ]);
+      expect(programmes.every((row) => !row.is_clinical)).toBe(true);
       for (const service of services.rows) {
         expect(service).toMatchObject({
           default_duration_minutes: null,
@@ -106,6 +123,7 @@ describe('seed data', () => {
       expect(again.alreadyApplied).toEqual([
         '0001_clinic_reference.sql',
         '0002_clinic_contact_and_policies.sql',
+        '0003_service_programmes.sql',
       ]);
     });
 
@@ -182,6 +200,17 @@ describe('seed data', () => {
       expect(patients.rows.length).toBeGreaterThan(0);
       for (const patient of patients.rows) {
         expect(patient.first_name).toBe('Sample');
+      }
+      const staff = await testDb.db.query<{
+        full_name: string;
+        work_email: string | null;
+        work_phone_e164: string | null;
+      }>('select full_name, work_email, work_phone_e164 from employee_profiles');
+      expect(staff.rows.length).toBeGreaterThan(0);
+      for (const employee of staff.rows) {
+        expect(employee.full_name).toMatch(/^Sample /);
+        expect(employee.work_email ?? 'none@example.com').toMatch(/@example\.com$/);
+        expect(employee.work_phone_e164).toBeNull();
       }
     });
   });

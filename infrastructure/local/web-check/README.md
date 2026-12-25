@@ -29,6 +29,8 @@ labelled.
 | `home` | Sample Parent Three (M03): the greeting; one child, then the other, without the first one's activity or care team staying on screen; "Need urgent help?" → Support (the notice, the urgent-help numbers marked not confirmed, the clinic's details and hours); three hours "later" still signed in (parents have no idle lock); open the app again; sign out; Sample Parent One then sees their own child and nothing of the other family |
 | `today` | Sample Speech Therapist (sets up the second factor): the counts and their own patient, none of another therapist's; the idle lock (AUTH-11): a click on the accessibility tree, as a screen reader sends it, counts as activity; 31 minutes "later" without input the sign-in screen says why the session ended |
 | `overview` | Sample Clinic Admin (sets up the second factor): every section of the overview, the weekly chart and "Show as table", no child's name anywhere; open the app again |
+| `family` | M04 workflows 1, 2 and 5. A new parent registers a child (a missing first name first; the date of birth typed day first into the date picker's input mode; the relationship; the details checked once more before sending) and sees the request pending. Sample Clinic Admin (sets up the second factor) finds it in the verification queue and verifies the relationship with a method, a note and chosen permissions (booking and messages on, reports and billing off), opens the patient, activates it and, from the patient's record, assigns speech therapy to Sample Speech Therapist (the form opens below the record and returns to it). The therapist (sets up the second factor) sees the patient's overview with the guardian and the sections of later milestones. The parent sees the patient number, the four permissions and the care team, and no email address. The admin (signs in with a code) ends the assignment and turns booking off: the parent's next request shows both. The admin revokes the relationship: the parent's list is empty and the child's address answers "We couldn't find this." |
+| `clinic` | M04 workflows 3, 7, 8 and 9. Sample Clinic Admin (sets up the second factor): a therapist address leads back to the admin area; a new employee (the notice that a profile grants nothing yet) gets an invitation (work email, Front desk); a new service CIMHANS has not configured is not ready for parent booking and offered by no employee, turning parent booking on is refused, and the catalogue shows it without duration or fee and not bookable; the clinic's details are marked as not confirmed by CIMHANS. Sample Super Admin (sets up the second factor) searches the audit log by action, finds the service's creation and who made it, and exports the result right after signing in (the export needs a recent sign-in): the CSV has the documented columns (no IP address), only entries of that action, and no cell a spreadsheet would read as a formula |
 
 \* Needs `WEB_CHECK_DATABASE_URL` (below); without it these parts are skipped and reported as
 skipped, never as passed. `consent` runs without it only while Sample Parent Two has not yet
@@ -95,6 +97,14 @@ flows and parts are listed in the last line.
   <run>" with its invitation and therapist account; "withdrawn" consent records that make the
   documents pending again for Sample Parent Two (consent records are append-only); a deactivated
   synthetic parent ("Sample Web Check Inactive Parent").
+- The M04 flows, per run, with or without `WEB_CHECK_DATABASE_URL`: a synthetic parent ("Sample
+  Web Check Family Parent") and child ("Sample Web Check Child <run>"), registered, verified,
+  activated, assigned to Sample Speech Therapist, the assignment ended and the relationship
+  revoked; a synthetic employee ("Sample Web Check Assistant <run>") with an open invitation; an
+  inactive service ("Sample Web Check Service <run>") without duration or fee, which parents
+  cannot book; and the audit entries of all of it. Nothing is deleted (the API deletes none of
+  these records, and the database refuses deletes of accounts, patients, relationships and
+  assignments), so each run adds its own.
 
 Nothing else: the identity provider is always the emulator (the script refuses an emulator or a
 database that is not on this machine), and the people are synthetic.

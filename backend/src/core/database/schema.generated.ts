@@ -198,6 +198,7 @@ export interface ClinicBranchesTable {
   is_active: Generated<boolean>;
   created_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;
+  version: Generated<number>;
 }
 
 export interface ClinicHolidaysTable {
@@ -290,6 +291,21 @@ export interface EmployeeCredentialsTable {
   updated_at: Generated<Timestamp>;
 }
 
+export interface EmployeeProfileChangesTable {
+  id: Generated<string>;
+  employee_profile_id: string;
+  status: Generated<string>;
+  bio: string | null;
+  experience_years: number | null;
+  consultation_languages: string[];
+  specializations: Generated<string[]>;
+  submitted_by: string;
+  submitted_at: Generated<Timestamp>;
+  reviewed_by: string | null;
+  reviewed_at: Timestamp | null;
+  review_note: string | null;
+}
+
 export interface EmployeeProfilesTable {
   id: Generated<string>;
   user_id: string | null;
@@ -312,6 +328,7 @@ export interface EmployeeProfilesTable {
   directory_approved_at: Timestamp | null;
   created_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;
+  version: Generated<number>;
 }
 
 export interface EmployeeServicesTable {
@@ -365,6 +382,7 @@ export interface GuardianRelationshipsTable {
   valid_until: string | null;
   created_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;
+  version: Generated<number>;
 }
 
 export interface IdempotencyKeysTable {
@@ -479,6 +497,7 @@ export interface PatientProfilesTable {
   user_id: string | null;
   created_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;
+  version: Generated<number>;
 }
 
 export interface PatientServiceEnrollmentsTable {
@@ -590,6 +609,7 @@ export interface ServicesTable {
   sort_order: Generated<number>;
   created_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;
+  version: Generated<number>;
 }
 
 export interface SystemSettingsTable {
@@ -832,6 +852,7 @@ export interface DB {
   conversation_participants: ConversationParticipantsTable;
   conversations: ConversationsTable;
   employee_credentials: EmployeeCredentialsTable;
+  employee_profile_changes: EmployeeProfileChangesTable;
   employee_profiles: EmployeeProfilesTable;
   employee_services: EmployeeServicesTable;
   escalations: EscalationsTable;

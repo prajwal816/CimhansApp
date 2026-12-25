@@ -69,6 +69,8 @@ describe('Routes and their access policies', () => {
         return api.post(path, token, {});
       case 'PATCH':
         return api.patch(path, token, {});
+      case 'PUT':
+        return api.put(path, token, {});
       case 'DELETE':
         return api.delete(path, token);
       default:
@@ -136,12 +138,19 @@ describe('Routes and their access policies', () => {
     expect(routes.filter((route) => route.strictRateLimit)).toHaveLength(2);
   });
 
-  it('requires a recent sign-in for invitations and role changes', () => {
+  it('requires a recent sign-in for invitations, role changes, account status changes and audit exports', () => {
     expect(routes.filter((route) => route.recentSignIn).map(key)).toEqual([
+      'GET /admin/audit-logs/export',
+      'POST /admin/employees/:id/account/reactivate',
+      'POST /admin/employees/:id/account/suspend',
       'POST /admin/invitations',
       'POST /admin/invitations/:invitationId/revoke',
+      'POST /admin/parents/:userId/deactivate',
+      'POST /admin/users/:userId/deactivate',
       'POST /admin/users/:userId/roles',
       'DELETE /admin/users/:userId/roles/:roleKey',
+      'POST /therapist/clinical-access/:therapistProfileId/approve',
+      'POST /therapist/clinical-access/:therapistProfileId/revoke',
       'POST /therapist/staff/:userId/clinical-roles',
       'DELETE /therapist/staff/:userId/clinical-roles/:roleKey',
     ]);

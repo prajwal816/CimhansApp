@@ -25,6 +25,14 @@ until CIMHANS confirms it.
 
    A missing relationship is answered `404`, exactly like a missing record.
 
+   As implemented in M04: a parent's child pages need a verified link valid today (a pending,
+   rejected or revoked link shows only the request's status, never the child's details), and a
+   changed flag, an ended assignment, revoked clinical access or a revoked link applies to the
+   next request. Therapists reach a patient only through `has_active_assignment` (an active
+   assignment that has started, an active account and approved, unrevoked clinical access);
+   supervisors and the clinical director get no wider access yet: supervision and break-glass
+   come with the clinical records (M06).
+
 Hiding a button in the app is never the control; the app hides what the server would refuse.
 
 ## 2. Roles
@@ -144,7 +152,7 @@ clinic_admin 24, billing_officer 9, super_admin 16 (103 grants, 58 permissions).
 
 | Action | Extra requirement |
 |---|---|
-| Grant or revoke roles; export audit logs; deactivate staff | Step-up: sign-in within the last 5 minutes (AUTH-10) |
+| Grant or revoke roles; create or revoke staff invitations; approve or revoke clinical access; export audit logs; suspend, reactivate or deactivate staff accounts; deactivate parent accounts (`contracts/access-policies.md`, column Step-up) | Step-up: sign-in within the last 5 minutes (AUTH-10) |
 | Grant `clinical_supervisor` / `clinical_director`; approve clinical access | Active clinical director (database rule) |
 | Approve a supervised therapist's plan or report | Their supervisor or the clinical director; never the author (database rule) |
 | Break-glass access | Clinical director; written reason; at most 4 hours (setting: 60 minutes); every read audited |
@@ -162,7 +170,7 @@ clinic_admin 24, billing_officer 9, super_admin 16 (103 grants, 58 permissions).
 
 | Question | Current state | Milestone |
 |---|---|---|
-| Who records paper consent at registration? | Needs `consents.manage`, held only by `super_admin`. If the front desk should, add `consents.record_paper` for `front_desk`. | M04 |
+| Who records paper consent at registration? | Needs `consents.manage`, held only by `super_admin`. If the front desk should, add `consents.record_paper` for `front_desk`. Still open after M04, which deferred per-child consents (no clinic texts, D9). | M04 → open |
 | Who may hide a message (moderation)? | No permission yet; proposal `messages.moderate` for `clinic_admin` and `clinical_director`. | M07 |
 | Should `front_desk` see invoices to answer families' questions? | No (`billing_officer` and `clinic_admin` only). | M08 |
 | Who handles technical escalations? | `clinic_admin` and `super_admin` (`escalations.handle_admin`). | M07 |

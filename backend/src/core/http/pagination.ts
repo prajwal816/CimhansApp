@@ -83,3 +83,77 @@ export function pageOf<Row extends { cursor_at: string; id: string }>(
     nextCursor: rows.length > limit && last ? encodeCursor({ at: last.cursor_at, id: last.id }) : null,
   };
 }
+
+/** Position after the last item of a list ordered by a text key (such as a name), then id. */
+export interface KeyCursor {
+  readonly key: string;
+  readonly id: string;
+}
+
+const MAX_CURSOR_KEY = 300;
+
+export function encodeKeyCursor(cursor: KeyCursor): string {
+  return Buffer.from(JSON.stringify(['k', cursor.key, cursor.id])).toString('base64url');
+}
+
+/** Reads a key cursor this API issued; anything else is answered 400. */
+export function decodeKeyCursor(value: string | undefined): KeyCursor | null {
+  if (value === undefined) {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
+    if (Array.isArray(parsed) && parsed.length === 3 && parsed[0] === 'k') {
+      const [, key, id] = parsed as unknown[];
+      if (
+        typeof key === 'string' &&
+        key.length <= MAX_CURSOR_KEY &&
+        typeof id === 'string' &&
+        UUID.test(id)
+      ) {
+        return { key, id };
+      }
+    }
+  } catch {
+    // fall through
+  }
+  throw new AppError(400, 'bad_request', 'The page cursor is not valid.');
+}
+
+/** Splits limit + 1 rows ordered by (sort_key, id) into a page and the cursor of the next one. */
+export function keyPageOf<Row extends { sort_key: string; id: string }>(
+  rows: readonly Row[],
+  limit: number,
+): { rows: Row[]; nextCursor: string | null } {
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  return {
+    rows: page,
+    nextCursor: rows.length > limit && last ? encodeKeyCursor({ key: last.sort_key, id: last.id }) : null,
+  };
+}
+
+const SERIAL_ID = /^[1-9][0-9]{0,18}$/;
+
+/** A cursor for lists ordered by a bigint id, newest first (the audit log). */
+export function encodeIdCursor(id: string): string {
+  return Buffer.from(JSON.stringify(['i', id])).toString('base64url');
+}
+
+export function decodeIdCursor(value: string | undefined): string | null {
+  if (value === undefined) {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
+    if (Array.isArray(parsed) && parsed.length === 2 && parsed[0] === 'i') {
+      const id: unknown = parsed[1];
+      if (typeof id === 'string' && SERIAL_ID.test(id)) {
+        return id;
+      }
+    }
+  } catch {
+    // fall through
+  }
+  throw new AppError(400, 'bad_request', 'The page cursor is not valid.');
+}

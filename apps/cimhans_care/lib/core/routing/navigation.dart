@@ -33,6 +33,7 @@ enum NavItem {
   billing(Icons.request_quote_outlined, Icons.request_quote),
   analytics(Icons.bar_chart_outlined, Icons.bar_chart),
   auditLog(Icons.history_outlined, Icons.history),
+  clinicalAccess(Icons.verified_outlined, Icons.verified),
   more(Icons.menu, Icons.menu_open);
 
   const NavItem(this.icon, this.selectedIcon);
@@ -68,6 +69,7 @@ enum NavItem {
     NavItem.billing => l10n.navBilling,
     NavItem.analytics => l10n.navAnalytics,
     NavItem.auditLog => l10n.navAuditLog,
+    NavItem.clinicalAccess => l10n.navClinicalAccess,
     NavItem.more => l10n.navMore,
   };
 }
@@ -131,6 +133,12 @@ final class RoleShellSpec {
       ShellDestination('/therapist/more/reports', NavItem.reports),
       ShellDestination('/therapist/more/availability', NavItem.availability),
       ShellDestination('/therapist/more/resources', NavItem.resources),
+      // Clinical access approval and clinical role grants: the clinical director (M04).
+      ShellDestination(
+        '/therapist/more/clinical-access',
+        NavItem.clinicalAccess,
+        permission: Permissions.clinicalAccessApprove,
+      ),
       ShellDestination('/therapist/more/settings', NavItem.settings),
     ],
   );

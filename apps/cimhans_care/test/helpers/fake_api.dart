@@ -56,8 +56,9 @@ final class RecordedRequest {
     this.path,
     this.query,
     this.authorization,
-    this.body,
-  );
+    this.body, {
+    this.ifMatch,
+  });
 
   final String method;
   final String path;
@@ -66,6 +67,9 @@ final class RecordedRequest {
 
   /// The decoded JSON body, if any.
   final Object? body;
+
+  /// The `If-Match` header of a change to a versioned record (M04).
+  final String? ifMatch;
 
   @override
   String toString() => '$method $path';
@@ -103,6 +107,7 @@ final class FakeApi implements HttpClientAdapter {
         options.uri.queryParameters,
         options.headers['Authorization'] as String?,
         data is String && data.isNotEmpty ? json.decode(data) : data,
+        ifMatch: options.headers['If-Match'] as String?,
       ),
     );
     final queue = _responses['${options.method} ${options.uri.path}'];
